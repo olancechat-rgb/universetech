@@ -3,9 +3,10 @@
     <img src="{{ asset('assets/logo.svg') }}" alt="Universe Tech logo">
     Universe<b>Tech</b><span class="db-role">Vendor</span>
   </a>
+  @php $u = auth('vendor')->user(); @endphp
   <div class="db-user">
-    <span class="db-avatar">MH</span>
-    <span><span class="db-name">Mehedi Hasan</span><br><span class="db-sub">Tech Hub BD — Vendor</span></span>
+    <span class="db-avatar">{{ $u?->initials() ?? 'MH' }}</span>
+    <span><span class="db-name">{{ $u?->name ?? 'Vendor' }}</span><br><span class="db-sub">{{ $u?->vendor?->shop_name ?? 'Vendor console' }}</span></span>
   </div>
 
   <div class="nav-group">
@@ -55,9 +56,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       <span>Store Settings</span>
     </a>
-    <a class="nav-item" href="{{ url('login') }}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-      <span>Sign Out</span>
-    </a>
+    <form method="POST" action="{{ route('vendor.logout') }}">
+      @csrf
+      <button type="submit" class="nav-item" style="all:unset;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Sign Out</span>
+      </button>
+    </form>
   </div>
 </aside>

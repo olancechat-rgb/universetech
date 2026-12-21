@@ -18,6 +18,7 @@
     @include('partials.dashboard.topbar')
 
     <main class="db-content">
+      @include('partials.public.alerts')
       @yield('content')
     </main>
   </div>

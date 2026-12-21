@@ -42,6 +42,19 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Vendor (hub owner) back office — separate session key from `web`,
+        // so one person can be a customer and a vendor at the same time.
+        'vendor' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+
+        // Super admin / staff console.
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

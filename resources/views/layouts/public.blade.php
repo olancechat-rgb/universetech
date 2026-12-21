@@ -58,12 +58,21 @@
             </span>
             <span>Offers</span><span class="ha-sub">Latest Deals</span>
           </a>
-          <a class="ha-link" href="{{ url('login') }}">
-            <span class="ha-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
-            </span>
-            <span>Account</span><span class="ha-sub">Login / Register</span>
-          </a>
+          @auth('web')
+            <a class="ha-link" href="{{ route('account.dashboard') }}">
+              <span class="ha-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+              </span>
+              <span>Account</span><span class="ha-sub">{{ \Illuminate\Support\Str::before(auth('web')->user()->name, ' ') }}</span>
+            </a>
+          @else
+            <a class="ha-link" href="{{ url('login') }}">
+              <span class="ha-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+              </span>
+              <span>Account</span><span class="ha-sub">Login / Register</span>
+            </a>
+          @endauth
           <a class="ha-link" href="{{ url('cart') }}">
             <span class="ha-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 12.2A2 2 0 0 0 9.4 18h8.9a2 2 0 0 0 2-1.6L21.5 8H6"/><circle cx="10" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/></svg>
@@ -83,6 +92,7 @@
   @include('partials.public.drawer')
 
   {{-- Page content --}}
+  @include('partials.public.alerts')
   @yield('content')
 
   <!-- ============ FOOTER ============ -->

@@ -3,9 +3,10 @@
     <img src="{{ asset('assets/logo.svg') }}" alt="Universe Tech logo">
     Universe<b>Tech</b><span class="db-role">Account</span>
   </a>
+  @php $u = auth('web')->user(); @endphp
   <div class="db-user">
-    <span class="db-avatar">SR</span>
-    <span><span class="db-name">Sabrina Rahman</span><br><span class="db-sub">Customer since 2023</span></span>
+    <span class="db-avatar">{{ $u?->initials() ?? 'SR' }}</span>
+    <span><span class="db-name">{{ $u?->name ?? 'Customer' }}</span><br><span class="db-sub">{{ $u ? 'Customer'.($u->created_at ? ' since '.$u->created_at->format('Y') : '') : 'Sign in required' }}</span></span>
   </div>
 
   <div class="nav-group">
@@ -51,9 +52,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
       <span>Addresses</span>
     </a>
-    <a class="nav-item" href="{{ url('login') }}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-      <span>Sign Out</span>
-    </a>
+    <form method="POST" action="{{ route('logout.customer') }}">
+      @csrf
+      <button type="submit" class="nav-item" style="all:unset;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Sign Out</span>
+      </button>
+    </form>
   </div>
 </aside>
