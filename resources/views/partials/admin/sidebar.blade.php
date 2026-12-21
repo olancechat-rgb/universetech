@@ -1,0 +1,165 @@
+@php
+    $u = auth('admin')->user();
+    $r = request();
+
+    $pendingReviews = \App\Models\Review::where('status', 'pending')->count();
+    $pendingVendors = \App\Models\Vendor::whereIn('status', ['pending', 'under_review'])->count();
+    $openRmas = \App\Models\RmaRequest::whereIn('status', ['requested', 'approved'])->count();
+    $pendingPayouts = \App\Models\VendorPayout::where('status', 'requested')->count();
+    $unreadMessages = \App\Models\ContactMessage::where('is_read', false)->count();
+    $openTickets = \App\Models\ServiceRequest::whereIn('status', ['new', 'in_progress'])->count();
+
+    $ic = [
+        'grid' => '<svg class="ad-ico ic-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        'orders' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+        'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+        'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
+        'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
+        'customers' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        'content' => '<svg class="ad-ico ic-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
+        'support' => '<svg class="ad-ico ic-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+        'reports' => '<svg class="ad-ico ic-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+        'settings' => '<svg class="ad-ico ic-grey" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    ];
+
+    $onDashboard = $r->routeIs('admin.dashboard');
+    $ordersActive = $r->routeIs('admin.orders*') || $r->routeIs('admin.rmas*') || $r->routeIs('admin.coupons*');
+    $productsActive = $r->routeIs('admin.products*') || $r->routeIs('admin.categories*') || $r->routeIs('admin.attributes*');
+    $reviewsActive = $r->routeIs('admin.reviews*');
+    $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
+    $contentActive = $r->routeIs('admin.pages*') || $r->routeIs('admin.posts*') || $r->routeIs('admin.banners*');
+    $supportActive = $r->routeIs('admin.inbox*') || $r->routeIs('admin.tickets*');
+@endphp
+<aside class="ad-sidebar">
+  <div class="ad-side-title">Main Navigation Menu</div>
+
+  {{-- Dashboard Overview --}}
+  <div class="ad-group {{ $onDashboard ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $onDashboard ? 'active' : '' }}" type="button">
+      {!! $ic['grid'] !!}
+      <span>Dashboard Overview</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.dashboard') }}#ad-overview" class="{{ $onDashboard ? 'active' : '' }}">Overview Summary</a>
+      <a href="{{ route('admin.dashboard') }}#ad-sales">Today's Sales &amp; Collection</a>
+      <a href="{{ route('admin.dashboard') }}#ad-recent-orders">Recent Orders &amp; Alerts</a>
+    </div>
+  </div>
+
+  {{-- Order Management --}}
+  <div class="ad-group {{ $ordersActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $ordersActive ? 'active' : '' }}" type="button">
+      {!! $ic['orders'] !!}
+      <span>Order Management</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.orders') }}" class="{{ $r->routeIs('admin.orders*') && ! $r->filled('status') && $r->query('status') !== 'pending' ? 'active' : '' }}">All Orders</a>
+      <a href="{{ route('admin.orders', ['status' => 'pending']) }}" class="{{ $r->routeIs('admin.orders') && $r->query('status') === 'pending' ? 'active' : '' }}">Pending Orders</a>
+      <a href="{{ route('admin.rmas') }}" class="{{ $r->routeIs('admin.rmas*') ? 'active' : '' }}">RMA / Returns @if ($openRmas > 0)<span class="ad-badge">{{ $openRmas }}</span>@endif</a>
+      <a href="{{ route('admin.coupons') }}" class="{{ $r->routeIs('admin.coupons*') ? 'active' : '' }}">Coupons</a>
+    </div>
+  </div>
+
+  {{-- Product Management --}}
+  <div class="ad-group {{ $productsActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $productsActive ? 'active' : '' }}" type="button">
+      {!! $ic['products'] !!}
+      <span>Product Management</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.products') }}" class="{{ $r->routeIs('admin.products') || $r->routeIs('admin.products.edit') ? 'active' : '' }}">Products</a>
+      <a href="{{ route('admin.products.create') }}" class="{{ $r->routeIs('admin.products.create') ? 'active' : '' }}">Add Product</a>
+      <a href="{{ route('admin.categories') }}" class="{{ $r->routeIs('admin.categories*') ? 'active' : '' }}">Categories</a>
+      <a href="{{ route('admin.attributes') }}" class="{{ $r->routeIs('admin.attributes*') ? 'active' : '' }}">Attributes</a>
+    </div>
+  </div>
+
+  {{-- Reviews & Feedback --}}
+  <div class="ad-group {{ $reviewsActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $reviewsActive ? 'active' : '' }}" type="button">
+      {!! $ic['reviews'] !!}
+      <span>Reviews &amp; Feedback</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.reviews') }}" class="{{ $reviewsActive && ! $r->filled('status') ? 'active' : '' }}">All Reviews</a>
+      <a href="{{ route('admin.reviews', ['status' => 'pending']) }}" class="{{ $reviewsActive && $r->query('status') === 'pending' ? 'active' : '' }}">Pending Moderation @if ($pendingReviews > 0)<span class="ad-badge">{{ $pendingReviews }}</span>@endif</a>
+    </div>
+  </div>
+
+  {{-- Vendors & Delivery --}}
+  <div class="ad-group {{ $vendorsActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $vendorsActive ? 'active' : '' }}" type="button">
+      {!! $ic['vendors'] !!}
+      <span>Vendors &amp; Delivery</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.merchants') }}" class="{{ $r->routeIs('admin.merchants*') ? 'active' : '' }}">Vendors / Hubs @if ($pendingVendors > 0)<span class="ad-badge">{{ $pendingVendors }}</span>@endif</a>
+      <a href="{{ route('admin.payouts') }}" class="{{ $r->routeIs('admin.payouts*') ? 'active' : '' }}">Payout Requests @if ($pendingPayouts > 0)<span class="ad-badge">{{ $pendingPayouts }}</span>@endif</a>
+    </div>
+  </div>
+
+  {{-- Customers --}}
+  <a class="ad-direct {{ $r->routeIs('admin.customers*') ? 'active' : '' }}" href="{{ route('admin.customers') }}">
+    {!! $ic['customers'] !!}
+    <span>Customers</span>
+  </a>
+
+  {{-- Content Management --}}
+  <div class="ad-group {{ $contentActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $contentActive ? 'active' : '' }}" type="button">
+      {!! $ic['content'] !!}
+      <span>Content Management</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.pages') }}" class="{{ $r->routeIs('admin.pages*') ? 'active' : '' }}">Pages</a>
+      <a href="{{ route('admin.posts') }}" class="{{ $r->routeIs('admin.posts*') ? 'active' : '' }}">Blog Posts</a>
+      <a href="{{ route('admin.banners') }}" class="{{ $r->routeIs('admin.banners*') ? 'active' : '' }}">Banners</a>
+    </div>
+  </div>
+
+  {{-- Support & Inbox --}}
+  <div class="ad-group {{ $supportActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $supportActive ? 'active' : '' }}" type="button">
+      {!! $ic['support'] !!}
+      <span>Support &amp; Inbox</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.inbox') }}" class="{{ $r->routeIs('admin.inbox*') ? 'active' : '' }}">Messages @if ($unreadMessages > 0)<span class="ad-badge">{{ $unreadMessages }}</span>@endif</a>
+      <a href="{{ route('admin.tickets') }}" class="{{ $r->routeIs('admin.tickets*') ? 'active' : '' }}">Service Tickets @if ($openTickets > 0)<span class="ad-badge">{{ $openTickets }}</span>@endif</a>
+    </div>
+  </div>
+
+  {{-- Reports --}}
+  <a class="ad-direct {{ $r->routeIs('admin.reports*') ? 'active' : '' }}" href="{{ route('admin.reports') }}">
+    {!! $ic['reports'] !!}
+    <span>Reports &amp; Analytics</span>
+  </a>
+
+  {{-- Settings --}}
+  <a class="ad-direct {{ $r->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ route('admin.settings') }}">
+    {!! $ic['settings'] !!}
+    <span>System &amp; Settings</span>
+  </a>
+
+  <div class="ad-side-card">
+    <b class="ad-card-title">System Information</b>
+    <p>Universe Tech Admin v1.0</p>
+    <p>Modules: Orders, Catalog, Vendors, CMS</p>
+    <p>Server Status: <span class="ad-online">Online (Active)</span></p>
+  </div>
+
+  <div class="ad-side-card ad-side-search">
+    <b class="ad-card-title">Search Order / Customer</b>
+    <form method="get" action="{{ route('admin.orders') }}">
+      <input type="text" name="q" placeholder="Order ID or Mobile No..." aria-label="Search order or customer">
+      <button type="submit">Search Record</button>
+    </form>
+  </div>
+</aside>

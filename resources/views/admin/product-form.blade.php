@@ -1,4 +1,4 @@
-@extends('layouts.dashboard', ['dashSection' => 'admin'])
+@extends('layouts.admin')
 @section('title', ($product->exists ? 'Edit '.$product->name : 'New Product').' — Universe Tech Admin')
 
 @push('styles')

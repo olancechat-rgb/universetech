@@ -1,4 +1,4 @@
-@extends('layouts.dashboard', ['dashSection' => 'admin'])
+@extends('layouts.admin')
 @section('title', 'Blog Posts — Universe Tech Admin')
 
 @section('content')

@@ -1,4 +1,4 @@
-@extends('layouts.dashboard', ['dashSection' => 'admin'])
+@extends('layouts.admin')
 @section('title', 'Order '.$order->order_no.' — Universe Tech Admin')
 
 @section('content')

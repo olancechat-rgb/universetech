@@ -1,4 +1,4 @@
-@extends('layouts.dashboard', ['dashSection' => 'admin'])
+@extends('layouts.admin')
 @section('title', ($post->exists ? 'Edit: '.$post->title : 'New Post').' — Universe Tech Admin')
 
 @section('content')
