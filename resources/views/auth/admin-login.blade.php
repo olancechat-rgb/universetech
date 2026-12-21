@@ -8,117 +8,116 @@
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
   <style>
-    .admin-login {
+    body { margin: 0; }
+    .auth-wrap {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      padding: 28px 16px;
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(242,101,34,.16), transparent 60%),
-        radial-gradient(700px 380px at 110% 110%, rgba(26,110,224,.14), transparent 60%),
-        #10161f;
+      gap: 20px;
+      padding: 32px 16px;
+      background: #dddddd;
+      font-family: inherit;
     }
-    .login-brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
-    .login-brand img { width: 46px; height: 46px; }
-    .login-brand .logo-text { font-size: 24px; color: #fff; }
-    .login-brand:hover .logo-text { color: #fff; }
-    .login-card {
-      width: min(430px, 100%);
-      background: #16202e;
-      border: 1px solid rgba(255,255,255,.10);
+    .auth-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .auth-brand img { width: 44px; height: 44px; }
+    .auth-brand .brand-text { font-size: 23px; font-weight: 800; color: #17191c; letter-spacing: .2px; }
+    .auth-brand .brand-text b { color: #f26522; font-weight: 800; }
+    .auth-card {
+      width: min(420px, 100%);
+      background: #ffffff;
+      border: 1px solid #d0d0d0;
       border-radius: 16px;
-      padding: 30px 30px 24px;
-      box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      padding: 32px 30px 26px;
+      box-shadow: 0 14px 34px rgba(23,25,28,.14);
     }
-    .login-title { margin: 0 0 4px; font-size: 21px; font-weight: 800; color: #fff; }
-    .login-sub { margin: 0 0 22px; font-size: 13.5px; color: #8d99a8; }
-    .login-card .form-group { margin-bottom: 16px; }
-    .login-card label { display: block; font-size: 12.5px; font-weight: 600; color: #b7c1cd; margin-bottom: 6px; letter-spacing: .3px; }
-    .login-card .req { color: #f26522; }
-    .login-card .input {
-      background: #0f1621;
-      border-color: #2c3849;
-      color: #e8edf3;
+    .auth-card h1 { margin: 0 0 5px; font-size: 21px; font-weight: 800; color: #17191c; }
+    .auth-card .sub { margin: 0 0 22px; font-size: 13.5px; line-height: 1.6; color: #5f656d; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #e2e2e2; }
+    .auth-divider span { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #9aa0a6; text-transform: uppercase; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: #34383d; margin-bottom: 6px; }
+    .field .req { color: #f26522; }
+    .field input {
+      width: 100%; box-sizing: border-box;
+      border: 1px solid #c9cdd2; border-radius: 9px;
+      background: #fafafa; color: #17191c;
+      padding: 11px 13px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .15s, box-shadow .15s;
     }
-    .login-card .input::placeholder { color: #5d6a79; }
-    .login-card .input:focus {
-      border-color: #f26522;
-      box-shadow: 0 0 0 3px rgba(242,101,34,.22);
-      background: #0c1219;
+    .field input:focus { border-color: #17191c; box-shadow: 0 0 0 3px rgba(23,25,28,.08); background: #fff; }
+    .remember-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 18px; }
+    .remember-row label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #5f656d; cursor: pointer; }
+    .remember-row input { width: 15px; height: 15px; accent-color: #17191c; }
+    .btn-dark {
+      width: 100%; border: 0; border-radius: 9px; cursor: pointer;
+      background: #17191c; color: #ffffff;
+      padding: 12px 16px; font-size: 14.5px; font-weight: 700; font-family: inherit;
+      transition: background .15s;
     }
-    .login-card .checkline { color: #b7c1cd; font-size: 13px; margin: 2px 0 18px; }
-    .login-card .checkline input { accent-color: #f26522; }
-    .login-error {
-      border: 1px solid rgba(245,90,100,.5);
-      background: rgba(245,90,100,.12);
-      color: #ff9aa2;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 16px;
+    .btn-dark:hover { background: #2b2f36; }
+    .form-errors {
+      background: #fdeeee; border: 1px solid #e5b4b4; color: #a33a3a;
+      border-radius: 9px; padding: 10px 14px; font-size: 13px; margin: 0 0 16px; list-style: none;
     }
-    .login-links { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; }
-    .login-links a { color: #9fb3c8; }
-    .login-links a:hover { color: #f26522; }
-    .login-foot { font-size: 12px; color: #5d6a79; text-align: center; }
-    .login-foot a { color: #8d99a8; }
-    @media (max-width: 576px) { .login-card { padding: 24px 18px 18px; } }
+    .auth-foot { text-align: center; margin-top: 18px; font-size: 12.5px; color: #7a8087; }
+    .auth-foot a { color: #454b52; text-decoration: none; font-weight: 600; }
+    .auth-foot a:hover { color: #f26522; }
+    .secure-note {
+      display: flex; align-items: center; gap: 8px; justify-content: center;
+      margin-top: 14px; font-size: 11.5px; color: #8b9096;
+    }
+    .secure-note svg { flex: none; }
   </style>
 </head>
-<body class="dash-body">
-
-  <main class="admin-login">
-    <a class="login-brand" href="{{ url('/') }}" aria-label="Universe Tech home">
-      <img src="{{ asset('assets/logo.svg') }}" alt="Universe Tech logo" width="46" height="46">
-      <span class="logo-text">Universe<b>TECH</b></span>
+<body>
+  <main class="auth-wrap">
+    <a class="auth-brand" href="{{ url('/') }}">
+      <img src="{{ asset('assets/logo.svg') }}" alt="Universe Tech logo">
+      <span class="brand-text">Universe<b>Tech</b></span>
     </a>
 
-    <section class="login-card">
-      <h1 class="login-title">Admin Console</h1>
-      <p class="login-sub">Universe Tech back office — authorized staff only. All sign-ins are logged with IP and device.</p>
+    <section class="auth-card">
+      <h1>Admin Console</h1>
+      <p class="sub">Universe Tech back office — authorized staff only. Every sign-in is logged with IP and device.</p>
 
       @if ($errors->any())
-        <div class="login-error">
-          @foreach ($errors->all() as $message)
-            <div>{{ $message }}</div>
+        <ul class="form-errors">
+          @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
           @endforeach
-        </div>
-      @endif
-      @if (session('error'))
-        <div class="login-error">{{ session('error') }}</div>
+        </ul>
       @endif
 
-      <form action="{{ route('admin.login.attempt') }}" method="POST">
+      <div class="auth-divider"><span>Sign in</span></div>
+
+      <form method="post" action="{{ route('admin.login.attempt') }}">
         @csrf
-        <div class="form-group">
-          <label for="adminEmail">Work Email <span class="req">*</span></label>
-          <input class="input" type="email" id="adminEmail" name="email" value="{{ old('email') }}" placeholder="admin@universetech.com" autocomplete="username" required>
+        <div class="field">
+          <label for="email">Work Email <span class="req">*</span></label>
+          <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="you@universetech.com">
         </div>
-
-        <div class="form-group">
-          <label for="adminPass">Password <span class="req">*</span></label>
-          <input class="input" type="password" id="adminPass" name="password" placeholder="••••••••" autocomplete="current-password" required>
+        <div class="field">
+          <label for="password">Password <span class="req">*</span></label>
+          <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
         </div>
-
-        <label class="checkline">
-          <input type="checkbox" name="remember" value="1">
-          <span>Remember me on this device.</span>
-        </label>
-
-        <button class="btn btn-orange btn-block" type="submit">Sign In to Dashboard</button>
-
-        <div class="login-links">
-          <a href="{{ url('contact') }}">Contact IT Support</a>
-          <a href="{{ url('/') }}">Back to storefront</a>
+        <div class="remember-row">
+          <label><input type="checkbox" name="remember" value="1"> Remember me on this device</label>
         </div>
+        <button class="btn-dark" type="submit">Sign In</button>
       </form>
+
+      <p class="auth-foot">
+        <a href="{{ url('/') }}">Back to storefront</a> &nbsp;·&nbsp;
+        <a href="{{ route('public.contact') }}">Contact IT Support</a>
+      </p>
+      <p class="secure-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Protected by one-time-code verification
+      </p>
     </section>
-
-    <p class="login-foot">© 2026 Universe Tech · Hotline 16793</p>
   </main>
-
 </body>
 </html>

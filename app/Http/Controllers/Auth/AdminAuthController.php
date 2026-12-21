@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
-use App\Services\Auth\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -43,33 +42,15 @@ class AdminAuthController extends Controller
             return back()->withErrors(['email' => 'This admin account is disabled.']);
         }
 
-        // Two-factor gate: every admin must have TOTP confirmed before entering.
-        $twoFactor = app(TwoFactorService::class);
-        if ($twoFactor->needsSetup($user)) {
-            $request->session()->put([
-                'admin_2fa_user' => $user->id,
-                'admin_2fa_remember' => $request->boolean('remember'),
-                'admin_2fa_intended' => session()->pull('url.intended', route('admin.dashboard')),
-            ]);
+        // OTP gate: every admin confirms a one-time code (email, SMS or
+        // authenticator — any one) before entering the console.
+        $request->session()->put([
+            'admin_2fa_user' => $user->id,
+            'admin_2fa_remember' => $request->boolean('remember'),
+            'admin_2fa_intended' => session()->pull('url.intended', route('admin.dashboard')),
+        ]);
 
-            return redirect()->route('admin.two-factor');
-        }
-
-        if ($twoFactor->isEnrolled($user)) {
-            $request->session()->put([
-                'admin_2fa_user' => $user->id,
-                'admin_2fa_remember' => $request->boolean('remember'),
-                'admin_2fa_intended' => session()->pull('url.intended', route('admin.dashboard')),
-            ]);
-
-            return redirect()->route('admin.two-factor');
-        }
-
-        auth('admin')->login($user, $request->boolean('remember'));
-
-        ActivityLog::log('admin.login.success', $user->id, [], $request->ip());
-
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->route('admin.two-factor');
     }
 
     public function logout(Request $request): RedirectResponse

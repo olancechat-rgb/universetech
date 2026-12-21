@@ -27,6 +27,7 @@ Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logo
 
 Route::get('/two-factor', [TwoFactorController::class, 'show'])->name('admin.two-factor');
 Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('admin.two-factor.confirm');
+Route::post('/two-factor/send', [TwoFactorController::class, 'send'])->middleware('throttle:5,1')->name('admin.two-factor.send');
 Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->middleware('throttle:10,1')->name('admin.two-factor.verify');
 Route::post('/two-factor/cancel', [TwoFactorController::class, 'cancel'])->name('admin.two-factor.cancel');
 
