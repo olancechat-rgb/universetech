@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class]);
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureGuardRole::class,
             'vendor.approved' => \App\Http\Middleware\EnsureVendorApproved::class,
