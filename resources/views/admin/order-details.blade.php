@@ -149,15 +149,76 @@
       </section>
 
       <section class="db-panel">
-        <div class="db-panel-head"><h2>Payment</h2></div>
+        <div class="db-panel-head">
+          <h2>Payment</h2>
+          <span class="pill {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($order->payment_status) }}</span>
+        </div>
         <div class="db-panel-body">
-          <ul class="info-list">
-            <li><span class="k">Method</span><span class="v">{{ strtoupper($order->payment_method) }}</span></li>
-            @foreach ($order->payments as $payment)
-              <li><span class="k">Amount</span><span class="v">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($payment->status) }}</span></span></li>
-              @if ($payment->note)<li><span class="k">Note</span><span class="v" style="max-width:210px;">{{ $payment->note }}</span></li>@endif
-            @endforeach
+          <ul class="info-list" style="margin-bottom:12px;">
+            <li><span class="k">Chosen method</span><span class="v">{{ \App\Models\PaymentGateway::label($order->payment_method) }}</span></li>
+            <li><span class="k">Order total</span><span class="v">{{ \App\Support\ProductCard::money($order->total) }}</span></li>
           </ul>
+
+          @forelse ($order->payments->sortByDesc('id') as $payment)
+            @php $pLocked = in_array($payment->status, [\App\Models\Payment::STATUS_PAID, \App\Models\Payment::STATUS_REFUNDED, \App\Models\Payment::STATUS_CANCELLED], true); @endphp
+            <div style="border:1px solid #e4e7ec;border-radius:10px;padding:11px 12px;margin-bottom:9px;background:#fafbfc;">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span style="font-weight:800;font-size:13.5px;">#{{ $payment->id }} · {{ $payment->gatewayLabel() }} · {{ \App\Support\ProductCard::money($payment->amount) }}</span>
+                <span class="pill {{ $payment->statusClass() }}">{{ $payment->statusLabel() }}</span>
+              </div>
+              @if ($payment->transaction_id || $payment->sender_number || $payment->reference)
+                <div style="font-size:12px;color:#69707c;margin-top:5px;line-height:1.55;">
+                  @if ($payment->transaction_id)<span>Trx: <b style="color:#232a33;">{{ $payment->transaction_id }}</b></span>@endif
+                  @if ($payment->sender_number)<span> · Sender: <b style="color:#232a33;">{{ $payment->sender_number }}</b></span>@endif
+                  @if ($payment->reference)<span> · Ref: <b style="color:#232a33;">{{ $payment->reference }}</b></span>@endif
+                </div>
+              @endif
+              @if ($payment->note)<div style="font-size:12px;color:#69707c;margin-top:4px;line-height:1.5;">{{ $payment->note }}</div>@endif
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+                <a class="btn btn-ghost btn-sm" href="{{ route('admin.transactions.show', $payment) }}">View payment</a>
+                @if (! $pLocked)
+                  <form method="post" action="{{ route('admin.transactions.approve', $payment) }}" style="margin:0;">
+                    @csrf
+                    <button class="btn btn-orange btn-sm" type="submit">Approve — Mark as Paid</button>
+                  </form>
+                @endif
+              </div>
+            </div>
+          @empty
+            <p style="margin:0 0 10px;font-size:13px;color:#69707c;">No payment attempt recorded yet.</p>
+          @endforelse
+
+          @if (in_array($order->stateGroup(), ['completed', 'cancelled'], true) && $order->payment_status !== 'paid')
+            <p style="margin:10px 0 0;font-size:12px;color:#8a919d;">This order is already {{ $order->status }} — record a payment only if money was actually collected.</p>
+          @endif
+
+          <details style="margin-top:10px;" {{ $order->payment_status !== 'paid' ? 'open' : '' }}>
+            <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#1558b8;list-style:none;">＋ Record Payment / Mark as Paid</summary>
+            <form method="post" action="{{ route('admin.orders.payments.store', $order) }}" style="display:grid;gap:8px;margin-top:10px;border-top:1px dashed #e2e6ea;padding-top:10px;">
+              @csrf
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <label style="font-size:12px;font-weight:700;color:#4b5563;">Method
+                  <select class="select" name="method" style="margin-top:3px;">
+                    <option value="cash">Cash</option>
+                    <option value="bkash">bKash</option>
+                    <option value="bank">Bank transfer</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label style="font-size:12px;font-weight:700;color:#4b5563;">Amount ({{ \App\Support\Money::symbol() }})
+                  <input class="input" type="number" name="amount" value="{{ (float) $order->total }}" min="1" step="0.01" required style="margin-top:3px;">
+                </label>
+              </div>
+              <label style="font-size:12px;font-weight:700;color:#4b5563;">Reference (receipt no, TrxID…)
+                <input class="input" type="text" name="reference" maxlength="100" placeholder="optional" style="margin-top:3px;">
+              </label>
+              <label style="font-size:12px;font-weight:700;color:#4b5563;">Note
+                <input class="input" type="text" name="note" maxlength="250" placeholder="e.g. Cash received at Banani hub" style="margin-top:3px;">
+              </label>
+              <button class="btn btn-orange btn-block" type="submit">Mark as Paid</button>
+              <p style="margin:0;font-size:11.5px;color:#8a919d;line-height:1.5;">Creates a paid offline payment, sets this order to paid, cancels other open attempts and logs “Payment confirmed” on the timeline.</p>
+            </form>
+          </details>
         </div>
       </section>
 

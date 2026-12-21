@@ -51,6 +51,13 @@
     .os-step.done { border-color: var(--green); color: var(--text); }
     .os-step.done .dot { background: var(--green); }
     .os-actions { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); margin: 4px 0 30px; }
+    .os-pay-cta {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--orange-soft); border: 1px solid #f5c9a8; border-radius: var(--radius-lg);
+      padding: 14px 18px; margin: 0 0 16px;
+    }
+    .os-pay-cta b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+    .os-pay-cta span { font-size: 12.5px; color: #6b4a2b; line-height: 1.5; }
     @media (max-width: 768px) { .os-grid, .os-actions { grid-template-columns: 1fr; } }
 </style>
 @endpush
@@ -95,7 +102,7 @@
         <h2>Order &amp; Payment</h2>
         <div class="os-kv"><span class="k">Order no</span><span class="v">{{ $order->order_no }}</span></div>
         <div class="os-kv"><span class="k">Placed</span><span class="v">{{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }}</span></div>
-        <div class="os-kv"><span class="k">Payment</span><span class="v">{{ strtoupper($order->payment_method) }} · {{ ucfirst($order->payment_status) }}</span></div>
+        <div class="os-kv"><span class="k">Payment</span><span class="v">{{ \App\Models\PaymentGateway::label($order->payment_method) }} · {{ ucfirst($order->payment_status) }}</span></div>
         <div class="os-kv"><span class="k">Hub</span><span class="v">{{ $order->vendor?->shop_name ?? '—' }}</span></div>
       </div>
     </div>
@@ -126,6 +133,19 @@
       <div class="os-kv"><span class="k">Delivery</span><span class="v">{{ (float) $order->delivery_fee === 0.0 ? 'FREE' : \App\Support\ProductCard::money($order->delivery_fee) }}</span></div>
       <div class="os-total-row"><span class="tlabel">Total</span><span class="os-total">{{ \App\Support\ProductCard::money($order->total) }}</span></div>
     </div>
+
+    @php
+      $needsPayment = $order->payment_status !== 'paid' && $order->stateGroup() !== 'cancelled' && $order->payment_method !== 'cod';
+    @endphp
+    @if ($needsPayment)
+      <div class="os-pay-cta">
+        <div>
+          <b>Complete your payment to confirm this order</b>
+          <span>You chose {{ \App\Models\PaymentGateway::label($order->payment_method) }}. Send the money and submit the TrxID — or pay online — from the secure payment page.</span>
+        </div>
+        <a class="btn btn-orange" href="{{ route('public.pay.show', $order->order_no) }}">Pay Now — {{ \App\Support\ProductCard::money($order->total) }}</a>
+      </div>
+    @endif
 
     <div class="os-actions">
       @auth('web')

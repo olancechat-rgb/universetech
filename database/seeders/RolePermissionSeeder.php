@@ -12,6 +12,7 @@ class RolePermissionSeeder extends Seeder
     public const ADMIN_PERMISSIONS = [
         ['catalog.manage', 'Manage categories, brands, products', 'catalog'],
         ['orders.manage', 'View and manage all orders', 'sales'],
+        ['payments.manage', 'View and verify payments', 'sales'],
         ['orders.refund', 'Issue refunds and cancel orders', 'sales'],
         ['vendors.manage', 'Verify and manage vendors', 'vendors'],
         ['payouts.manage', 'Approve vendor payouts', 'vendors'],

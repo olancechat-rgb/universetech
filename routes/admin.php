@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MerchantController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAdminController;
+use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\PostAdminController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RmaController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +43,7 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('admin.orders');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
         Route::post('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status');
+        Route::post('/orders/{order}/payments', [OrderController::class, 'storePayment'])->name('admin.orders.payments.store');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('admin.orders.cancel');
         Route::post('/orders/{order}/reassign', [OrderController::class, 'reassign'])->name('admin.orders.reassign');
 
@@ -50,6 +53,15 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::post('/order-statuses/{orderStatus}', [OrderStatusController::class, 'update'])->whereNumber('orderStatus')->name('admin.order-statuses.update');
         Route::post('/order-statuses/{orderStatus}/toggle', [OrderStatusController::class, 'toggle'])->whereNumber('orderStatus')->name('admin.order-statuses.toggle');
         Route::delete('/order-statuses/{orderStatus}', [OrderStatusController::class, 'destroy'])->whereNumber('orderStatus')->name('admin.order-statuses.destroy');
+    });
+
+    Route::middleware('admin.can:payments.manage')->group(function () {
+        // Phase 11B — Transactions: every payment attempt, manual verification queue
+        Route::get('/transactions', [TransactionController::class, 'index'])->name('admin.transactions');
+        Route::get('/transactions/{payment}', [TransactionController::class, 'show'])->whereNumber('payment')->name('admin.transactions.show');
+        Route::post('/transactions/{payment}/approve', [TransactionController::class, 'approve'])->whereNumber('payment')->name('admin.transactions.approve');
+        Route::post('/transactions/{payment}/reject', [TransactionController::class, 'reject'])->whereNumber('payment')->name('admin.transactions.reject');
+        Route::get('/transactions/{payment}/screenshot', [TransactionController::class, 'screenshot'])->whereNumber('payment')->name('admin.transactions.screenshot');
     });
 
     Route::middleware('admin.can:customers.manage')->group(function () {
@@ -170,5 +182,10 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
     Route::middleware('admin.can:settings.manage')->group(function () {
         Route::get('/settings', [SettingController::class, 'index'])->name('admin.settings');
         Route::post('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+
+        // Phase 11B — Settings → Payment Gateways
+        Route::get('/settings/payments', [PaymentGatewayController::class, 'index'])->name('admin.settings.payments');
+        Route::post('/settings/payments/{paymentGateway}', [PaymentGatewayController::class, 'update'])->whereNumber('paymentGateway')->name('admin.settings.payments.update');
+        Route::post('/settings/payments/{paymentGateway}/test', [PaymentGatewayController::class, 'test'])->whereNumber('paymentGateway')->name('admin.settings.payments.test');
     });
 });

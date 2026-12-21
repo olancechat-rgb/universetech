@@ -17,6 +17,10 @@
       <h1>Settings</h1>
       <p>Store-wide configuration — applies instantly (cached)</p>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-orange btn-sm" href="{{ route('admin.settings.payments') }}">Payment Gateways</a>
+      <a class="btn btn-sm" href="{{ route('admin.transactions') }}">Transactions</a>
+    </div>
   </div>
 
   <form method="post" action="{{ route('admin.settings.update') }}" id="settingsForm" class="set-form">

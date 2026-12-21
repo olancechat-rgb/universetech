@@ -8,6 +8,7 @@
     $pendingPayouts = \App\Models\VendorPayout::where('status', 'requested')->count();
     $unreadMessages = \App\Models\ContactMessage::where('is_read', false)->count();
     $openTickets = \App\Models\ServiceRequest::whereIn('status', ['new', 'in_progress'])->count();
+    $awaitingPayments = \App\Models\Payment::where('status', 'awaiting_verification')->count();
 
     $ic = [
         'grid' => '<svg class="ad-ico ic-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -23,7 +24,7 @@
     ];
 
     $onDashboard = $r->routeIs('admin.dashboard');
-    $ordersActive = $r->routeIs('admin.orders*') || $r->routeIs('admin.rmas*') || $r->routeIs('admin.coupons*') || $r->routeIs('admin.order-statuses*');
+    $ordersActive = $r->routeIs('admin.orders*') || $r->routeIs('admin.transactions*') || $r->routeIs('admin.rmas*') || $r->routeIs('admin.coupons*') || $r->routeIs('admin.order-statuses*');
     $productsActive = $r->routeIs('admin.products*') || $r->routeIs('admin.categories*') || $r->routeIs('admin.attributes*');
     $reviewsActive = $r->routeIs('admin.reviews*');
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
@@ -57,6 +58,7 @@
     <div class="ad-sub">
       <a href="{{ route('admin.orders') }}" class="{{ $r->routeIs('admin.orders*') && ! $r->filled('status') && $r->query('status') !== 'pending' ? 'active' : '' }}">All Orders</a>
       <a href="{{ route('admin.orders', ['status' => 'pending']) }}" class="{{ $r->routeIs('admin.orders') && $r->query('status') === 'pending' ? 'active' : '' }}">Pending Orders</a>
+      <a href="{{ route('admin.transactions') }}" class="{{ $r->routeIs('admin.transactions*') ? 'active' : '' }}">Transactions @if ($awaitingPayments > 0)<span class="ad-badge">{{ $awaitingPayments }}</span>@endif</a>
       <a href="{{ route('admin.rmas') }}" class="{{ $r->routeIs('admin.rmas*') ? 'active' : '' }}">RMA / Returns @if ($openRmas > 0)<span class="ad-badge">{{ $openRmas }}</span>@endif</a>
       <a href="{{ route('admin.coupons') }}" class="{{ $r->routeIs('admin.coupons*') ? 'active' : '' }}">Coupons</a>
       <a href="{{ route('admin.order-statuses') }}" class="{{ $r->routeIs('admin.order-statuses*') ? 'active' : '' }}">Order Statuses</a>

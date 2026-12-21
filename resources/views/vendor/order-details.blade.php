@@ -10,7 +10,7 @@
   <div class="db-page-head">
     <div>
       <h1>Order {{ $order->order_no }}</h1>
-      <p>Placed {{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }} · {{ $order->items->count() }} items · {{ strtoupper($order->payment_method) }} · @include('partials.account.order-status-pill', ['status' => $order->status])</p>
+      <p>Placed {{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }} · {{ $order->items->count() }} items · {{ \App\Models\PaymentGateway::label($order->payment_method) }} · @include('partials.account.order-status-pill', ['status' => $order->status])</p>
     </div>
     @if ($canAdvance)
       <div class="fulfil-box" style="min-width:320px;">
@@ -162,9 +162,9 @@
         <div class="db-panel-head"><h2>Payment</h2></div>
         <div class="db-panel-body">
           <ul class="info-list">
-            <li><span class="k">Method</span><span class="v">{{ strtoupper($order->payment_method) }}</span></li>
-            @foreach ($order->payments as $payment)
-              <li><span class="k">Amount</span><span class="v">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($payment->status) }}</span></span></li>
+            <li><span class="k">Method</span><span class="v">{{ \App\Models\PaymentGateway::label($order->payment_method) }}</span></li>
+            @foreach ($order->payments->sortByDesc('id') as $payment)
+              <li><span class="k">{{ $payment->gatewayLabel() }}</span><span class="v" style="max-width:220px;">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->statusClass() }}">{{ $payment->statusLabel() }}</span>@if ($payment->transaction_id)<br><span style="font-size:12px;font-weight:500;color:#69707c;">Trx: {{ $payment->transaction_id }}</span>@endif</span></li>
             @endforeach
           </ul>
         </div>

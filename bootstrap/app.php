@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class]);
+        // Payment gateway callbacks (success / fail / cancel / ipn) are server-to-server or gateway redirects — no CSRF token.
+        $middleware->validateCsrfTokens(except: ['payment/*']);
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureGuardRole::class,
             'vendor.approved' => \App\Http\Middleware\EnsureVendorApproved::class,

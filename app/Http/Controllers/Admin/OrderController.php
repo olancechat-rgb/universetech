@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Services\OrderStatusService;
+use App\Services\Payments\PaymentException;
+use App\Services\Payments\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,6 +51,27 @@ class OrderController extends Controller
             'logs' => $order->statusLogs()->reorder()->oldest()->get(),
             'statuses' => $statuses->activeList(),
         ]);
+    }
+
+    /** "Mark as Paid" manual entry (cash collection / offline bKash / bank) — records a payment and marks it paid. */
+    public function storePayment(Request $request, Order $order, PaymentService $payments): RedirectResponse
+    {
+        $validated = $request->validate([
+            'method' => ['required', 'string', 'in:cash,bkash,bank,other'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:10000000'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:250'],
+        ], [
+            'amount.min' => 'Enter an amount greater than zero.',
+        ]);
+
+        try {
+            $payment = $payments->recordOffline($order, $validated, auth('admin')->id());
+        } catch (PaymentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Payment #'.$payment->id.' recorded — '.$order->order_no.' is now marked as paid.');
     }
 
     /** Move an order to any active status through the Order Status Engine (Update Status card). */

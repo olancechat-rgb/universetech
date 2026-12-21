@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use App\Models\Setting;
+use App\Models\PaymentGateway;
 use App\Services\CartService;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
@@ -43,7 +43,7 @@ class CheckoutController extends Controller
                 'landmark' => old('ship_landmark', $default?->landmark),
                 'note' => old('note'),
             ],
-            'paymentMethods' => $this->paymentMethods(),
+            'paymentGroups' => $this->paymentGroups(),
         ]);
     }
 
@@ -59,7 +59,7 @@ class CheckoutController extends Controller
             'ship_address' => ['required', 'string', 'max:250'],
             'ship_landmark' => ['nullable', 'string', 'max:150'],
             'note' => ['nullable', 'string', 'max:1000'],
-            'payment_method' => ['required', 'string', 'max:20'],
+            'payment_method' => ['required', 'string', 'max:30'],
         ], [
             'customer_phone.regex' => 'Enter a valid 11-digit Bangladeshi mobile number (e.g. 01712345678).',
             'ship_division.required' => 'Please choose your delivery area.',
@@ -76,27 +76,47 @@ class CheckoutController extends Controller
             return redirect()->route('public.cart.index')->with('error', $e->getMessage());
         }
 
+        // The customer who placed the order may open the /pay/{orderNo} page (owner or session).
+        $request->session()->push('orders.access', $order->order_no);
+
+        $gateway = PaymentGateway::query()->where('code', $order->payment_method)->first();
+        if ($gateway && ! $gateway->isCod()) {
+            // Manual (bKash/Nagad/Bank) and online gateways continue on the payment page.
+            return redirect()->route('public.pay.show', $order->order_no);
+        }
+
         return redirect()->route('public.order.success', $order->order_no);
     }
 
-    /** Payment radio-cards: only enabled methods are selectable. */
-    private function paymentMethods(): array
+    /**
+     * Payment radio-cards, grouped from the payment_gateways dictionary (Phase 11B):
+     * Cash on Delivery · Mobile & Bank (manual) · Online (hosted gateways). Disabled rows are hidden.
+     *
+     * @return array<int, array{key: string, label: string, items: array<int, array<string, mixed>>}>
+     */
+    private function paymentGroups(): array
     {
-        $codEnabled = (bool) Setting::get('cod_enabled', true);
-        $bkashEnabled = (bool) Setting::get('bkash_enabled');
-        $nagadEnabled = (bool) Setting::get('nagad_enabled');
-
-        return [
-            ['value' => 'cod', 'enabled' => $codEnabled, 'title' => 'Cash on Delivery', 'tag' => 'COD', 'tagClass' => 'tag-cod',
-             'sub' => 'Pay the rider in cash when your parcel arrives. Available nationwide.'],
-            ['value' => 'bkash', 'enabled' => $bkashEnabled, 'title' => 'bKash', 'tag' => 'bKash', 'tagClass' => 'tag-bkash',
-             'sub' => 'Pay from your bKash wallet — a verification prompt is sent to your mobile.', 'disabledNote' => 'Coming soon'],
-            ['value' => 'nagad', 'enabled' => $nagadEnabled, 'title' => 'Nagad', 'tag' => 'Nagad', 'tagClass' => 'tag-nagad',
-             'sub' => 'Instant wallet payment with your Nagad PIN at the payment step.', 'disabledNote' => 'Coming soon'],
-            ['value' => 'card', 'enabled' => false, 'title' => 'Debit / Credit Card', 'tag' => 'VISA · MC · AMEX', 'tagClass' => 'tag-card',
-             'sub' => 'VISA, Mastercard and AMEX accepted. EMI from 3 to 12 months on orders over '.\App\Support\Money::format(5000).'.', 'disabledNote' => 'Coming soon'],
-            ['value' => 'bank', 'enabled' => false, 'title' => 'Bank Transfer', 'tag' => 'Bank', 'tagClass' => 'tag-bank',
-             'sub' => 'Transfer or deposit to our account, then share the transaction ID on hotline 16793.', 'disabledNote' => 'Coming soon'],
+        $groups = [
+            'cod' => ['key' => 'cod', 'label' => 'Cash on Delivery', 'items' => []],
+            'manual' => ['key' => 'manual', 'label' => 'Mobile & Bank — pay first, then submit the details', 'items' => []],
+            'gateway' => ['key' => 'gateway', 'label' => 'Cards & online banking', 'items' => []],
         ];
+
+        foreach (PaymentGateway::enabledList() as $gateway) {
+            $type = isset($groups[$gateway['type']]) ? $gateway['type'] : 'gateway';
+            [$tag, $tagClass, $icon] = PaymentGateway::TAGS[$gateway['code']] ?? [strtoupper(substr((string) $gateway['code'], 0, 10)), 'tag-card', 'wallet'];
+
+            $groups[$type]['items'][] = [
+                'value' => $gateway['code'],
+                'title' => $gateway['name'],
+                'tag' => $tag,
+                'tagClass' => $tagClass,
+                'icon' => $icon,
+                'sub' => $gateway['description'] ?: 'Pay securely with '.$gateway['name'].'.',
+                'instructions' => $gateway['type'] === PaymentGateway::TYPE_MANUAL ? $gateway['instructions'] : null,
+            ];
+        }
+
+        return array_values(array_filter($groups, fn (array $g): bool => $g['items'] !== []));
     }
 }

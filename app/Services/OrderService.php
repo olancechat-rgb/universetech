@@ -6,16 +6,19 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
-use App\Models\Payment;
+use App\Models\PaymentGateway;
 use App\Models\ProductVendorStock;
 use App\Models\Vendor;
 use App\Models\VendorStockMovement;
+use App\Services\Payments\PaymentService;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
-    public function __construct(private readonly CartService $carts)
-    {
+    public function __construct(
+        private readonly CartService $carts,
+        private readonly PaymentService $payments,
+    ) {
     }
 
     /**
@@ -65,20 +68,11 @@ class OrderService
                 ];
             }
 
-            // ---- Payment method gate ----
-            $method = $data['payment_method'] ?? 'cod';
-            $enabledMap = [
-                'cod' => 'cod_enabled',
-                'bkash' => 'bkash_enabled',
-                'nagad' => 'nagad_enabled',
-            ];
-            if (in_array($method, ['bkash', 'nagad', 'card', 'bank'], true)) {
-                $key = $enabledMap[$method] ?? null;
-                if (! $key || ! \App\Models\Setting::get($key)) {
-                    throw new \InvalidArgumentException('That payment method is not enabled yet. Please choose Cash on Delivery.');
-                }
-            } elseif ($method !== 'cod') {
-                throw new \InvalidArgumentException('Unknown payment method.');
+            // ---- Payment method gate (Phase 11B: payment_gateways dictionary — enabled rows only) ----
+            $method = (string) ($data['payment_method'] ?? 'cod');
+            $gateway = PaymentGateway::query()->where('code', $method)->where('is_enabled', true)->first();
+            if (! $gateway) {
+                throw new \InvalidArgumentException('That payment method is not available right now. Please choose another option.');
             }
 
             // ---- Totals ----
@@ -162,16 +156,8 @@ class OrderService
                 'commission_amount' => OrderItem::query()->where('order_id', $order->id)->sum('commission_amount'),
             ])->save();
 
-            // ---- Payment record ----
-            Payment::query()->create([
-                'order_id' => $order->id,
-                'method' => $method,
-                'amount' => $total,
-                'status' => Payment::STATUS_PENDING,
-                'note' => $method === 'cod'
-                    ? 'Collect from customer on delivery'
-                    : 'Awaiting gateway configuration — Phase 8 wires real connectors',
-            ]);
+            // ---- Payment record (pending; manual / gateway flows continue on /pay/{orderNo}) ----
+            $this->payments->open($order, $gateway);
 
             // ---- Status log ----
             OrderStatusLog::query()->create([

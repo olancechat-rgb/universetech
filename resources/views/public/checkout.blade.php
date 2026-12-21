@@ -49,6 +49,12 @@
     .tag-card { background: #1a1f71; }
     .tag-bank { background: #0b6e4f; }
     .tag-cod { background: var(--orange-600); }
+    .tag-ssl { background: #1a4f8b; }
+    .tag-stripe { background: #635bff; }
+    .tag-paypal { background: #003087; }
+    .pay-group { margin-bottom: 4px; }
+    .pay-group-title { font-size: 11.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin: 6px 0 8px; }
+    .rc-ins { display: block; margin-top: 7px; padding: 7px 10px; border-radius: 7px; background: var(--bg); border: 1px dashed var(--line-strong); font-size: 12px; color: var(--muted); line-height: 1.5; white-space: pre-line; }
 
     /* order summary */
     .sum-card { position: sticky; top: 132px; }
@@ -197,35 +203,45 @@
             <h2>3. Payment Method</h2>
             <p class="co-sub">Choose how you want to pay. All payments are processed on a secure connection.</p>
 
-            @foreach ($paymentMethods as $method)
-              <label class="radio-card {{ $method['enabled'] ? '' : 'disabled' }} {{ $loop->first && $method['enabled'] ? 'sel' : '' }}">
-                <input type="radio" name="payment_method" value="{{ $method['value'] }}"
-                       {{ $method['enabled'] ? '' : 'disabled' }}
-                       {{ $loop->first && $method['enabled'] ? 'checked' : '' }}
-                       onchange="paySelect(this)">
-                <span class="pay-ico">
-                  @if ($method['value'] === 'cod')
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
-                  @elseif ($method['value'] === 'bkash')
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10.5h6M12 7.5v9"/></svg>
-                  @elseif ($method['value'] === 'nagad')
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5l7-5M9.5 9.5h.01M14.5 14.5h.01"/></svg>
-                  @elseif ($method['value'] === 'card')
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9.5h20M6 15h5"/></svg>
-                  @else
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-6 9 6M4 9v10M20 9v10M8 9v10M16 9v10M2 19h20"/></svg>
-                  @endif
-                </span>
-                <span class="rc-body">
-                  <span class="rc-title">
-                    {{ $method['title'] }}
-                    <span class="pay-tag {{ $method['tagClass'] }}">{{ $method['tag'] }}</span>
-                    @if (! $method['enabled'])<span class="soon-tag">{{ $method['disabledNote'] }}</span>@endif
-                  </span>
-                  <span class="rc-sub">{{ $method['sub'] }}</span>
-                </span>
-              </label>
-            @endforeach
+            @php $payChecked = false; @endphp
+            @forelse ($paymentGroups as $group)
+              <div class="pay-group">
+                <div class="pay-group-title">{{ $group['label'] }}</div>
+                @foreach ($group['items'] as $method)
+                  @php $isChecked = ! $payChecked; if ($isChecked) { $payChecked = true; } @endphp
+                  <label class="radio-card {{ $isChecked ? 'sel' : '' }}">
+                    <input type="radio" name="payment_method" value="{{ $method['value'] }}" {{ $isChecked ? 'checked' : '' }} onchange="paySelect(this)">
+                    <span class="pay-ico">
+                      @if ($method['icon'] === 'cash')
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
+                      @elseif ($method['icon'] === 'bkash')
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10.5h6M12 7.5v9"/></svg>
+                      @elseif ($method['icon'] === 'nagad')
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5l7-5M9.5 9.5h.01M14.5 14.5h.01"/></svg>
+                      @elseif ($method['icon'] === 'card')
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9.5h20M6 15h5"/></svg>
+                      @elseif ($method['icon'] === 'bank')
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-6 9 6M4 9v10M20 9v10M8 9v10M16 9v10M2 19h20"/></svg>
+                      @else
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-6"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+                      @endif
+                    </span>
+                    <span class="rc-body">
+                      <span class="rc-title">
+                        {{ $method['title'] }}
+                        <span class="pay-tag {{ $method['tagClass'] }}">{{ $method['tag'] }}</span>
+                      </span>
+                      <span class="rc-sub">{{ $method['sub'] }}</span>
+                      @if (! empty($method['instructions']))
+                        <span class="rc-ins">{{ \Illuminate\Support\Str::limit(trim($method['instructions']), 150) }}</span>
+                      @endif
+                    </span>
+                  </label>
+                @endforeach
+              </div>
+            @empty
+              <p class="co-sub" style="margin:0;">No payment method is enabled right now — please contact support.</p>
+            @endforelse
           </div>
         </div>
 

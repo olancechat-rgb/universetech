@@ -278,10 +278,8 @@ class OrderStatusService
         }
 
         if ($order->payment_status === Order::PAYMENT_PAID) {
-            Payment::query()->where('order_id', $order->id)->update([
-                'status' => Payment::STATUS_REFUNDED,
-                'note' => 'Refund initiated after order cancellation',
-            ]);
+            // Refund goes through the PaymentService (Phase 11B) — single door for payment state changes.
+            app(\App\Services\Payments\PaymentService::class)->refundOrder($order, 'Refund initiated after order cancellation', $actorType, $actorId);
             $order->payment_status = Order::PAYMENT_REFUNDED;
             $order->save();
         }
@@ -296,10 +294,14 @@ class OrderStatusService
         ]);
 
         if ($order->payment_method === 'cod' && $order->payment_status !== Order::PAYMENT_PAID) {
-            Payment::query()->where('order_id', $order->id)->update([
-                'status' => Payment::STATUS_CONFIRMED,
-                'note' => 'Cash collected on delivery by the hub.',
-            ]);
+            $payments = app(\App\Services\Payments\PaymentService::class);
+            $open = Payment::query()
+                ->where('order_id', $order->id)
+                ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_AWAITING, Payment::STATUS_FAILED])
+                ->get();
+            foreach ($open as $payment) {
+                $payments->markPaid($payment, 'system', null, 'Cash collected on delivery by the hub.');
+            }
             $order->payment_status = Order::PAYMENT_PAID;
             $order->save();
         }

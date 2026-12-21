@@ -43,7 +43,7 @@
               <td>{{ $order->items()->count() }}</td>
               <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>
               <td class="num" style="color:var(--green);">{{ \App\Support\ProductCard::money($order->commission_amount) }}</td>
-              <td><span class="pill {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($order->payment_status) }}</span> {{ strtoupper($order->payment_method) }}</td>
+              <td><span class="pill {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($order->payment_status) }}</span> {{ \App\Models\PaymentGateway::label($order->payment_method) }}</td>
               <td>@include('partials.account.order-status-pill', ['status' => $order->status])</td>
             </tr>
           @empty

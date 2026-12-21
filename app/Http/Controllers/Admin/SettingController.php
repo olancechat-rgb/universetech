@@ -33,10 +33,7 @@ class SettingController extends Controller
         ['key' => 'delivery_charge_inside_dhaka', 'label' => 'Delivery Charge — Inside Dhaka', 'type' => 'number', 'group' => 'finance', 'hint' => 'In the store currency.', 'min' => 0, 'step' => 1],
         ['key' => 'delivery_charge_outside_dhaka', 'label' => 'Delivery Charge — Outside Dhaka', 'type' => 'number', 'group' => 'finance', 'hint' => 'In the store currency.', 'min' => 0, 'step' => 1],
         ['key' => 'free_delivery_min_order', 'label' => 'Free Delivery Min Order', 'type' => 'number', 'group' => 'finance', 'hint' => '0 disables free delivery.', 'min' => 0, 'step' => 1],
-
-        ['key' => 'cod_enabled', 'label' => 'Cash on Delivery', 'type' => 'bool', 'group' => 'payments', 'hint' => null],
-        ['key' => 'bkash_enabled', 'label' => 'bKash', 'type' => 'bool', 'group' => 'payments', 'hint' => 'Gateway wiring lands in a later phase.'],
-        ['key' => 'nagad_enabled', 'label' => 'Nagad', 'type' => 'bool', 'group' => 'payments', 'hint' => null],
+        // Payment methods moved to the payment_gateways dictionary (Phase 11B) — Settings → Payment Gateways.
     ];
 
     public function index(): View

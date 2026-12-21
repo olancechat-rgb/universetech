@@ -10,9 +10,12 @@
   <div class="db-page-head">
     <div>
       <h1>Order {{ $order->order_no }}</h1>
-      <p>Placed {{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }} · Fulfilling hub: <b>{{ $order->vendor?->shop_name ?? 'to be assigned' }}</b> · Paid with {{ strtoupper($order->payment_method) }}</p>
+      <p>Placed {{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }} · Fulfilling hub: <b>{{ $order->vendor?->shop_name ?? 'to be assigned' }}</b> · Paid with {{ \App\Models\PaymentGateway::label($order->payment_method) }}</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      @if ($order->payment_status !== 'paid' && $order->payment_status !== 'refunded' && $order->stateGroup() !== 'cancelled' && $order->payment_method !== 'cod')
+        <a class="btn btn-orange btn-sm" href="{{ route('public.pay.show', $order->order_no) }}">Pay Now — {{ \App\Support\ProductCard::money($order->total) }}</a>
+      @endif
       @if ($order->canBeCancelled())
         <form method="post" action="{{ route('account.orders.cancel', $order) }}" onsubmit="return confirm('Cancel order {{ $order->order_no }}? Stock returns to the hub — this cannot be undone.');">
           @csrf
@@ -28,7 +31,7 @@
     <div class="meta-cell"><div class="meta-label">Order Number</div><div class="meta-value">{{ $order->order_no }}</div></div>
     <div class="meta-cell"><div class="meta-label">Placed On</div><div class="meta-value">{{ \App\Support\Clock::display($order->placed_at, 'd M Y') }}</div></div>
     <div class="meta-cell"><div class="meta-label">Order Total</div><div class="meta-value">{{ \App\Support\ProductCard::money($order->total) }}</div></div>
-    <div class="meta-cell"><div class="meta-label">Payment</div><div class="meta-value">{{ strtoupper($order->payment_method) }} · <span class="pill {{ $order->payment_status === 'paid' ? 'success' : 'pending' }}">{{ ucfirst($order->payment_status) }}</span></div></div>
+    <div class="meta-cell"><div class="meta-label">Payment</div><div class="meta-value">{{ \App\Models\PaymentGateway::label($order->payment_method) }} · <span class="pill {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($order->payment_status) }}</span></div></div>
   </div>
 
   <!-- ==== status timeline ==== -->
@@ -124,7 +127,7 @@
             <li><span>Coupon {{ $order->coupon_code }}</span><b class="num" style="color:var(--green);">− {{ \App\Support\ProductCard::money($order->discount) }}</b></li>
           @endif
           <li><span>Delivery — {{ str_contains(mb_strtolower($order->ship_city), 'dhaka') ? 'inside Dhaka' : $order->ship_city }}</span><b class="num">{{ (float) $order->delivery_fee === 0.0 ? 'FREE' : \App\Support\ProductCard::money($order->delivery_fee) }}</b></li>
-          <li class="grand"><span>Total {{ $order->payment_status === 'paid' ? 'Paid' : 'Payable' }}</span><span class="num">{{ \App\Support\ProductCard::money($order->total) }}</span></li>
+          <li class="grand"><span>Total {{ $order->payment_status === 'paid' ? 'Paid' : ($order->payment_status === 'refunded' ? 'Refunded' : 'Payable') }}</span><span class="num">{{ \App\Support\ProductCard::money($order->total) }}</span></li>
         </ul>
       </div>
     </section>
@@ -153,13 +156,23 @@
         <div class="db-panel-head"><h2>Payment</h2></div>
         <div class="db-panel-body">
           <ul class="info-list">
-            <li><span class="k">Method</span><span class="v">{{ strtoupper($order->payment_method) }}</span></li>
-            @foreach ($order->payments as $payment)
-              <li><span class="k">Amount</span><span class="v">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'failed' ? 'danger' : 'pending') }}">{{ ucfirst($payment->status) }}</span></span></li>
-              @if ($payment->note)<li><span class="k">Note</span><span class="v" style="max-width:200px;">{{ $payment->note }}</span></li>@endif
+            <li><span class="k">Method</span><span class="v">{{ \App\Models\PaymentGateway::label($order->payment_method) }}</span></li>
+            @foreach ($order->payments->sortByDesc('id') as $payment)
+              <li>
+                <span class="k">{{ $payment->gatewayLabel() }}</span>
+                <span class="v" style="max-width:220px;">
+                  {{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->statusClass() }}">{{ $payment->statusLabel() }}</span>
+                  @if ($payment->transaction_id)<br><span style="font-size:12px;font-weight:500;color:#69707c;">Trx: {{ $payment->transaction_id }}</span>@endif
+                  @if ($payment->sender_number)<br><span style="font-size:12px;font-weight:500;color:#69707c;">Sender: {{ $payment->sender_number }}</span>@endif
+                  @if ($payment->note)<br><span style="font-size:12px;font-weight:500;color:#69707c;">{{ $payment->note }}</span>@endif
+                </span>
+              </li>
             @endforeach
             <li><span class="k">Reward points</span><span class="v">+{{ (int) floor($order->total / 100) }} pts</span></li>
           </ul>
+          @if ($order->payment_status !== 'paid' && $order->payment_status !== 'refunded' && $order->stateGroup() !== 'cancelled' && $order->payment_method !== 'cod')
+            <a class="btn btn-orange btn-block" style="margin-top:12px;" href="{{ route('public.pay.show', $order->order_no) }}">Pay Now — {{ \App\Support\ProductCard::money($order->total) }}</a>
+          @endif
         </div>
       </section>
     </div>

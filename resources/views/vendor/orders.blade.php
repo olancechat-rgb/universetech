@@ -46,7 +46,7 @@
                 <td>{{ \App\Support\Clock::display($order->placed_at, 'd M, h:i A') }}</td>
                 <td>{{ $order->items->count() }}</td>
                 <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>
-                <td><span class="pay-tag {{ $order->payment_method }}">{{ strtoupper($order->payment_method) }}</span><br><span class="pill {{ $order->payment_status === 'paid' ? 'success' : 'pending' }}">{{ ucfirst($order->payment_status) }}</span></td>
+                <td><span class="pay-tag {{ $order->payment_method }}">{{ \App\Models\PaymentGateway::label($order->payment_method) }}</span><br><span class="pill {{ $order->payment_status === 'paid' ? 'success' : ($order->payment_status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($order->payment_status) }}</span></td>
                 <td>@include('partials.account.order-status-pill', ['status' => $order->status])</td>
                 <td><a class="btn btn-ghost btn-sm" href="{{ route('vendor.orders.show', $order) }}">Manage</a></td>
               </tr>

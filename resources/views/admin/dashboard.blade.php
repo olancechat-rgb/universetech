@@ -136,7 +136,7 @@
       <div class="ad-order-list">
         @forelse ($recentOrders as $order)
           @php
-              $methodLabel = $payMethodLabels[$order->payment_method] ?? strtoupper((string) $order->payment_method);
+              $methodLabel = $payMethodLabels[$order->payment_method] ?? \App\Models\PaymentGateway::label($order->payment_method);
               [$payTone, $payLabel] = match (true) {
                   $order->payment_status === 'paid' => ['success', 'Verified ('.$methodLabel.')'],
                   $order->payment_status === 'refunded' => ['danger', 'Refunded'],
@@ -147,7 +147,7 @@
           <div class="ad-order-row">
             <div class="ad-order-main">
               <b>#{{ $order->order_no }}</b>
-              <span>{{ $order->customer_name }} ({{ $order->ship_city ?: '—' }} • {{ strtoupper((string) $order->payment_method) }})</span>
+              <span>{{ $order->customer_name }} ({{ $order->ship_city ?: '—' }} • {{ \App\Models\PaymentGateway::label($order->payment_method) }})</span>
             </div>
             <div class="ad-order-amt">{{ ProductCard::money($order->total) }}</div>
             <div><span class="pill {{ $payTone }}">{{ $payLabel }}</span></div>

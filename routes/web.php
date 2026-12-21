@@ -12,6 +12,7 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\OffersController;
 use App\Http\Controllers\Public\OrderSuccessController;
 use App\Http\Controllers\Public\PageController;
+use App\Http\Controllers\Public\PaymentController;
 use App\Http\Controllers\Public\PcBuilderController;
 use App\Http\Controllers\Public\PopupController;
 use App\Http\Controllers\Public\ProductController;
@@ -60,6 +61,12 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('public.chec
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('public.checkout.store');
 
 Route::get('/order/{orderNo}', [OrderSuccessController::class, 'show'])->name('public.order.success');
+
+/* ---------- Phase 11B: payment page + gateway callbacks ---------- */
+Route::get('/pay/{orderNo}', [PaymentController::class, 'show'])->name('public.pay.show');
+Route::post('/pay/{orderNo}/manual', [PaymentController::class, 'submitManual'])->middleware('throttle:10,1')->name('public.pay.manual');
+Route::post('/pay/{orderNo}/gateway/{code}', [PaymentController::class, 'gateway'])->middleware('throttle:20,1')->name('public.pay.gateway');
+Route::match(['get', 'post'], '/payment/{gateway}/{action}', [PaymentController::class, 'callback'])->name('public.payment.callback');
 
 /* ---------- Customer auth ---------- */
 Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
