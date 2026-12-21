@@ -42,7 +42,7 @@ class OrderController extends Controller
         $this->authorizeOrder($order);
 
         return view('vendor.order-details', [
-            'order' => $order->load(['items.product.brand', 'user', 'payments', 'shipment']),
+            'order' => $order->load(['items.product.brand', 'items.product.coverImage', 'user', 'payments', 'shipment']),
             'logs' => $order->statusLogs()->reorder()->oldest()->get(),
             'nextStatus' => $this->fulfillment->nextStatus($order),
             'canAdvance' => $this->fulfillment->canAdvance($order),

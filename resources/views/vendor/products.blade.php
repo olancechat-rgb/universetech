@@ -53,7 +53,11 @@
               <tr>
                 <td>
                   <div class="prod-cell">
+                    @if ($product->imageUrl('thumb'))
+                      <img src="{{ $product->imageUrl('thumb') }}" alt="{{ $product->coverImage?->alt ?: $product->name }}" loading="lazy">
+                    @else
                     <img data-ph="{{ $product->name }}" data-tone="{{ \App\Support\ProductCard::tone($product) }}" data-mode="{{ \App\Support\ProductCard::mode($product) }}" alt="">
+                    @endif
                     <span>
                       <span class="prod-name">{{ \Illuminate\Support\Str::limit($product->name, 32) }}</span><br>
                       <span class="prod-brand">{{ $product->brand?->name }}</span>

@@ -16,7 +16,7 @@ class ProductController extends Controller
         $product = Product::query()
             ->active()
             ->where('slug', $slug)
-            ->with(['brand', 'category', 'specs'])
+            ->with(['brand', 'category', 'specs', 'images'])
             ->withCardAggregates()
             ->firstOrFail();
 

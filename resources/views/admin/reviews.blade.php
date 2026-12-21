@@ -20,7 +20,11 @@
       <div style="padding:16px 18px;border-bottom:1px solid #eef0f3;display:grid;grid-template-columns:150px 1fr;gap:14px;">
         <div>
           @if ($review->product)
+            @if ($review->product->imageUrl('thumb'))
+              <img src="{{ $review->product->imageUrl('thumb') }}" alt="" loading="lazy" style="border-radius:8px;border:1px solid #eef0f3;width:100%;aspect-ratio:4/3;object-fit:cover;">
+            @else
             <img data-ph="{{ $review->product->name }}" data-tone="{{ \App\Support\ProductCard::tone($review->product) }}" data-mode="{{ \App\Support\ProductCard::mode($review->product) }}" data-w="150" data-h="110" alt="" style="border-radius:8px;border:1px solid #eef0f3;width:100%;">
+            @endif
             <a href="{{ route('public.product.show', $review->product->slug) }}" style="font-size:12.5px;font-weight:600;margin-top:6px;display:block;color:var(--text);text-decoration:none;">{{ \Illuminate\Support\Str::limit($review->product->name, 30) }}</a>
           @endif
         </div>

@@ -121,7 +121,11 @@
               @foreach ($products as $product)
                 <th data-col="{{ $loop->index + 1 }}">
                   <div class="cmp-card">
-                    <img data-ph="{{ $product->name }}" data-tone="{{ \App\Support\ProductCard::tone($product) }}" data-mode="{{ \App\Support\ProductCard::mode($product) }}" data-w="340" data-h="240" alt="{{ $product->name }}">
+    @if ($product->imageUrl('thumb'))
+      <img src="{{ $product->imageUrl('thumb') }}" alt="{{ $product->coverImage?->alt ?: $product->name }}" loading="lazy">
+    @else
+    <img data-ph="{{ $product->name }}" data-tone="{{ \App\Support\ProductCard::tone($product) }}" data-mode="{{ \App\Support\ProductCard::mode($product) }}" data-w="340" data-h="240" alt="{{ $product->name }}">
+    @endif
                     <span class="cmp-brand">{{ $product->brand?->name ?? 'Universe Tech' }}</span>
                     <span class="cmp-name"><a href="{{ route('public.product.show', $product->slug) }}">{{ $product->name }}</a></span>
                     @include('partials.public.stars', ['rating' => (float) ($product->rating_avg ?? 0), 'size' => 13])

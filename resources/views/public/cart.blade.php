@@ -122,8 +122,12 @@
                     <td>
                       <div class="ci-prod">
                         <a href="{{ route('public.product.show', $item->product->slug) }}">
+                          @if ($item->product->imageUrl('thumb'))
+                            <img src="{{ $item->product->imageUrl('thumb') }}" alt="{{ $item->product->coverImage?->alt ?: $item->product->name }}" loading="lazy">
+                          @else
                           <img data-ph="{{ $item->product->name }}" data-tone="{{ \App\Support\ProductCard::tone($item->product) }}"
                                data-mode="{{ \App\Support\ProductCard::mode($item->product) }}" data-w="180" data-h="130" alt="">
+                          @endif
                         </a>
                         <div>
                           <div class="ci-name"><a href="{{ route('public.product.show', $item->product->slug) }}">{{ $item->product->name }}</a>

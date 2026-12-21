@@ -6,6 +6,7 @@
     /* ---- merchant/inventory page-specific ---- */
     .cell-prod { display: flex; align-items: center; gap: 12px; }
     .inv-thumb { flex: none; width: 56px; height: 42px; border-radius: 6px; overflow: hidden; background: #f7f9fb; border: 1px solid #eef0f3; }
+    .inv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cell-prod b { display: block; font-size: 14px; }
     .cell-prod span { display: block; font-size: 12px; color: #69707c; letter-spacing: .4px; }
     .stock-ctrl { display: flex; align-items: center; gap: 8px; }
@@ -65,7 +66,7 @@
               <tr class="{{ $cls }}">
                 <td>
                   <div class="cell-prod">
-                    <span class="inv-thumb"><img data-ph="{{ $row->product?->name }}" data-tone="{{ \App\Support\ProductCard::tone($row->product) }}" data-mode="{{ \App\Support\ProductCard::mode($row->product) }}" data-w="56" data-h="42" alt=""></span>
+                    <span class="inv-thumb">@if ($row->product?->imageUrl('thumb'))<img src="{{ $row->product->imageUrl('thumb') }}" alt="" loading="lazy">@else<img data-ph="{{ $row->product?->name }}" data-tone="{{ \App\Support\ProductCard::tone($row->product) }}" data-mode="{{ \App\Support\ProductCard::mode($row->product) }}" data-w="56" data-h="42" alt="">@endif</span>
                     <span>
                       <b>{{ \Illuminate\Support\Str::limit($row->product?->name ?? '—', 34) }}</b>
                       <span>{{ $row->product?->brand?->name }} · SKU UT-{{ str_pad((string) $row->product_id, 5, '0', STR_PAD_LEFT) }}</span>

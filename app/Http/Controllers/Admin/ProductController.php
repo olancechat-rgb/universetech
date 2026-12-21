@@ -16,7 +16,7 @@ class ProductController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Product::query()->with(['brand', 'category'])
+        $query = Product::query()->with(['brand', 'category', 'coverImage'])
             ->withSum(['vendorStocks as network_stock' => fn ($q) => $q->where('is_active', true)], 'quantity');
 
         $search = trim((string) $request->query('q'));
@@ -51,7 +51,7 @@ class ProductController extends Controller
     public function edit(Product $product): View
     {
         return view('admin.product-form', [
-            'product' => $product->load('attributeValues'),
+            'product' => $product->load('attributeValues', 'images'),
             'brands' => Brand::query()->orderBy('name')->get(),
             'categories' => Category::query()->whereNull('parent_id')->orderBy('name')->get(),
             'attributes' => Attribute::query()->active()->with('values')->orderBy('position')->get(),
@@ -109,6 +109,7 @@ class ProductController extends Controller
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'brand_id' => ['required', 'integer', 'exists:brands,id'],
             'model_number' => ['nullable', 'string', 'max:60'],
+            'barcode' => ['nullable', 'string', 'max:60'],
             'short_description' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:5000'],
             'price' => ['required', 'numeric', 'min:0'],

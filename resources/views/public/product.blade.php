@@ -19,8 +19,8 @@
     .pd-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; margin-top: 4px; }
 
     .gallery { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow-sm); position: sticky; top: 118px; align-self: start; }
-    .gal-main { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
-    .gal-main img { width: 100%; }
+    .gal-main { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #fff; }
+    .gal-main img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
     .gal-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
     .gal-thumb { border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; padding: 3px; background: #fff; cursor: pointer; }
     .gal-thumb img { width: 100%; height: 74px; object-fit: cover; }
@@ -158,7 +158,22 @@
     <div class="pd-layout">
 
       <!-- ---- GALLERY ---- -->
+      @php $gallery = $product->images; @endphp
       <div class="gallery">
+        @if ($gallery->isNotEmpty())
+          @php $firstShot = $gallery->firstWhere('is_primary', true) ?? $gallery->first(); @endphp
+          <div class="gal-main">
+            <img id="mainShot" src="{{ $firstShot->url('full') }}" alt="{{ $firstShot->alt ?: $product->name }}">
+          </div>
+          <div class="gal-thumbs" role="list" aria-label="Product images">
+            @foreach ($gallery as $img)
+              <button class="gal-thumb {{ $img->id === $firstShot->id ? 'active' : '' }}" type="button" data-full="{{ $img->url('full') }}" aria-label="{{ $img->alt ?: $product->name.' — photo '.($loop->index + 1) }}">
+                <img src="{{ $img->url('thumb') }}" alt="" loading="lazy">
+              </button>
+            @endforeach
+          </div>
+          <div class="gal-note">Tap a thumbnail to preview another photo.</div>
+        @else
         <div class="gal-main">
           <img id="mainShot" data-ph="{{ $product->name }}" data-tone="{{ $tone }}" data-mode="{{ $mode }}" data-w="640" data-h="480" alt="{{ $product->name }}">
         </div>
@@ -170,6 +185,7 @@
           @endforeach
         </div>
         <div class="gal-note">Images are template placeholders — tap a thumbnail to preview another angle.</div>
+        @endif
       </div>
 
       <!-- ---- INFO ---- -->
@@ -467,8 +483,15 @@
       t.addEventListener('click', function () {
         thumbs.forEach(function (x) { x.classList.toggle('active', x === t); });
         if (mainShot) {
-          mainShot.setAttribute('data-ph', t.getAttribute('data-ph'));
-          mainShot.setAttribute('data-tone', t.getAttribute('data-tone'));
+          if (t.getAttribute('data-full')) {
+            mainShot.removeAttribute('data-ph');
+            mainShot.src = t.getAttribute('data-full');
+            mainShot.alt = t.getAttribute('aria-label') || mainShot.alt;
+          } else {
+            mainShot.setAttribute('data-ph', t.getAttribute('data-ph'));
+            mainShot.setAttribute('data-tone', t.getAttribute('data-tone'));
+            if (window.UT && window.UT.placeholder) window.UT.placeholder.apply();
+          }
         }
       });
     });

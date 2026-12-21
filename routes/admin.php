@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PostAdminController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RmaController;
@@ -92,6 +93,13 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::post('/products/{product}', [ProductController::class, 'update'])->name('admin.products.update');
         Route::post('/products/{product}/toggle', [ProductController::class, 'toggle'])->name('admin.products.toggle');
         Route::post('/products/{product}/featured', [ProductController::class, 'toggleFeatured'])->name('admin.products.featured');
+
+        // Phase 9 — cover + gallery image manager
+        Route::post('/products/{product}/images', [ProductImageController::class, 'store'])->name('admin.products.images.store');
+        Route::post('/products/{product}/images/reorder', [ProductImageController::class, 'reorder'])->name('admin.products.images.reorder');
+        Route::post('/products/{product}/images/{image}/primary', [ProductImageController::class, 'setPrimary'])->whereNumber('image')->name('admin.products.images.primary');
+        Route::post('/products/{product}/images/{image}', [ProductImageController::class, 'updateAlt'])->whereNumber('image')->name('admin.products.images.update');
+        Route::delete('/products/{product}/images/{image}', [ProductImageController::class, 'destroy'])->whereNumber('image')->name('admin.products.images.destroy');
 
         Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories');
         Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');

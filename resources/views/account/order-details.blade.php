@@ -84,7 +84,11 @@
               <tr>
                 <td>
                   <div class="item-cell">
+                    @if ($item->product?->imageUrl('thumb'))
+                      <img src="{{ $item->product->imageUrl('thumb') }}" alt="{{ $item->product->coverImage?->alt ?: $item->name }}" loading="lazy">
+                    @else
                     <img data-ph="{{ $item->name }}" data-tone="{{ ($item->id % 6) + 1 }}" data-mode="{{ $item->product ? \App\Support\ProductCard::mode($item->product) : 'generic' }}" data-w="116" data-h="88" alt="">
+                    @endif
                     <span>
                       <span class="item-brand">{{ $item->product?->brand?->name ?? 'Universe Tech' }}</span><br>
                       @if ($item->product)

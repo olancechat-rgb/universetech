@@ -16,7 +16,7 @@ class InventoryController extends Controller
     {
         $vendor = auth('vendor')->user()->vendor;
 
-        $query = $vendor->stockRows()->with(['product.brand', 'product.category'])->orderBy('product_id');
+        $query = $vendor->stockRows()->with(['product.brand', 'product.category', 'product.coverImage'])->orderBy('product_id');
         $search = trim((string) $request->query('q'));
         if ($search !== '') {
             $query->whereHas('product', function ($q) use ($search) {

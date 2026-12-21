@@ -30,7 +30,11 @@
             <tr>
               <td>
                 <a href="{{ route('admin.products.edit', $product) }}" style="color:var(--text);text-decoration:none;display:flex;gap:10px;align-items:center;">
+                  @if ($product->imageUrl('thumb'))
+                    <img src="{{ $product->imageUrl('thumb') }}" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid #eef0f3;flex:none;">
+                  @else
                   <img data-ph="{{ $product->name }}" data-tone="{{ \App\Support\ProductCard::tone($product) }}" data-mode="{{ \App\Support\ProductCard::mode($product) }}" data-w="44" data-h="44" alt="" style="border-radius:6px;border:1px solid #eef0f3;flex:none;">
+                  @endif
                   <span><b>{{ \Illuminate\Support\Str::limit($product->name, 34) }}</b><br><span style="font-size:12px;color:#69707c;">{{ $product->model_number ?: $product->slug }}</span></span>
                 </a>
               </td>

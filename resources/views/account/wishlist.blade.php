@@ -70,7 +70,11 @@
         @endphp
         <div class="wish-card">
           <a href="{{ route('public.product.show', $product->slug) }}">
+            @if ($product->imageUrl('thumb'))
+              <img src="{{ $product->imageUrl('thumb') }}" alt="{{ $product->coverImage?->alt ?: $product->name }}" loading="lazy">
+            @else
             <img data-ph="{{ $product->name }}" data-tone="{{ \App\Support\ProductCard::tone($product) }}" data-mode="{{ \App\Support\ProductCard::mode($product) }}" alt="{{ $product->name }}">
+            @endif
           </a>
           <div class="wish-body">
             <div class="wish-brand">{{ $product->brand?->name ?? 'Universe Tech' }}</div>

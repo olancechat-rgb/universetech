@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -14,7 +15,7 @@ class Product extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'category_id', 'brand_id', 'name', 'slug', 'model_number', 'short_description',
+        'category_id', 'brand_id', 'name', 'slug', 'model_number', 'barcode', 'short_description',
         'description', 'price', 'old_price', 'warranty_months', 'is_active', 'is_featured',
         'meta_title', 'meta_description',
     ];
@@ -49,6 +50,20 @@ class Product extends Model
     public function primaryImage(): HasMany
     {
         return $this->hasMany(ProductImage::class)->where('is_primary', true);
+    }
+
+    /** The cover image (single row) — eager-loadable for listings. */
+    public function coverImage(): HasOne
+    {
+        return $this->hasOne(ProductImage::class)->where('is_primary', true);
+    }
+
+    /** Public URL of the cover image; null when the product has no uploaded photo yet (views fall back to the placeholder). */
+    public function imageUrl(string $size = 'thumb'): ?string
+    {
+        $cover = $this->coverImage;
+
+        return $cover ? $cover->url($size) : null;
     }
 
     public function specs(): HasMany
@@ -123,6 +138,7 @@ class Product extends Model
     public function scopeWithCardAggregates(Builder $query): Builder
     {
         return $query
+            ->with('coverImage')
             ->withSum('vendorStocks as stock_total', 'quantity')
             ->withAvg('approvedReviews as rating_avg', 'rating')
             ->withCount('approvedReviews as reviews_count');

@@ -14,7 +14,7 @@ class ReviewController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status', 'pending');
-        $query = Review::query()->with(['product.brand', 'user']);
+        $query = Review::query()->with(['product.brand', 'product.coverImage', 'user']);
 
         if ($status !== 'all') {
             $query->where('status', $status);

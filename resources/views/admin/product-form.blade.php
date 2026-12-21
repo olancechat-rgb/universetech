@@ -31,14 +31,19 @@
           <div class="db-panel-head"><h2>Product Info</h2></div>
           <div class="db-panel-body form-grid">
             <label class="full">Name *<input class="input" type="text" name="name" required maxlength="180" value="{{ old('name', $product->name) }}" style="margin-top:4px;"></label>
-            <label>Slug {{ $product->exists ? '(immutable)' : '' }}<input class="input" type="text" name="slug" maxlength="180" value="{{ old('slug', $product->slug) }}" placeholder="auto-generated from name" {{ $product->exists ? 'readonly' : '' }} style="margin-top:4px;"></label>
-            <label>Model number<input class="input" type="text" name="model_number" maxlength="80" value="{{ old('model_number', $product->model_number) }}" style="margin-top:4px;"></label>
+            <div class="full" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+              <label>Slug {{ $product->exists ? '(immutable)' : '' }}<input class="input" type="text" name="slug" maxlength="180" value="{{ old('slug', $product->slug) }}" placeholder="auto-generated from name" {{ $product->exists ? 'readonly' : '' }} style="margin-top:4px;"></label>
+              <label>Model number<input class="input" type="text" name="model_number" maxlength="80" value="{{ old('model_number', $product->model_number) }}" style="margin-top:4px;"></label>
+              <label>Barcode / SKU (POS)<input class="input" type="text" name="barcode" maxlength="60" value="{{ old('barcode', $product->barcode) }}" placeholder="e.g. 8940001234567" style="margin-top:4px;"></label>
+            </div>
             <label class="full">Short description (card + listing)<textarea class="textarea" name="short_description" rows="2" maxlength="300" style="margin-top:4px;">{{ old('short_description', $product->short_description) }}</textarea></label>
             <label class="full">Full description (product page)<textarea class="textarea" name="description" rows="8" style="margin-top:4px;">{{ old('description', $product->description) }}</textarea></label>
             <label>Meta title<input class="input" type="text" name="meta_title" maxlength="120" value="{{ old('meta_title', $product->meta_title) }}" style="margin-top:4px;"></label>
             <label>Meta description<input class="input" type="text" name="meta_description" maxlength="220" value="{{ old('meta_description', $product->meta_description) }}" style="margin-top:4px;"></label>
           </div>
         </section>
+
+        @include('partials.admin.product-images')
 
         @if ($product->exists)
           <section class="db-panel">

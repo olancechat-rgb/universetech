@@ -39,7 +39,7 @@ class OrderController extends Controller
     {
         $this->authorizeOrder($order);
 
-        $order->load(['items.product', 'vendor', 'payments', 'shipment']);
+        $order->load(['items.product.coverImage', 'vendor', 'payments', 'shipment']);
 
         return view('account.order-details', [
             'order' => $order,

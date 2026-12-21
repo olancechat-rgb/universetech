@@ -15,7 +15,7 @@ class WishlistController extends Controller
     public function index(): View
     {
         $items = auth('web')->user()->wishlists()
-            ->with(['product.brand', 'product.category'])
+            ->with(['product.brand', 'product.category', 'product.coverImage'])
             ->latest()
             ->paginate(12);
 

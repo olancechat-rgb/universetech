@@ -5,6 +5,7 @@
     $tone = \App\Support\ProductCard::tone($product);
     $url = route('public.product.show', $product->slug);
     $compareIds = session('compare_ids', []);
+    $cover = $product->coverImage;
 @endphp
 <article class="pcard"
          data-name="{{ $product->name }}"
@@ -18,7 +19,11 @@
     @if ($stock === 0)
       <span class="pcard-flag badge badge-gray" @if($product->is_featured) style="top:42px;" @endif>Out of Stock</span>
     @endif
-    <img data-ph="{{ $product->name }}" data-tone="{{ $tone }}" data-mode="{{ $mode }}" alt="{{ $product->name }}">
+    @if ($cover)
+      <img src="{{ $cover->url('thumb') }}" alt="{{ $cover->alt ?: $product->name }}" loading="lazy">
+    @else
+      <img data-ph="{{ $product->name }}" data-tone="{{ $tone }}" data-mode="{{ $mode }}" alt="{{ $product->name }}">
+    @endif
   </a>
   <div class="pcard-body">
     <div class="pcard-brand">{{ $product->brand?->name ?? 'Universe Tech' }}</div>

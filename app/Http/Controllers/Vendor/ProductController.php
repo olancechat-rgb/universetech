@@ -15,7 +15,7 @@ class ProductController extends Controller
     {
         $vendor = auth('vendor')->user()->vendor;
 
-        $query = Product::query()->active()->with(['brand', 'category'])
+        $query = Product::query()->active()->with(['brand', 'category', 'coverImage'])
             ->withSum(['vendorStocks as total_stock' => fn ($q) => $q->where('is_active', true)], 'quantity');
 
         $search = trim((string) $request->query('q'));
