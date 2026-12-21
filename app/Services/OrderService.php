@@ -156,6 +156,11 @@ class OrderService
                 ]);
             }
 
+            // Roll the per-item commissions up to the order (platform cut)
+            $order->forceFill([
+                'commission_amount' => OrderItem::query()->where('order_id', $order->id)->sum('commission_amount'),
+            ])->save();
+
             // ---- Payment record ----
             Payment::query()->create([
                 'order_id' => $order->id,

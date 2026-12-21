@@ -61,6 +61,12 @@ class Vendor extends Model
         return $this->hasMany(ProductVendorStock::class);
     }
 
+    /** Alias for stocks() (stock management context). */
+    public function stockRows(): HasMany
+    {
+        return $this->stocks();
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

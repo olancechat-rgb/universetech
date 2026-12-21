@@ -18,4 +18,9 @@ class VendorWalletTransaction extends Model
     {
         return $this->belongsTo(Vendor::class);
     }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
 }

@@ -72,9 +72,7 @@ $stubPages = [
     'servicing', 'terms', 'privacy',
     'return-policy',
     // account pages are real routes now (routes/account.php)
-    // vendor
-    'vendor/products', 'vendor/product-form', 'vendor/orders',
-    'vendor/inventory', 'vendor/payouts', 'vendor/reports', 'vendor/settings',
+    // vendor pages are real routes now (routes/vendor.php)
     // admin
     'admin/categories', 'admin/products', 'admin/product-form',
     'admin/orders', 'admin/customers', 'admin/merchants', 'admin/reviews',
