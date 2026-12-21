@@ -5,20 +5,29 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\MerchantController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\PayoutController;
+use App\Http\Controllers\Admin\PostAdminController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RmaController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
 Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('admin.login.attempt');
 Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+
+Route::get('/two-factor', [TwoFactorController::class, 'show'])->name('admin.two-factor');
+Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('admin.two-factor.confirm');
+Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->middleware('throttle:10,1')->name('admin.two-factor.verify');
+Route::post('/two-factor/cancel', [TwoFactorController::class, 'cancel'])->name('admin.two-factor.cancel');
 
 Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
@@ -88,7 +97,27 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::delete('/coupons/{coupon}', [CouponController::class, 'destroy'])->name('admin.coupons.destroy');
     });
 
-    Route::middleware('admin.can:banners.manage')->group(function () {
+    Route::middleware('admin.can:cms.manage')->group(function () {
+        Route::get('/pages', [PageAdminController::class, 'index'])->name('admin.pages');
+        Route::get('/pages/edit/{page?}', [PageAdminController::class, 'edit'])->name('admin.pages.edit');
+        Route::post('/pages', [PageAdminController::class, 'store'])->name('admin.pages.store');
+        Route::post('/pages/{page}', [PageAdminController::class, 'update'])->name('admin.pages.update');
+        Route::post('/pages/{page}/toggle', [PageAdminController::class, 'toggle'])->name('admin.pages.toggle');
+        Route::delete('/pages/{page}', [PageAdminController::class, 'destroy'])->name('admin.pages.destroy');
+
+        Route::get('/posts', [PostAdminController::class, 'index'])->name('admin.posts');
+        Route::get('/posts/edit/{post?}', [PostAdminController::class, 'edit'])->name('admin.posts.edit');
+        Route::post('/posts', [PostAdminController::class, 'store'])->name('admin.posts.store');
+        Route::post('/posts/{post}', [PostAdminController::class, 'update'])->name('admin.posts.update');
+        Route::post('/posts/{post}/toggle', [PostAdminController::class, 'toggle'])->name('admin.posts.toggle');
+        Route::delete('/posts/{post}', [PostAdminController::class, 'destroy'])->name('admin.posts.destroy');
+
+        Route::get('/inbox', [InboxController::class, 'index'])->name('admin.inbox');
+        Route::post('/inbox/{message}/read', [InboxController::class, 'read'])->name('admin.inbox.read');
+        Route::delete('/inbox/{message}', [InboxController::class, 'destroy'])->name('admin.inbox.destroy');
+        Route::get('/tickets', [InboxController::class, 'tickets'])->name('admin.tickets');
+        Route::post('/tickets/{ticket}/advance', [InboxController::class, 'advance'])->name('admin.tickets.advance');
+
         Route::get('/banners', [BannerController::class, 'index'])->name('admin.banners');
         Route::post('/banners', [BannerController::class, 'store'])->name('admin.banners.store');
         Route::post('/banners/{banner}', [BannerController::class, 'update'])->name('admin.banners.update');

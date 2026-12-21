@@ -18,7 +18,7 @@ class User extends Authenticatable
         'name', 'email', 'phone', 'password', 'role_id', 'is_active', 'reward_points',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
     {
@@ -27,6 +27,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'reward_points' => 'integer',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 

@@ -18,6 +18,17 @@
     @include('partials.dashboard.topbar')
 
     <main class="db-content">
+      @if (session('two_factor_recovery_codes'))
+        <div style="background:#fff;border:1px solid #e4e7ec;border-left:4px solid #1e8e3e;border-radius:12px;padding:16px 18px;margin-bottom:16px;">
+          <b style="font-size:15px;">Two-factor enabled ✓ — save these recovery codes now</b>
+          <p style="margin:6px 0 10px;font-size:13px;color:#69707c;">Each code works once if you ever lose your authenticator. They will not be shown again.</p>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:460px;">
+            @foreach (session('two_factor_recovery_codes') as $rc)
+              <code style="background:#f6f8fa;border:1px solid #e4e7ec;border-radius:6px;padding:6px 8px;font-weight:700;text-align:center;letter-spacing:1px;">{{ $rc }}</code>
+            @endforeach
+          </div>
+        </div>
+      @endif
       @include('partials.public.alerts')
       @yield('content')
     </main>

@@ -2,16 +2,20 @@
 
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\CustomerPasswordController;
+use App\Http\Controllers\Public\BlogController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Public\CompareController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\OffersController;
 use App\Http\Controllers\Public\OrderSuccessController;
+use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PcBuilderController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\SearchController;
-use App\Http\Controllers\StubPageController;
+use App\Http\Controllers\Public\ServicingController;
 use App\Services\CartService;
 use Illuminate\Support\Facades\Route;
 
@@ -60,23 +64,21 @@ Route::post('/forgot-password', [CustomerPasswordController::class, 'sendResetLi
 Route::get('/reset-password/{token}', [CustomerPasswordController::class, 'resetForm'])->name('password.reset');
 Route::post('/reset-password', [CustomerPasswordController::class, 'reset'])->middleware('throttle:5,1')->name('password.store');
 
-/*
- * Phase 0 placeholder routes: remaining template pages render inside the
- * public layout. Later phases replace these one by one with real controllers
- * (Phase 2: catalog, Phase 3: cart/checkout, Phase 4: account, Phase 5: vendor,
- * Phase 6: admin).
- */
-$stubPages = [
-    // public
-    'about', 'contact', 'faq', 'offers', 'blog', 'blog-post',
-    'servicing', 'terms', 'privacy',
-    'return-policy',
-    // account pages are real routes now (routes/account.php)
-    // vendor pages are real routes now (routes/vendor.php)
-    // admin pages are real routes now (routes/admin.php)
-];
+/* ---------- Phase 7: CMS pages, blog, contact, offers, service ---------- */
+Route::get('/blog', [BlogController::class, 'index'])->name('public.blog');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('public.blog.show');
 
-foreach ($stubPages as $page) {
-    Route::get('/'.$page, StubPageController::class)
-        ->name('stub.'.str_replace('/', '.', $page));
-}
+Route::get('/contact', [ContactController::class, 'index'])->name('public.contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('public.contact.store');
+
+Route::get('/offers', [OffersController::class, 'index'])->name('public.offers');
+
+Route::get('/servicing', [ServicingController::class, 'index'])->name('public.servicing');
+Route::post('/servicing', [ServicingController::class, 'store'])->middleware('throttle:5,1')->name('public.servicing.store');
+
+Route::get('/{cmsPage}', [PageController::class, 'show'])
+    ->where('cmsPage', 'about|terms|privacy|return-policy|faq')
+    ->name('public.page');
+// account pages are real routes now (routes/account.php)
+// vendor pages are real routes now (routes/vendor.php)
+// admin pages are real routes now (routes/admin.php)

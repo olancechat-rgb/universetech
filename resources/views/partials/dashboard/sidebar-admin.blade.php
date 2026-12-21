@@ -10,6 +10,8 @@
       $openRmas = \App\Models\RmaRequest::whereIn('status', ['requested', 'approved'])->count();
       $pendingPayouts = \App\Models\VendorPayout::where('status', 'requested')->count();
       $alertsTotal = $pendingReviews + $pendingVendors + $openRmas + $pendingPayouts;
+      $unreadMessages = \App\Models\ContactMessage::where('is_read', false)->count();
+      $openTickets = \App\Models\ServiceRequest::whereIn('status', ['new', 'in_progress'])->count();
   @endphp
   <div class="db-user">
     <span class="db-avatar">{{ $u?->initials() ?? 'UT' }}</span>
@@ -87,6 +89,24 @@
 
   <div class="nav-group">
     <div class="nav-group-title">CMS &amp; System</div>
+    <a class="nav-item {{ request()->routeIs('admin.pages*') ? 'active' : '' }}" href="{{ route('admin.pages') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      <span>Pages</span>
+    </a>
+    <a class="nav-item {{ request()->routeIs('admin.posts*') ? 'active' : '' }}" href="{{ route('admin.posts') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5"/></svg>
+      <span>Blog Posts</span>
+    </a>
+    <a class="nav-item {{ request()->routeIs('admin.inbox*') ? 'active' : '' }}" href="{{ route('admin.inbox') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 6-10 7L2 6"/></svg>
+      <span>Messages</span>
+      @if ($unreadMessages > 0)<span class="badge-count">{{ $unreadMessages }}</span>@endif
+    </a>
+    <a class="nav-item {{ request()->routeIs('admin.tickets*') ? 'active' : '' }}" href="{{ route('admin.tickets') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span>Service Tickets</span>
+      @if ($openTickets > 0)<span class="badge-count">{{ $openTickets }}</span>@endif
+    </a>
     <a class="nav-item {{ request()->routeIs('admin.banners*') ? 'active' : '' }}" href="{{ route('admin.banners') }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10l3 3 3-4 3 5 3-4"/></svg>
       <span>Banners</span>
