@@ -88,6 +88,13 @@
                       <span>
                         <span class="item-brand">{{ $item->product?->brand?->name ?? 'Universe Tech' }}</span><br>
                         @if ($item->product)<a class="item-name" href="{{ route('public.product.show', $item->product->slug) }}">{{ $item->name }}</a>@else<span class="item-name">{{ $item->name }}</span>@endif
+                        @if ($item->attributes)
+                          <br><span style="font-size:12.5px;color:var(--muted);">
+                            @foreach ($item->attributes as $k => $v)
+                              <b>{{ $k }}:</b> {{ $v }}@if (! $loop->last) · @endif
+                            @endforeach
+                          </span>
+                        @endif
                       </span>
                     </div>
                   </td>

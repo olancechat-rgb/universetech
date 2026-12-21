@@ -45,6 +45,8 @@ class CartController extends Controller
             'product' => ['required', 'string'],
             'qty' => ['nullable', 'integer', 'between:1,99'],
             'vendor' => ['nullable', 'integer'],
+            'attr' => ['nullable', 'array'],
+            'attr.*' => ['nullable', 'string', 'max:80'],
         ]);
 
         $product = Product::query()->active()->where('slug', $validated['product'])->first();
@@ -55,6 +57,7 @@ class CartController extends Controller
 
         $result = $this->carts->addItem(
             $request, $product, (int) ($validated['qty'] ?? 1), $validated['vendor'] ?? null,
+            $validated['attr'] ?? [],
         );
 
         return $this->reply($request, $result['ok'], $result['message'] ?? '', $result['count'] ?? null, $result['hub'] ?? null);

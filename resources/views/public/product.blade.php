@@ -51,6 +51,38 @@
     .buy-row .btn { flex: 1 1 180px; }
     .buy-links { display: flex; gap: 16px; font-size: 13.5px; font-weight: 600; margin-bottom: 14px; flex-wrap: wrap; }
 
+    /* ---- attribute selectors (OpenCart-style) ---- */
+    .attr-block { display: grid; gap: 12px; margin: 14px 0 4px; }
+    .attr-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .attr-label { flex: none; font-size: 14px; font-weight: 600; color: var(--text); min-width: 52px; }
+    .attr-value-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .swatches, .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch input, .pill input { position: absolute; opacity: 0; pointer-events: none; }
+    .swatch { position: relative; display: inline-flex; cursor: pointer; }
+    .swatch .sw-dot {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d5d9df;
+      display: block; box-shadow: inset 0 0 0 2px #fff; transition: box-shadow .15s, transform .15s;
+    }
+    .swatch .sw-dot.bordered { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #10161f; }
+    .swatch input:checked + .sw-dot {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--orange);
+      transform: scale(1.08);
+    }
+    .swatch input:focus-visible + .sw-dot { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
+    .pill { position: relative; display: inline-flex; cursor: pointer; }
+    .pill .pl-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; padding: 7px 14px; border-radius: 10px;
+      border: 1px solid #d5d9df; background: #fff; font-size: 13.5px; font-weight: 600; color: var(--text);
+      transition: .15s;
+    }
+    .pill .pl-btn:hover { border-color: var(--faint); }
+    .pill input:checked + .pl-btn {
+      background: var(--orange-soft); border: 2px solid var(--orange); color: var(--orange-600);
+      padding: 6px 13px; font-weight: 700;
+    }
+    .pill input:focus-visible + .pl-btn { border-color: var(--blue); }
+
     .pd-h { font-size: 15px; font-weight: 800; margin: 8px 0 10px; }
     .kf-list li { position: relative; padding-left: 24px; margin-bottom: 8px; font-size: 14px; }
     .kf-list li::before { content: "✓"; position: absolute; left: 2px; color: var(--green); font-weight: 800; }
@@ -184,18 +216,52 @@
           </div>
         @endif
 
-        <div class="buy-row">
-          <div class="qty" aria-label="Quantity">
-            <button class="qty-minus" type="button" aria-label="Decrease quantity">−</button>
-            <input class="qty-input" type="text" inputmode="numeric" value="1" aria-label="Quantity">
-            <button class="qty-plus" type="button" aria-label="Increase quantity">+</button>
+        @php $assignedAttributes = $product->assignedAttributes(); @endphp
+        <form method="post" action="{{ route('public.product.buy', $product->slug) }}">
+          @csrf
+          @if ($assignedAttributes->isNotEmpty())
+            <div class="attr-block" aria-label="Product options">
+              @foreach ($assignedAttributes as $attribute)
+                <div class="attr-line">
+                  <span class="attr-label">{{ $attribute->name }}:</span>
+                  @if ($attribute->input_type === \App\Models\Attribute::TYPE_COLOR)
+                    <span class="swatches">
+                      @foreach ($attribute->assigned_values as $value)
+                        <label class="swatch" title="{{ $value->label }}">
+                          <input type="radio" name="attr[{{ $attribute->name }}]" value="{{ $value->label }}" {{ $loop->first ? 'checked' : '' }}>
+                          <span class="sw-dot {{ in_array(strtolower((string) $value->swatch), ['#fff', '#ffffff', '#fafafa', '#f7f8fa']) ? 'bordered' : '' }}" style="background: {{ $value->swatch ?: '#e4e7ec' }};"></span>
+                        </label>
+                      @endforeach
+                    </span>
+                    <span class="attr-value-name js-attr-name" data-attr="{{ $attribute->name }}">{{ $attribute->assigned_values->first()?->label }}</span>
+                  @else
+                    <span class="pills">
+                      @foreach ($attribute->assigned_values as $value)
+                        <label class="pill">
+                          <input type="radio" name="attr[{{ $attribute->name }}]" value="{{ $value->label }}" {{ $loop->first ? 'checked' : '' }}>
+                          <span class="pl-btn">{{ $value->label }}</span>
+                        </label>
+                      @endforeach
+                    </span>
+                  @endif
+                </div>
+              @endforeach
+            </div>
+          @endif
+
+          <div class="buy-row">
+            <div class="qty" aria-label="Quantity">
+              <button class="qty-minus" type="button" aria-label="Decrease quantity">−</button>
+              <input class="qty-input" type="number" name="qty" value="1" min="1" max="99" aria-label="Quantity">
+              <button class="qty-plus" type="button" aria-label="Increase quantity">+</button>
+            </div>
+            <button class="btn js-add-cart" data-name="{{ $product->name }}" data-slug="{{ $product->slug }}" type="button" @if ($stock === 0) disabled @endif>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 12.2A2 2 0 0 0 9.4 18h8.9a2 2 0 0 0 2-1.6L21.5 8H6"/><circle cx="10" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/></svg>
+              Add to Cart
+            </button>
+            <button class="btn btn-orange btn-lg" type="submit" @if ($stock === 0) disabled @endif>Buy Now</button>
           </div>
-          <button class="btn js-add-cart" data-name="{{ $product->name }}" data-slug="{{ $product->slug }}" type="button" @if ($stock === 0) disabled @endif>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 12.2A2 2 0 0 0 9.4 18h8.9a2 2 0 0 0 2-1.6L21.5 8H6"/><circle cx="10" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/></svg>
-            Add to Cart
-          </button>
-          <a class="btn btn-orange btn-lg" href="{{ url('cart') }}">Buy Now</a>
-        </div>
+        </form>
         <div class="buy-links">
           <button type="button" class="wl-link js-wishlist" data-slug="{{ $product->slug }}" style="background:none;border:0;color:var(--text);font:inherit;font-weight:600;padding:0;cursor:pointer;">
             @if (auth('web')->user()?->wishlists()->where('product_id', $product->id)->exists())
@@ -387,6 +453,14 @@
 @push('scripts')
 <script>
   window.addEventListener('DOMContentLoaded', function () {
+    // attribute swatch label sync
+    document.querySelectorAll('.attr-block input[type=radio]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var line = radio.closest('.attr-line');
+        var nameEl = line && line.querySelector('.js-attr-name');
+        if (nameEl) { nameEl.textContent = radio.value; }
+      });
+    });
     var mainShot = document.getElementById('mainShot');
     var thumbs = Array.prototype.slice.call(document.querySelectorAll('.gal-thumb'));
     thumbs.forEach(function (t) {

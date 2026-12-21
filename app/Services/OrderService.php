@@ -142,6 +142,7 @@ class OrderService
                     'line_total' => $r['lineTotal'],
                     'commission_amount' => $commission,
                     'warranty_months' => $item->product->warranty_months,
+                    'attributes' => $item->attributes,
                 ]);
 
                 $r['stock']->forceFill(['quantity' => $r['stock']->quantity - $item->quantity])->saveQuietly();

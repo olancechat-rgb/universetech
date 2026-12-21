@@ -92,6 +92,13 @@
                       @else
                         <span class="item-name">{{ $item->name }}</span>
                       @endif
+                      @if ($item->attributes)
+                        <br><span style="font-size:12.5px;color:var(--muted);">
+                          @foreach ($item->attributes as $k => $v)
+                            <b>{{ $k }}:</b> {{ $v }}@if (! $loop->last) · @endif
+                          @endforeach
+                        </span>
+                      @endif
                     </span>
                   </div>
                 </td>

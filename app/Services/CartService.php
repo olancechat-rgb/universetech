@@ -72,7 +72,7 @@ class CartService
      * Add a product to the cart. The hub (vendor) is chosen automatically —
      * the approved hub holding the most stock — unless $vendorId is given.
      */
-    public function addItem(Request $request, Product $product, int $qty = 1, ?int $vendorId = null): array
+    public function addItem(Request $request, Product $product, int $qty = 1, ?int $vendorId = null, array $attributes = []): array
     {
         if ($qty < 1 || $qty > 999) {
             return ['ok' => false, 'message' => 'Invalid quantity.'];
@@ -106,7 +106,26 @@ class CartService
             return ['ok' => false, 'message' => 'Could not start a cart session.'];
         }
 
-        $item = $cart->items()->where('product_id', $product->id)->whereNull('variant_id')->first();
+        // Normalize the selection to [attribute name => value label] and keep only
+        // values actually offered on this product.
+        $selection = collect($attributes)
+            ->map(fn ($label) => trim((string) $label))
+            ->filter()
+            ->all();
+        if ($selection !== []) {
+            $valid = $product->attributeValues()->with('attribute')->get();
+            $selection = $valid
+                ->filter(fn (\App\Models\AttributeValue $value) => ($selection[$value->attribute?->name] ?? null) === $value->label)
+                ->mapWithKeys(fn (\App\Models\AttributeValue $value) => [$value->attribute->name => $value->label])
+                ->all();
+        }
+        $attributesHash = $selection === [] ? null : md5(json_encode($selection));
+
+        $item = $cart->items()
+            ->where('product_id', $product->id)
+            ->whereNull('variant_id')
+            ->when($attributesHash, fn ($q) => $q->where('attributes', json_encode($selection)), fn ($q) => $q->whereNull('attributes'))
+            ->first();
 
         $newQty = ($item?->quantity ?? 0) + $qty;
         if ($newQty > $stock->quantity) {
@@ -127,6 +146,7 @@ class CartService
                 'vendor_id' => $stock->vendor_id,
                 'quantity' => $newQty,
                 'unit_price' => $product->price,
+                'attributes' => $selection === [] ? null : $selection,
             ]);
         }
 

@@ -155,11 +155,11 @@
   }
 
   /** POST /cart/add for one product. Returns the server reply. */
-  UT.cartAdd = function (slug, qty, name) {
+  UT.cartAdd = function (slug, qty, name, attributes) {
     return fetch('/cart/add', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
-      body: JSON.stringify({ product: slug, qty: qty || 1 })
+      body: JSON.stringify({ product: slug, qty: qty || 1, attr: attributes || {} })
     })
     .then(function (r) { return r.json(); })
     .then(function (data) {
@@ -195,8 +195,15 @@
         var qtyInput = qtyBox ? qtyBox.querySelector('.qty-input') : document.querySelector('.qty-input');
         var qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
         var name = btn.getAttribute('data-name') || slug;
+        var attributes = {};
+        var form = btn.closest('form');
+        if (form) {
+          form.querySelectorAll('input[type=radio][name^="attr["]:checked').forEach(function (r) {
+            attributes[decodeURIComponent(r.name.slice(5, -1))] = r.value;
+          });
+        }
         btn.disabled = true;
-        UT.cartAdd(slug, qty, name).then(function () { btn.disabled = false; });
+        UT.cartAdd(slug, qty, name, attributes).then(function () { btn.disabled = false; });
       });
     });
   }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attribute;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -43,15 +44,18 @@ class ProductController extends Controller
             'product' => new Product(['warranty_months' => 12, 'is_active' => true]),
             'brands' => Brand::query()->orderBy('name')->get(),
             'categories' => Category::query()->whereNull('parent_id')->orderBy('name')->get(),
+            'attributes' => Attribute::query()->active()->with('values')->orderBy('position')->get(),
         ]);
     }
 
     public function edit(Product $product): View
     {
         return view('admin.product-form', [
-            'product' => $product,
+            'product' => $product->load('attributeValues'),
             'brands' => Brand::query()->orderBy('name')->get(),
             'categories' => Category::query()->whereNull('parent_id')->orderBy('name')->get(),
+            'attributes' => Attribute::query()->active()->with('values')->orderBy('position')->get(),
+            'assignedValueIds' => $product->attributeValues->pluck('id')->all(),
         ]);
     }
 
@@ -61,6 +65,7 @@ class ProductController extends Controller
         $validated['slug'] = $this->uniqueSlug($validated['name']);
 
         $product = Product::query()->create($validated);
+        $this->syncAttributes($product, $request);
 
         return redirect()->route('admin.products.edit', $product)
             ->with('success', $product->name.' created — now stock it at hubs from their vendor consoles.');
@@ -71,8 +76,16 @@ class ProductController extends Controller
         $validated = $this->validated($request);
 
         $product->update($validated);
+        $this->syncAttributes($product, $request);
 
         return back()->with('success', $product->name.' saved.');
+    }
+
+    private function syncAttributes(Product $product, Request $request): void
+    {
+        $ids = array_filter(array_map('intval', (array) $request->input('attribute_values', [])));
+        $valid = \App\Models\AttributeValue::query()->whereIn('id', $ids)->pluck('id');
+        $product->attributeValues()->sync($valid);
     }
 
     public function toggle(Product $product): RedirectResponse

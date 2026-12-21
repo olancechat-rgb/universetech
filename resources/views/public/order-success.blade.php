@@ -106,6 +106,14 @@
         @foreach ($order->items as $item)
           <li>
             <span>{{ $item->name }} <b style="color:var(--muted);font-weight:600;">×{{ $item->quantity }}</b><br>
+              @if ($item->attributes)
+                <span style="font-size:12.5px;color:var(--muted);">
+                  @foreach ($item->attributes as $k => $v)
+                    <b>{{ $k }}:</b> {{ $v }}@if (! $loop->last) · @endif
+                  @endforeach
+                </span>
+                <br>
+              @endif
               <small style="color:var(--muted);">Warranty {{ $item->warranty_months }} months · {{ $item->vendor?->shop_name }}</small></span>
             <span class="os-amt">{{ \App\Support\ProductCard::money($item->line_total) }}</span>
           </li>

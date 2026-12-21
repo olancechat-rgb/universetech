@@ -26,6 +26,8 @@ Route::get('/category/{slug}', [CategoryController::class, 'show'])->name('publi
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('public.product.show');
 Route::post('/product/{slug}/review', [ProductController::class, 'storeReview'])
     ->middleware(['auth:web', 'throttle:5,1'])->name('public.product.review');
+Route::post('/product/{slug}/buy', [ProductController::class, 'buy'])
+    ->middleware('throttle:20,1')->name('public.product.buy');
 
 Route::get('/search', [SearchController::class, 'index'])->name('public.search');
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('public.search.suggest');

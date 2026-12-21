@@ -28,6 +28,8 @@
     .ci-name { font-weight: 600; font-size: 14px; }
     .ci-name a { color: var(--text); }
     .ci-name a:hover { color: var(--orange-600); }
+    .ci-attrs { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+    .ci-attrs b { font-weight: 700; color: var(--text); }
     .ci-meta { font-size: 12.5px; color: var(--muted); margin: 2px 0 5px; }
     .ci-hub { font-size: 12.5px; color: var(--muted); margin: 3px 0; }
     .ci-hub .select { padding: 4px 8px; font-size: 12.5px; max-width: 260px; }
@@ -124,7 +126,11 @@
                                data-mode="{{ \App\Support\ProductCard::mode($item->product) }}" data-w="180" data-h="130" alt="">
                         </a>
                         <div>
-                          <div class="ci-name"><a href="{{ route('public.product.show', $item->product->slug) }}">{{ $item->product->name }}</a></div>
+                          <div class="ci-name"><a href="{{ route('public.product.show', $item->product->slug) }}">{{ $item->product->name }}</a>
+                            @if ($item->attributes)
+                              <div class="ci-attrs">@foreach ($item->attributes as $attrName => $attrValue)<span><b>{{ $attrName }}:</b> {{ $attrValue }}</span>@endforeach</div>
+                            @endif
+                          </div>
                           <div class="ci-meta">{{ $item->product->short_description }}</div>
                           <span class="badge {{ $badge[0] }}">{{ $badge[1] }}</span>
                           <form class="ci-hub" method="post" action="{{ route('public.cart.hub', $item) }}">

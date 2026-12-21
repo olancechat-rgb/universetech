@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -63,6 +64,33 @@ class Product extends Model
     public function vendorStocks(): HasMany
     {
         return $this->hasMany(ProductVendorStock::class)->where('is_active', true);
+    }
+
+    /** Values offered on this product (flat). */
+    public function attributeValues(): BelongsToMany
+    {
+        return $this->belongsToMany(AttributeValue::class, 'attribute_value_product')
+            ->withPivot('position')
+            ->withTimestamps()
+            ->orderBy('attribute_values.attribute_id')
+            ->orderBy('attribute_values.position');
+    }
+
+    /** Attributes assigned to this product with ONLY the values offered on it. */
+    public function assignedAttributes()
+    {
+        $values = $this->attributeValues()->with('attribute')->get();
+
+        return $values->groupBy(fn (AttributeValue $value) => $value->attribute_id)
+            ->map(function ($group) {
+                $attribute = $group->first()->attribute;
+                $attribute->setRelation('assigned_values', $group->values());
+
+                return $attribute;
+            })
+            ->filter(fn (Attribute $attribute) => $attribute !== null && $attribute->is_active)
+            ->sortBy('position')
+            ->values();
     }
 
     public function reviews(): HasMany

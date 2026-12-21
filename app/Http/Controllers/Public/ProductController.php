@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Vendor;
+use App\Services\CartService;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -59,6 +60,32 @@ class ProductController extends Controller
             'ratingBars' => $ratingBars,
             'related' => $related,
         ]);
+    }
+
+    /** OpenCart-style Buy Now: add the item (with chosen attributes) and jump to checkout. */
+    public function buy(Request $request, string $slug)
+    {
+        $validated = $request->validate([
+            'qty' => ['nullable', 'integer', 'between:1,99'],
+            'attr' => ['nullable', 'array'],
+            'attr.*' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $product = Product::query()->active()->where('slug', $slug)->first();
+
+        if (! $product) {
+            return redirect()->route('public.search')->with('error', 'Product not found.');
+        }
+
+        $result = app(CartService::class)->addItem(
+            $request, $product, (int) ($validated['qty'] ?? 1), null, $validated['attr'] ?? [],
+        );
+
+        if (! $result['ok']) {
+            return back()->with('error', $result['message']);
+        }
+
+        return redirect()->route('public.checkout.index');
     }
 
     public function storeReview(Request $request, string $slug)

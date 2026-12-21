@@ -76,6 +76,13 @@
                     @else
                       {{ $item->name }}
                     @endif
+                    @if ($item->attributes)
+                      <br><span style="font-size:12.5px;color:#69707c;">
+                        @foreach ($item->attributes as $k => $v)
+                          <b>{{ $k }}:</b> {{ $v }}@if (! $loop->last) · @endif
+                        @endforeach
+                      </span>
+                    @endif
                   </td>
                   <td class="num">{{ \App\Support\ProductCard::money($item->unit_price) }}</td>
                   <td>{{ $item->quantity }}</td>

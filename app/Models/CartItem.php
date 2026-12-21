@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CartItem extends Model
 {
-    protected $fillable = ['cart_id', 'product_id', 'variant_id', 'vendor_id', 'quantity', 'unit_price'];
+    protected $fillable = ['cart_id', 'product_id', 'variant_id', 'vendor_id', 'quantity', 'unit_price', 'attributes'];
 
     protected function casts(): array
     {
-        return ['quantity' => 'integer', 'unit_price' => 'decimal:2'];
+        return ['quantity' => 'integer', 'unit_price' => 'decimal:2', 'attributes' => 'array'];
     }
 
     public function cart(): BelongsTo

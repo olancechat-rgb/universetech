@@ -101,6 +101,31 @@
             <button class="btn btn-orange" type="submit">{{ $product->exists ? 'Save Changes' : 'Create Product' }}</button>
           </div>
         </section>
+
+        @if ($attributes->isNotEmpty())
+          <section class="db-panel">
+            <div class="db-panel-head"><h2>Options (Attributes)</h2></div>
+            <div class="db-panel-body" style="display:grid;gap:12px;">
+              @php $assigned = old('attribute_values', $assignedValueIds ?? []); @endphp
+              @foreach ($attributes as $attribute)
+                <div style="border:1px solid #eef0f3;border-radius:10px;padding:10px 12px;">
+                  <span style="font-size:13.5px;font-weight:700;">{{ $attribute->name }}</span>
+                  <span class="pill muted" style="margin-left:6px;">{{ $attribute->input_type === 'color' ? 'swatches' : 'pills' }}</span>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    @foreach ($attribute->values as $value)
+                      <label style="display:inline-flex;gap:6px;align-items:center;border:1px solid #e4e7ec;border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;">
+                        <input type="checkbox" name="attribute_values[]" value="{{ $value->id }}" {{ in_array($value->id, $assigned) ? 'checked' : '' }} style="width:14px;height:14px;">
+                        @if ($attribute->input_type === 'color')<span style="width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #d5d9df;background:{{ $value->swatch ?: '#e4e7ec' }};"></span>@endif
+                        {{ $value->label }}
+                      </label>
+                    @endforeach
+                  </div>
+                </div>
+              @endforeach
+              <p style="margin:0;font-size:12px;color:#8a919d;">Only the checked values show on this product's page — unchecked attributes never appear.</p>
+            </div>
+          </section>
+        @endif
       </div>
     </div>
   </form>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
@@ -75,6 +76,14 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
     });
 
     Route::middleware('admin.can:catalog.manage')->group(function () {
+        Route::get('/attributes', [AttributeController::class, 'index'])->name('admin.attributes');
+        Route::post('/attributes', [AttributeController::class, 'store'])->name('admin.attributes.store');
+        Route::post('/attributes/{attribute}', [AttributeController::class, 'update'])->name('admin.attributes.update');
+        Route::post('/attributes/{attribute}/toggle', [AttributeController::class, 'toggle'])->name('admin.attributes.toggle');
+        Route::delete('/attributes/{attribute}', [AttributeController::class, 'destroy'])->name('admin.attributes.destroy');
+        Route::post('/attributes/{attribute}/values', [AttributeController::class, 'storeValue'])->name('admin.attributes.values.store');
+        Route::delete('/attribute-values/{value}', [AttributeController::class, 'destroyValue'])->name('admin.attributes.values.destroy');
+
         Route::get('/products', [ProductController::class, 'index'])->name('admin.products');
         Route::get('/products/create', [ProductController::class, 'create'])->name('admin.products.create');
         Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('admin.products.edit');
