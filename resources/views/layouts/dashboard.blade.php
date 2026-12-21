@@ -7,19 +7,20 @@
   <link rel="icon" type="image/svg+xml" href="{{ asset('assets/favicon.svg') }}">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
   @stack('styles')
 </head>
-<body class="dash-body">
+<body class="dash-body portal-shell">
 
-  @include('partials.dashboard.sidebar-'.$dashSection)
+  @include('partials.portal.topbar')
+  @include('partials.portal.sidebar-'.($dashSection ?? 'account'))
   <div class="db-backdrop"></div>
 
-  <div class="db-main">
-    @include('partials.dashboard.topbar')
-
-    <main class="db-content">
+  <div class="ad-main">
+    <main class="ad-content">
       @if (session('two_factor_recovery_codes'))
-        <div style="background:#fff;border:1px solid #e4e7ec;border-left:4px solid #1e8e3e;border-radius:12px;padding:16px 18px;margin-bottom:16px;">
+        <div style="background:#fff;border:1px solid #e4e7ec;border-left:4px solid #1e8e3e;border-radius:9px;padding:16px 18px;margin-bottom:16px;">
           <b style="font-size:15px;">Two-factor enabled ✓ — save these recovery codes now</b>
           <p style="margin:6px 0 10px;font-size:13px;color:#69707c;">Each code works once if you ever lose your authenticator. They will not be shown again.</p>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:460px;">
@@ -36,6 +37,7 @@
 
   <script src="{{ asset('js/placeholder.js') }}" defer></script>
   <script src="{{ asset('js/dashboard.js') }}" defer></script>
+  <script src="{{ asset('js/admin.js') }}" defer></script>
   @stack('scripts')
 </body>
 </html>

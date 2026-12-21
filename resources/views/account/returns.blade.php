@@ -12,6 +12,10 @@
     .policy-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
     .policy-body { padding: 14px 18px; display: grid; gap: 10px; font-size: 13.5px; color: #454c56; }
     .policy-body b { color: #232a33; }
+    .ret-grid .db-table th, .ret-grid .db-table td { white-space: normal; vertical-align: top; padding-left: 9px; padding-right: 9px; }
+    .ret-grid .db-table td:nth-child(1), .ret-grid .db-table td:nth-child(2), .ret-grid .db-table td:nth-child(4), .ret-grid .db-table td:nth-child(6), .ret-grid .db-table td:nth-child(7) { white-space: nowrap; }
+    .ret-grid .db-table td:nth-child(3) { font-size: 12.5px; min-width: 110px; max-width: 170px; line-height: 1.35; }
+    .ret-grid .db-table td:nth-child(5) { font-size: 12.5px; color: #5f6874; min-width: 110px; max-width: 180px; line-height: 1.35; }
     @media (max-width: 1200px) { .ret-grid { grid-template-columns: 1fr; } }
 </style>
 @endpush

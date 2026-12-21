@@ -1,4 +1,5 @@
 @extends('layouts.dashboard', ['dashSection' => 'vendor'])
+@php $vendor = auth('vendor')->user()->vendor; @endphp
 @section('title', 'Orders — '.$vendor->shop_name.' — Universe Tech')
 
 @push('styles')
@@ -17,7 +18,6 @@
 @endpush
 
 @section('content')
-  @php $vendor = auth('vendor')->user()->vendor; @endphp
   <div class="db-page-head">
     <div>
       <h1>Orders</h1>

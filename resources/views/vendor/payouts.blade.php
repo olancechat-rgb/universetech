@@ -55,7 +55,7 @@
                   <tr>
                     <td>{{ $t->created_at->format('d M Y') }}</td>
                     <td>@if ($t->order)<a href="{{ route('vendor.orders.show', $t->order) }}">{{ $t->order->order_no }}</a>@else—@endif</td>
-                    <td>{{ \Illuminate\Support\Str::limit($t->description, 46) }}</td>
+                    <td title="{{ $t->description }}">{{ \Illuminate\Support\Str::limit($t->description, 26) }}</td>
                     <td class="num" style="color:var(--green);font-weight:700;">+{{ \App\Support\ProductCard::money($t->amount) }}</td>
                     <td class="num">{{ \App\Support\ProductCard::money($t->balance_after) }}</td>
                   </tr>

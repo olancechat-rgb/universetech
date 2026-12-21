@@ -166,6 +166,10 @@
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
 
+  /* All silhouettes are drawn in a fixed 480x360 coordinate space; w/h only
+     set the rendered pixel size (viewBox stays 480x360 so art + label scale). */
+  var VB_W = 480, VB_H = 360;
+
   function makeSvg(label, tone, mode, w, h) {
     var t = TONES[tone] || TONES[1 + (label.length % 6)];
     var c = t.art;
@@ -185,13 +189,13 @@
     }
 
     var labelLine = label
-      ? '<text x="240" y="' + (h - 24) + '" font-family="Segoe UI,Arial,sans-serif" font-size="19" ' +
+      ? '<text x="240" y="' + (VB_H - 24) + '" font-family="Segoe UI,Arial,sans-serif" font-size="19" ' +
         'fill="#69707c" text-anchor="middle">' + esc(truncate(label, 36)) + '</text>'
       : '';
 
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" ' +
-      'width="' + w + '" height="' + h + '">' +
-      '<rect width="' + w + '" height="' + h + '" fill="' + t.bg + '"/>' +
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VB_W + ' ' + VB_H + '" ' +
+      'width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid slice">' +
+      '<rect width="' + VB_W + '" height="' + VB_H + '" fill="' + t.bg + '"/>' +
       inner + labelLine +
       '</svg>';
   }

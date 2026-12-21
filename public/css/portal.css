@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Universe Tech — Customer / Vendor portal shell (css/portal.css)
+   Loaded by layouts/dashboard.blade.php AFTER style.css, dashboard.css and
+   admin.css. The portal reuses the admin shell chrome (.ad-topbar, .ad-brand,
+   .ad-sidebar, .ad-direct, .ad-side-card …) so header, sidebar and the shared
+   sub-page components (.db-panel, .db-table, .btn, .input …) look identical.
+   This file only adds the few portal-specific fixes.
+   ========================================================================== */
+
+body.portal-shell.dash-body {
+  background: #dddddd;
+  color: #1f2937;
+}
+
+/* anchors in the top menu use the same pill as the admin buttons */
+.portal-shell a.ad-menu-link { text-decoration: none; }
+
+/* Sign Out is a <button> inside the sidebar — make it match .ad-direct links */
+.portal-shell button.ad-direct {
+  background: transparent;
+  border-top: 0;
+  border-right: 0;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+.portal-shell button.ad-direct:hover { background: #f3f6f9; color: #14304a; }
+
+/* portal sidebar icons for the sign-out row keep the same spacing */
+.portal-shell .ad-sidebar form { margin: 0; }
+
+/* account/vendor page heads with action buttons wrap nicely on small screens */
+@media (max-width: 560px) {
+  .portal-shell .db-page-head { align-items: flex-start; }
+  .portal-shell .db-page-head > div:last-child { flex-wrap: wrap; }
+}
+
+/* on narrow screens the sidebar holds every link, so drop the squeezed
+   horizontal menu strip from the topbar */
+@media (max-width: 992px) {
+  .portal-shell .pt-menu { display: none; }
+}
+
+/* ---- Ocommerce palette overrides for view-level inline styles ---- */
+/* account dashboard welcome banner: old violet gradient → shell navy gradient */
+.portal-shell .acc-banner { background: linear-gradient(115deg, #1f4468, #173753) !important; border-radius: 10px !important; }
+/* account dashboard quick-link cards: same radius/border as .db-panel, navy hover */
+.portal-shell .db-quick { border-radius: 9px !important; transition: border-color .15s, box-shadow .15s; }
+.portal-shell .db-quick:hover { border-color: #1b3a57 !important; box-shadow: 0 2px 8px rgba(15, 25, 40, .08); }

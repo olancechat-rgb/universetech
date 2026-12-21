@@ -27,7 +27,7 @@
   <div class="db-page-head">
     <div>
       <h1>Reward Wallet</h1>
-      <p>Points from every order and review — redeem them as delivery vouchers (Phase 6)</p>
+      <p>Points from every order and review — every point is worth ৳1 towards delivery vouchers</p>
     </div>
   </div>
 
@@ -47,7 +47,7 @@
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>৳100 spent = 1 point</b> — credited automatically the moment an order is placed.</span></li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Approved review = 10 points</b> — awarded after our team publishes it.</span></li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Referral = 50 points</b> — when a friend joins through your link.</span></li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>1 point = ৳1 towards delivery or service-center vouchers. Redemption opens with the full program in Phase 6.</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>1 point = ৳1 towards delivery or service-center vouchers.</span></li>
           </ul>
         </div>
       </section>

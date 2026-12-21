@@ -12,7 +12,7 @@ use Illuminate\View\View;
 /** Vendor onboarding / verification: document upload + status screen for non-approved vendors. */
 class VerificationController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         $vendor = auth('vendor')->user()->vendor;
 
