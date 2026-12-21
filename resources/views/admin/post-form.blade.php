@@ -42,8 +42,8 @@
                 @endforeach
               </select>
             </label>
-            <label>Slug {{ $post->exists ? '(immutable)' : '(blank = from title)' }}<input class="input" type="text" name="slug" {{ $post->exists ? 'readonly value="'.$post->slug.'"' : 'value="'.old('slug').'"' }} style="margin-top:4px;"></label>
-            <label>Publish date<input class="input" type="datetime-local" name="published_at" value="{{ old('published_at', $post->published_at?->format('Y-m-d\TH:i')) }}" style="margin-top:4px;"></label>
+            <label>Slug {{ $post->exists ? '(immutable)' : '(blank = from title)' }}<input class="input" type="text" name="slug" maxlength="255" value="{{ old('slug', $post->slug) }}" placeholder="auto-generated from title" {{ $post->exists ? 'readonly' : '' }} style="margin-top:4px;"></label>
+            <label>Publish date<input class="input" type="datetime-local" name="published_at" value="{{ old('published_at', \App\Support\Clock::display($post->published_at, 'Y-m-d\TH:i')) }}" style="margin-top:4px;"></label>
             <label style="display:flex;gap:10px;align-items:center;font-size:14px;">
               <input type="checkbox" name="is_published" value="1" {{ old('is_published', $post->is_published) ? 'checked' : '' }} style="width:17px;height:17px;"> Published (live on /blog)
             </label>

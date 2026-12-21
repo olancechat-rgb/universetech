@@ -10,7 +10,7 @@
   <div class="db-page-head">
     <div>
       <h1>Order {{ $order->order_no }}</h1>
-      <p>Placed {{ $order->placed_at?->format('d F Y, h:i A') }} · Fulfilling hub: <b>{{ $order->vendor?->shop_name ?? 'to be assigned' }}</b> · Paid with {{ strtoupper($order->payment_method) }}</p>
+      <p>Placed {{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }} · Fulfilling hub: <b>{{ $order->vendor?->shop_name ?? 'to be assigned' }}</b> · Paid with {{ strtoupper($order->payment_method) }}</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       @if ($order->canBeCancelled())
@@ -26,7 +26,7 @@
   <!-- ==== order meta ==== -->
   <div class="order-meta">
     <div class="meta-cell"><div class="meta-label">Order Number</div><div class="meta-value">{{ $order->order_no }}</div></div>
-    <div class="meta-cell"><div class="meta-label">Placed On</div><div class="meta-value">{{ $order->placed_at?->format('d M Y') }}</div></div>
+    <div class="meta-cell"><div class="meta-label">Placed On</div><div class="meta-value">{{ \App\Support\Clock::display($order->placed_at, 'd M Y') }}</div></div>
     <div class="meta-cell"><div class="meta-label">Order Total</div><div class="meta-value">{{ \App\Support\ProductCard::money($order->total) }}</div></div>
     <div class="meta-cell"><div class="meta-label">Payment</div><div class="meta-value">{{ strtoupper($order->payment_method) }} · <span class="pill {{ $order->payment_status === 'paid' ? 'success' : 'pending' }}">{{ ucfirst($order->payment_status) }}</span></div></div>
   </div>
@@ -46,7 +46,7 @@
             </span>
             <span class="tl-text">
               <span class="tl-title">{{ ucfirst($log->status) }}</span>
-              <span class="tl-date">{{ $log->created_at->format('d M Y, h:i A') }}</span>
+              <span class="tl-date">{{ \App\Support\Clock::display($log->created_at, 'd M Y, h:i A') }}</span>
               @if ($log->note)<span class="tl-note">{{ $log->note }}</span>@endif
             </span>
           </li>

@@ -129,7 +129,7 @@
                 <li>
                   <span style="flex:1;">
                     <span class="area-name">{{ $area->area }}, {{ $area->city }}</span><br>
-                    <span class="area-meta">৳{{ $area->delivery_fee }} · ~{{ $area->estimated_hours }}h delivery</span>
+                    <span class="area-meta">{{ \App\Support\Money::format($area->delivery_fee) }} · ~{{ $area->estimated_hours }}h delivery</span>
                   </span>
                   @if ($area->is_active)<span class="pill success">Active</span>@else<span class="pill muted">Paused</span>@endif
                   <form method="post" action="{{ route('vendor.settings.areas.toggle', $area) }}">
@@ -154,7 +154,7 @@
                 <input class="input" id="arArea" type="text" name="area" value="{{ old('ar.area') }}" required maxlength="100" placeholder="e.g. Dhanmondi">
               </div>
               <div class="fg" style="margin:0;">
-                <label for="arFee">Delivery Fee (৳) <span class="req">*</span></label>
+                <label for="arFee">Delivery Fee ({{ \App\Support\Money::symbol() }}) <span class="req">*</span></label>
                 <input class="input" id="arFee" type="number" name="delivery_fee" value="{{ old('ar.fee', 60) }}" required min="0" max="2000">
               </div>
               <div class="fg" style="margin:0;">

@@ -22,7 +22,7 @@
   <div class="db-page-head">
     <div>
       <h1>Sales Reports</h1>
-      <p>Delivered + shipped sales for {{ $from->format('d M Y') }} → {{ $to->format('d M Y') }}</p>
+      <p>Delivered + shipped sales for {{ \App\Support\Clock::display($from, 'd M Y') }} → {{ \App\Support\Clock::display($to, 'd M Y') }}</p>
     </div>
   </div>
 
@@ -31,17 +31,17 @@
       <form class="range-form" method="get" action="{{ route('vendor.reports') }}">
         <div class="range-field">
           <label for="rFrom">From</label>
-          <input class="input" type="date" id="rFrom" name="from" value="{{ $from->format('Y-m-d') }}">
+          <input class="input" type="date" id="rFrom" name="from" value="{{ \App\Support\Clock::display($from, 'Y-m-d') }}">
         </div>
         <div class="range-field">
           <label for="rTo">To</label>
-          <input class="input" type="date" id="rTo" name="to" value="{{ $to->format('Y-m-d') }}">
+          <input class="input" type="date" id="rTo" name="to" value="{{ \App\Support\Clock::display($to, 'Y-m-d') }}">
         </div>
         <button class="btn btn-sm" type="submit">Apply</button>
         <div class="range-presets">
-          <a href="{{ route('vendor.reports', ['from' => now()->subDays(6)->format('Y-m-d'), 'to' => now()->format('Y-m-d')]) }}">Last 7 days</a>
-          <a href="{{ route('vendor.reports', ['from' => now()->startOfMonth()->format('Y-m-d'), 'to' => now()->format('Y-m-d')]) }}">This month</a>
-          <a href="{{ route('vendor.reports', ['from' => now()->subDays(29)->format('Y-m-d'), 'to' => now()->format('Y-m-d')]) }}" class="active">Last 30 days</a>
+          <a href="{{ route('vendor.reports', ['from' => \App\Support\Clock::display(now()->subDays(6), 'Y-m-d'), 'to' => \App\Support\Clock::display(now(), 'Y-m-d')]) }}">Last 7 days</a>
+          <a href="{{ route('vendor.reports', ['from' => \App\Support\Clock::display(now()->startOfMonth(), 'Y-m-d'), 'to' => \App\Support\Clock::display(now(), 'Y-m-d')]) }}">This month</a>
+          <a href="{{ route('vendor.reports', ['from' => \App\Support\Clock::display(now()->subDays(29), 'Y-m-d'), 'to' => \App\Support\Clock::display(now(), 'Y-m-d')]) }}" class="active">Last 30 days</a>
         </div>
       </form>
     </div>
@@ -49,7 +49,7 @@
 
   <div class="stat-grid">
     <div class="stat-card"><span class="stat-ico blue">🧾</span><span><span class="stat-value">{{ $orders->count() }}</span><br><span class="stat-label">Orders in range</span></span></div>
-    <div class="stat-card"><span class="stat-ico green">৳</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($revenue) }}</span><br><span class="stat-label">Gross sales</span></span></div>
+    <div class="stat-card"><span class="stat-ico green">{{ \App\Support\Money::symbol() }}</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($revenue) }}</span><br><span class="stat-label">Gross sales</span></span></div>
     <div class="stat-card"><span class="stat-ico orange">∖</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($commission) }}</span><br><span class="stat-label">Platform commission</span></span></div>
     <div class="stat-card"><span class="stat-ico red">💰</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($earnings) }}</span><br><span class="stat-label">Hub earnings</span></span></div>
   </div>
@@ -110,7 +110,7 @@
             @foreach ($orders as $order)
               <tr>
                 <td><a href="{{ route('vendor.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
-                <td>{{ $order->placed_at?->format('d M Y') }}</td>
+                <td>{{ \App\Support\Clock::display($order->placed_at, 'd M Y') }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($order->customer_name, 20) }}</td>
                 <td class="num">{{ \App\Support\ProductCard::money($order->total) }}</td>
                 <td class="num" style="color:var(--green);font-weight:700;">{{ \App\Support\ProductCard::money((float) $order->total - (float) $order->commission_amount) }}</td>

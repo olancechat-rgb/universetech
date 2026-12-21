@@ -13,8 +13,12 @@ class ReportController extends Controller
     {
         $vendor = auth('vendor')->user()->vendor;
 
-        $from = $request->query('from') ? now()->parse($request->query('from'))->startOfDay() : now()->subDays(29)->startOfDay();
-        $to = $request->query('to') ? now()->parse($request->query('to'))->endOfDay() : now()->endOfDay();
+        // Range pickers are calendar dates in the store timezone (Settings → Timezone);
+        // turn them into UTC bounds for the placed_at comparisons.
+        $fromLocal = \App\Support\Clock::parseLocalDate($request->query('from'))?->startOfDay() ?? \App\Support\Clock::today()->subDays(29);
+        $toLocal = \App\Support\Clock::parseLocalDate($request->query('to'))?->endOfDay() ?? \App\Support\Clock::now()->endOfDay();
+        $from = $fromLocal->copy()->utc();
+        $to = $toLocal->copy()->utc();
 
         $items = OrderItem::query()
             ->where('vendor_id', $vendor->id)
@@ -36,7 +40,7 @@ class ReportController extends Controller
             ->map(fn ($group) => (float) $group->sum('line_total'))
             ->sortDesc();
 
-        $byDay = $orders->groupBy(fn ($o) => $o->placed_at?->format('d M'));
+        $byDay = $orders->groupBy(fn ($o) => \App\Support\Clock::display($o->placed_at, 'd M'));
 
         $topProducts = $items->groupBy('product_id')->map(function ($group) {
             return [

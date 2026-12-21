@@ -118,7 +118,7 @@ class FulfillmentService
             'type' => 'sale',
             'amount' => $earnings,
             'balance_after' => $balance + $earnings,
-            'description' => 'Order '.$order->order_no.' delivered (commission '.number_format((float) $order->commission_amount, 0).' ৳ deducted).',
+            'description' => 'Order '.$order->order_no.' delivered (commission '.\App\Support\Money::format((float) $order->commission_amount).' deducted).',
         ]);
     }
 

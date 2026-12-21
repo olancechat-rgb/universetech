@@ -39,15 +39,15 @@
         <div class="cp-two">
           <label>Type
             <select class="select" name="type" style="margin-top:4px;">
-              <option value="fixed">Fixed ৳</option>
+              <option value="fixed">Fixed {{ \App\Support\Money::symbol() }}</option>
               <option value="percent">Percent %</option>
               <option value="freeship">Free delivery</option>
             </select>
           </label>
           <label>Value <input class="input" type="number" name="value" min="0" step="0.01" placeholder="10" style="margin-top:4px;"></label>
         </div>
-        <label>Min order ৳ <input class="input" type="number" name="min_order_amount" min="0" step="0.01" placeholder="0" style="margin-top:4px;"></label>
-        <label>Max discount ৳ (percent only) <input class="input" type="number" name="max_discount" min="0" step="0.01" placeholder="500" style="margin-top:4px;"></label>
+        <label>Min order ({{ \App\Support\Money::symbol() }}) <input class="input" type="number" name="min_order_amount" min="0" step="0.01" placeholder="0" style="margin-top:4px;"></label>
+        <label>Max discount ({{ \App\Support\Money::symbol() }}) (percent only) <input class="input" type="number" name="max_discount" min="0" step="0.01" placeholder="500" style="margin-top:4px;"></label>
         <div class="cp-two">
           <label>Usage limit <input class="input" type="number" name="usage_limit" min="1" placeholder="100" style="margin-top:4px;"></label>
           <label>Per user <input class="input" type="number" name="per_user_limit" min="1" placeholder="1" style="margin-top:4px;"></label>
@@ -79,7 +79,7 @@
                 </td>
                 <td>{{ (float) $coupon->min_order_amount > 0 ? \App\Support\ProductCard::money($coupon->min_order_amount) : '—' }}</td>
                 <td>{{ $coupon->used_count }}@if ($coupon->usage_limit)<span class="cp-muted">/{{ $coupon->usage_limit }}</span>@endif</td>
-                <td style="font-size:12.5px;">{{ $coupon->starts_at?->format('d M') ?? '∞' }} → {{ $coupon->expires_at?->format('d M y') ?? '∞' }}</td>
+                <td style="font-size:12.5px;">{{ ($coupon->starts_at ? \App\Support\Clock::display($coupon->starts_at, 'd M') : '∞') }} → {{ ($coupon->expires_at ? \App\Support\Clock::display($coupon->expires_at, 'd M y') : '∞') }}</td>
                 <td><span class="pill {{ $coupon->is_active ? 'success' : 'danger' }}">{{ $coupon->is_active ? 'Active' : 'Off' }}</span></td>
                 <td class="cp-acts">
                   <button class="btn btn-ghost btn-sm" type="button" onclick="var r=this.closest('tr').nextElementSibling; r.classList.toggle('open');">Edit</button>
@@ -105,12 +105,12 @@
                       <option value="freeship" {{ $coupon->type === 'freeship' ? 'selected' : '' }}>Freeship</option>
                     </select></div>
                     <div><label>Value</label><input class="input" type="number" name="value" value="{{ $coupon->value }}" min="0" step="0.01"></div>
-                    <div><label>Min order ৳</label><input class="input" type="number" name="min_order_amount" value="{{ $coupon->min_order_amount }}" min="0" step="0.01"></div>
-                    <div><label>Max discount ৳</label><input class="input" type="number" name="max_discount" value="{{ $coupon->max_discount }}" min="0" step="0.01"></div>
+                    <div><label>Min order ({{ \App\Support\Money::symbol() }})</label><input class="input" type="number" name="min_order_amount" value="{{ $coupon->min_order_amount }}" min="0" step="0.01"></div>
+                    <div><label>Max discount ({{ \App\Support\Money::symbol() }})</label><input class="input" type="number" name="max_discount" value="{{ $coupon->max_discount }}" min="0" step="0.01"></div>
                     <div><label>Usage limit</label><input class="input" type="number" name="usage_limit" value="{{ $coupon->usage_limit }}" min="1"></div>
                     <div><label>Per user</label><input class="input" type="number" name="per_user_limit" value="{{ $coupon->per_user_limit }}" min="1"></div>
-                    <div><label>Starts</label><input class="input" type="date" name="starts_at" value="{{ $coupon->starts_at?->format('Y-m-d') }}"></div>
-                    <div><label>Expires</label><input class="input" type="date" name="expires_at" value="{{ $coupon->expires_at?->format('Y-m-d') }}"></div>
+                    <div><label>Starts</label><input class="input" type="date" name="starts_at" value="{{ \App\Support\Clock::display($coupon->starts_at, 'Y-m-d') }}"></div>
+                    <div><label>Expires</label><input class="input" type="date" name="expires_at" value="{{ \App\Support\Clock::display($coupon->expires_at, 'Y-m-d') }}"></div>
                     <div class="cp-edit-actions"><button class="btn btn-sm" type="submit">Save Changes</button></div>
                   </form>
                 </td>

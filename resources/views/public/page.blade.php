@@ -30,7 +30,7 @@
   <main class="container cms-page">
     <div class="cms-head">
       <h1>{{ $page->title }}</h1>
-      <span class="meta">Universe Tech · সর্বশেষ হালনাগাদ {{ $page->updated_at->format('d M Y') }}</span>
+      <span class="meta">Universe Tech · সর্বশেষ হালনাগাদ {{ \App\Support\Clock::display($page->updated_at, 'd M Y') }}</span>
     </div>
     <article class="cms-body">
       {!! $page->body !!}

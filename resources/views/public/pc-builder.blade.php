@@ -116,7 +116,7 @@
 
     <div class="pb-banner">
       <div class="b-k">Assembly included</div>
-      <div class="b-t">Free build, free stress test, 2-year service warranty on every custom PC over ৳60,000</div>
+      <div class="b-t">Free build, free stress test, 2-year service warranty on every custom PC over {{ \App\Support\Money::format(60000) }}</div>
     </div>
 
     <div class="pb-progress" style="margin-top:16px;">
@@ -161,7 +161,7 @@
               @if ($key === 'gpu')
                 <div class="pb-opt">
                   <span><span class="oname">Skip — use integrated graphics</span><br><span class="ospec">Fine for office, browsing and study</span></span>
-                  <span class="price">৳0</span>
+                  <span class="price">{{ \App\Support\Money::format(0) }}</span>
                   <button class="btn btn-sm" type="button" data-name="No discrete GPU (integrated)" data-price="0" data-spec="Integrated graphics" data-watt="100">Add</button>
                 </div>
               @endif
@@ -198,10 +198,10 @@
             @endforeach
             <div class="sum-total-row">
               <span class="tlabel">Running total</span>
-              <span class="sum-total" id="sumTotal">৳0</span>
+              <span class="sum-total" id="sumTotal">{{ \App\Support\Money::format(0) }}</span>
             </div>
             <p class="sum-note">Free assembly, cable management and stress testing included. 0% EMI available
-            on builds above ৳60,000. Delivery 1–3 working days after assembly.</p>
+            on builds above {{ \App\Support\Money::format(60000) }}. Delivery 1–3 working days after assembly.</p>
           </div>
           <div class="sum-actions">
             <button class="btn btn-orange btn-lg" id="buildComplete" type="button">Build Complete — Add to Cart</button>
@@ -232,7 +232,7 @@
   window.addEventListener('DOMContentLoaded', function () {
     var steps = Array.prototype.slice.call(document.querySelectorAll('.pb-step'));
     var selection = {};
-    var fmt = function (n) { return '৳' + n.toLocaleString('en-US'); };
+    var fmt = function (n) { return window.UT.money(n); };
 
     var barFill = document.getElementById('pbBarFill');
     var progressLabel = document.getElementById('pbProgressLabel');
@@ -300,7 +300,7 @@
         var row = document.getElementById('sum-' + key);
         if (!row) return;
         var item = selection[key];
-        row.textContent = item ? (item.name + ' — ' + (item.price === 0 ? '৳0' : fmt(item.price))) : 'Not selected';
+        row.textContent = item ? (item.name + ' — ' + (fmt(item.price))) : 'Not selected';
         row.classList.toggle('none', !item);
         row.classList.toggle('sitem', true);
       });

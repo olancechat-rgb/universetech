@@ -13,7 +13,7 @@
           <div class="hero-copy">
             <span class="hero-tag">শীত উৎসব ২০২৬</span>
             <h2 class="hero-title">শীতের এই উৎসবে<br>মেগা ছাড় শুরু!</h2>
-            <p class="hero-sub">সর্বোচ্চ ৳২৫,০০০ মূল্যছাড় · ৬৪ জেলায় ফ্রি ডেলিভারি · লাকি কুপনে ১২টি মেগা পুরস্কার</p>
+            <p class="hero-sub">সর্বোচ্চ {{ \App\Support\Money::symbol() }}২৫,০০০ মূল্যছাড় · ৬৪ জেলায় ফ্রি ডেলিভারি · লাকি কুপনে ১২টি মেগা পুরস্কার</p>
             <a class="hero-cta" href="{{ url('offers') }}">অফার দেখুন</a>
           </div>
           <div class="hero-art" aria-hidden="true">
@@ -99,7 +99,7 @@
   <div class="notice-strip container">
     <div class="notice-inner">
       <svg class="notice-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
-      <span>{{ now()->format('l, d F') }}: All Universe Tech hubs are open today — Dhanmondi, Agrabad and Zindabazar. Hotline 16793 — 9:00 AM to 9:00 PM.</span>
+      <span>{{ \App\Support\Clock::display(now(), 'l, d F') }}: All Universe Tech hubs are open today — Dhanmondi, Agrabad and Zindabazar. Hotline 16793 — 9:00 AM to 9:00 PM.</span>
     </div>
   </div>
 

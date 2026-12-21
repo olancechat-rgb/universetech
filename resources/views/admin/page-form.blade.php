@@ -23,7 +23,7 @@
           <div class="db-panel-head"><h2>Content</h2></div>
           <div class="db-panel-body" style="display:grid;gap:12px;">
             <label>Title *<input class="input" type="text" name="title" required maxlength="255" value="{{ old('title', $page->title) }}" style="margin-top:4px;"></label>
-            <label>Slug {{ $page->exists ? '(immutable)' : '(blank = from title)' }}<input class="input" type="text" name="slug" maxlength="255" {{ $page->exists ? 'readonly value="'.$page->slug.'"' : 'value="'.old('slug').'"' }} style="margin-top:4px;"></label>
+            <label>Slug {{ $page->exists ? '(immutable)' : '(blank = from title)' }}<input class="input" type="text" name="slug" maxlength="255" value="{{ old('slug', $page->slug) }}" placeholder="auto-generated from title" {{ $page->exists ? 'readonly' : '' }} style="margin-top:4px;"></label>
             <label>Body — HTML allowed (h2, p, ul, b)
               <textarea class="textarea" name="body" rows="20" required style="margin-top:4px;font-family:ui-monospace,monospace;font-size:12.5px;">{{ old('body', $page->body) }}</textarea>
             </label>
@@ -46,9 +46,9 @@
             <div class="db-panel-head"><h2>History</h2></div>
             <div class="db-panel-body">
               <ul class="info-list">
-                <li><span class="k">Last edit</span><span class="v">{{ $page->updated_at->format('d M Y, h:i A') }}</span></li>
+                <li><span class="k">Last edit</span><span class="v">{{ \App\Support\Clock::display($page->updated_at, 'd M Y, h:i A') }}</span></li>
                 <li><span class="k">By</span><span class="v">{{ $page->updatedBy->name }}</span></li>
-                <li><span class="k">Created</span><span class="v">{{ $page->created_at->format('d M Y') }}</span></li>
+                <li><span class="k">Created</span><span class="v">{{ \App\Support\Clock::display($page->created_at, 'd M Y') }}</span></li>
               </ul>
             </div>
           </section>

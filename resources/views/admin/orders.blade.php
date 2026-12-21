@@ -39,7 +39,7 @@
               <td><a href="{{ route('admin.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
               <td>{{ \Illuminate\Support\Str::limit($order->customer_name, 18) }}<br><span style="font-size:12px;color:#69707c;">{{ $order->customer_phone }}</span></td>
               <td>{{ \Illuminate\Support\Str::limit($order->vendor?->shop_name ?? '—', 20) }}</td>
-              <td>{{ $order->placed_at?->format('d M, h:i A') }}</td>
+              <td>{{ \App\Support\Clock::display($order->placed_at, 'd M, h:i A') }}</td>
               <td>{{ $order->items()->count() }}</td>
               <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>
               <td class="num" style="color:var(--green);">{{ \App\Support\ProductCard::money($order->commission_amount) }}</td>

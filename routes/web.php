@@ -13,6 +13,7 @@ use App\Http\Controllers\Public\OffersController;
 use App\Http\Controllers\Public\OrderSuccessController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PcBuilderController;
+use App\Http\Controllers\Public\PopupController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\ServicingController;
@@ -38,6 +39,12 @@ Route::get('/compare/remove/{id}', [CompareController::class, 'remove'])->name('
 Route::get('/compare/clear', [CompareController::class, 'clear'])->name('public.compare.clear');
 
 Route::get('/pc-builder', [PcBuilderController::class, 'index'])->name('public.pc-builder');
+
+/* ---------- Phase 10: marketing popup tracking ---------- */
+Route::post('/popup/{popup}/impression', [PopupController::class, 'impression'])
+    ->middleware('throttle:60,1')->name('public.popup.impression');
+Route::post('/popup/{popup}/click', [PopupController::class, 'click'])
+    ->middleware('throttle:30,1')->name('public.popup.click');
 
 /* ---------- Phase 3: cart, checkout, orders ---------- */
 Route::get('/cart', [CartController::class, 'index'])->name('public.cart.index');

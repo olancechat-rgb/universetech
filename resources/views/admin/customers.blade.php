@@ -23,7 +23,7 @@
             <tr>
               <td><a href="{{ route('admin.customers.show', $customer) }}"><b>{{ $customer->name }}</b></a></td>
               <td>{{ $customer->email }}<br><span style="font-size:12px;color:#69707c;">{{ $customer->phone ?? '—' }}</span></td>
-              <td>{{ $customer->created_at->format('M Y') }}</td>
+              <td>{{ \App\Support\Clock::display($customer->created_at, 'M Y') }}</td>
               <td>{{ $customer->orders_count }}</td>
               <td class="num">{{ \App\Support\ProductCard::money((float) $customer->lifetime) }}</td>
               <td>{{ $customer->reviews_count }}</td>

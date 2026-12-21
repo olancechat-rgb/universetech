@@ -26,7 +26,7 @@
   }
 
   function money(n) {
-    return '৳' + Number(n).toLocaleString('en-US');
+    return (window.UT && window.UT.money) ? window.UT.money(n) : String(n);
   }
 
   function render(data) {

@@ -27,7 +27,7 @@
               <td><b>{{ \Illuminate\Support\Str::limit($post->title, 48) }}</b></td>
               <td>{{ $post->category?->name ?? '—' }}</td>
               <td>{{ $post->author?->name ?? '—' }}</td>
-              <td>{{ $post->published_at?->format('d M Y') ?? '—' }}</td>
+              <td>{{ ($post->published_at ? \App\Support\Clock::display($post->published_at, 'd M Y') : '—') }}</td>
               <td><span class="pill {{ $post->is_published ? 'success' : 'pending' }}">{{ $post->is_published ? 'Live' : 'Draft' }}</span></td>
               <td style="white-space:nowrap;">
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.posts.edit', $post) }}">Edit</a>

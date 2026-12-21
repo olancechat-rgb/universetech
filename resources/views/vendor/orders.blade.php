@@ -43,7 +43,7 @@
               <tr>
                 <td><a href="{{ route('vendor.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
                 <td class="cell-cust"><b>{{ \Illuminate\Support\Str::limit($order->customer_name, 20) }}</b><span>{{ $order->customer_phone }}</span></td>
-                <td>{{ $order->placed_at?->format('d M, h:i A') }}</td>
+                <td>{{ \App\Support\Clock::display($order->placed_at, 'd M, h:i A') }}</td>
                 <td>{{ $order->items->count() }}</td>
                 <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>
                 <td><span class="pay-tag {{ $order->payment_method }}">{{ strtoupper($order->payment_method) }}</span><br><span class="pill {{ $order->payment_status === 'paid' ? 'success' : 'pending' }}">{{ ucfirst($order->payment_status) }}</span></td>

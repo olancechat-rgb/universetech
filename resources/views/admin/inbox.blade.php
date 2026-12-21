@@ -21,7 +21,7 @@
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
           @if (! $message->is_read)<span class="pill pending">New</span>@else<span class="pill muted">Read</span>@endif
           <b style="font-size:14.5px;">{{ $message->subject }}</b>
-          <span style="font-size:12.5px;color:#69707c;">{{ $message->name }} &lt;{{ $message->email }}&gt; {{ $message->phone ? '· '.$message->phone : '' }} · {{ $message->created_at->format('d M, h:i A') }}</span>
+          <span style="font-size:12.5px;color:#69707c;">{{ $message->name }} &lt;{{ $message->email }}&gt; {{ $message->phone ? '· '.$message->phone : '' }} · {{ \App\Support\Clock::display($message->created_at, 'd M, h:i A') }}</span>
         </div>
         <p style="margin:0 0 10px;font-size:13.5px;color:#454c56;line-height:1.6;">{{ \Illuminate\Support\Str::limit($message->message, 500) }}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">

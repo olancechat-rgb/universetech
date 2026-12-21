@@ -232,7 +232,7 @@
         <!-- ===== RIGHT: order summary ===== -->
         <aside class="form-card sum-card" aria-label="Order summary">
           <h2 class="sum-title">Order Summary</h2>
-          <p class="sum-sub">{{ $summary['itemCount'] }} {{ \Illuminate\Support\Str::plural('item', $summary['itemCount']) }} · entered from your cart on {{ now()->format('d F Y') }}</p>
+          <p class="sum-sub">{{ $summary['itemCount'] }} {{ \Illuminate\Support\Str::plural('item', $summary['itemCount']) }} · entered from your cart on {{ \App\Support\Clock::display(now(), 'd F Y') }}</p>
 
           <ul class="oi-list">
             @foreach ($summary['items'] as $item)
@@ -252,7 +252,7 @@
 
           <p class="sum-eta">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
-            <span id="etaText">Estimated delivery: {{ now()->addDays(2)->format('d F') }} – {{ now()->addDays(4)->format('d F Y') }} from your assigned hub.</span>
+            <span id="etaText">Estimated delivery: {{ \App\Support\Clock::display(now()->addDays(2), 'd F') }} – {{ \App\Support\Clock::display(now()->addDays(4), 'd F Y') }} from your assigned hub.</span>
           </p>
 
           <div class="sum-actions">
@@ -276,7 +276,7 @@
     var outsideFee = {{ (int) \App\Models\Setting::get('delivery_charge_outside_dhaka', 120) }};
     var freeOver = {{ (int) \App\Models\Setting::get('free_delivery_min_order', 0) }};
     var payable = {{ json_encode(round($summary['total'] - $summary['delivery'], 2)) }};
-    var money = function (n) { return '৳' + Number(n).toLocaleString('en-US'); };
+    var money = function (n) { return window.UT.money(n); };
 
     var feeInside = document.getElementById('feeInside');
     var feeOutside = document.getElementById('feeOutside');

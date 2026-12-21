@@ -53,7 +53,7 @@
               <tbody>
                 @foreach ($transactions as $t)
                   <tr>
-                    <td>{{ $t->created_at->format('d M Y') }}</td>
+                    <td>{{ \App\Support\Clock::display($t->created_at, 'd M Y') }}</td>
                     <td>@if ($t->order)<a href="{{ route('vendor.orders.show', $t->order) }}">{{ $t->order->order_no }}</a>@else—@endif</td>
                     <td title="{{ $t->description }}">{{ \Illuminate\Support\Str::limit($t->description, 26) }}</td>
                     <td class="num" style="color:var(--green);font-weight:700;">+{{ \App\Support\ProductCard::money($t->amount) }}</td>
@@ -80,7 +80,7 @@
               <tbody>
                 @foreach ($payouts as $p)
                   <tr>
-                    <td>{{ $p->created_at->format('d M Y') }}</td>
+                    <td>{{ \App\Support\Clock::display($p->created_at, 'd M Y') }}</td>
                     <td class="num"><b>{{ \App\Support\ProductCard::money($p->amount) }}</b></td>
                     <td>{{ $p->method === 'bank' ? 'Bank — '.\Illuminate\Support\Str::limit($vendor->bank_name ?? 'account', 14) : 'Mobile — '.\Illuminate\Support\Str::limit($vendor->mobile_wallet_number ?? 'wallet', 14) }}</td>
                     <td>
@@ -89,7 +89,7 @@
                       @elseif ($p->status === 'paid')<span class="pill success">Paid</span>
                       @else<span class="pill danger">Rejected</span>@endif
                     </td>
-                    <td>{{ $p->processed_at?->format('d M Y') ?? '—' }}</td>
+                    <td>{{ ($p->processed_at ? \App\Support\Clock::display($p->processed_at, 'd M Y') : '—') }}</td>
                   </tr>
                 @endforeach
               </tbody>
@@ -122,7 +122,7 @@
             <div class="fg">
               <label for="poAmount">Amount <span class="req">*</span></label>
               <div class="amt-wrap">
-                <span class="taka">৳</span>
+                <span class="taka">{{ \App\Support\Money::symbol() }}</span>
                 <input class="input" id="poAmount" type="number" name="amount" min="{{ $minPayout }}" step="0.01" value="{{ old('amount') ?: max($minPayout, floor($balance)) }}" required>
               </div>
               <div class="quick-amts">
@@ -130,7 +130,7 @@
                 <button type="button" onclick="document.getElementById('poAmount').value={{ max($minPayout, floor($balance * 0.5)) }}">50%</button>
                 <button type="button" onclick="document.getElementById('poAmount').value={{ max($minPayout, floor($balance)) }}">All</button>
               </div>
-              <p class="form-note">Minimum ৳{{ number_format($minPayout) }}. Available: <b>{{ \App\Support\ProductCard::money($balance) }}</b></p>
+              <p class="form-note">Minimum {{ \App\Support\Money::format($minPayout) }}. Available: <b>{{ \App\Support\ProductCard::money($balance) }}</b></p>
             </div>
             <div class="fg">
               <label for="poMethod">Payout Method <span class="req">*</span></label>

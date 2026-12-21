@@ -222,7 +222,7 @@
           @if ($save > 0)
             <span class="save-badge">Save {{ \App\Support\ProductCard::money($save) }}</span>
           @endif
-          <span class="pd-price-note">Price includes VAT. Last updated: {{ $product->updated_at->format('d F Y') }} · <a href="{{ url('faq') }}#price">why do prices change?</a></span>
+          <span class="pd-price-note">Price includes VAT. Last updated: {{ \App\Support\Clock::display($product->updated_at, 'd F Y') }} · <a href="{{ url('faq') }}#price">why do prices change?</a></span>
         </div>
 
         @if ($save > 0 || (float) $product->price >= 30000)
@@ -304,7 +304,7 @@
           <span>Warranty: <b>{{ $product->warranty_months }} months</b></span>
           <span>Condition: <b>Brand new, factory sealed</b></span>
           <span>Delivery: <b>Free inside Dhaka</b></span>
-          <span>Outside Dhaka: <b>৳120–৳300, 1–3 days</b></span>
+          <span>Outside Dhaka: <b>{{ \App\Support\Money::format(120) }}–{{ \App\Support\Money::format(300) }}, 1–3 days</b></span>
           <span>Service: <b>Free checkup at our Service Center</b></span>
           <span>Support: <b>Hotline 16793 (9 AM – 9 PM)</b></span>
         </div>
@@ -393,7 +393,7 @@
                 <article class="rev-card">
                   <div class="rev-head">
                     <span class="rev-name">{{ $review->user?->name ?? 'Customer' }}</span>
-                    <span class="rev-date">{{ $review->created_at->format('d F Y') }}</span>
+                    <span class="rev-date">{{ \App\Support\Clock::display($review->created_at, 'd F Y') }}</span>
                     @include('partials.public.stars', ['rating' => $review->rating, 'size' => 14])
                   </div>
                   @if ($review->title)

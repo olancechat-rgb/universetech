@@ -93,7 +93,7 @@
 
       <!-- Bangla campaign strip (promo banner) -->
       <div class="cart-promo" role="complementary">
-        <span class="cp-text">শীত উৎসব চলছে — কার্টের মোট টাকায় কুপন দিয়ে ৳২,৫০০ ছাড়, অথবা ফ্রি ডেলিভারি নিন!</span>
+        <span class="cp-text">শীত উৎসব চলছে — কার্টের মোট টাকায় কুপন দিয়ে {{ \App\Support\Money::symbol() }}২,৫০০ ছাড়, অথবা ফ্রি ডেলিভারি নিন!</span>
         <span class="cp-code">WINTER2500 / FREESHIP</span>
       </div>
 
@@ -183,7 +183,7 @@
         <!-- ===== Summary card ===== -->
         <aside class="form-card sum-card" id="sumCard" aria-label="Order summary">
           <h2 class="sum-title">Order Summary</h2>
-          <p class="sum-sub"><span id="cartCount">{{ $summary['itemCount'] }}</span> {{ \Illuminate\Support\Str::plural('item', $summary['itemCount']) }} in your cart · updated {{ now()->format('d F Y') }}</p>
+          <p class="sum-sub"><span id="cartCount">{{ $summary['itemCount'] }}</span> {{ \Illuminate\Support\Str::plural('item', $summary['itemCount']) }} in your cart · updated {{ \App\Support\Clock::display(now(), 'd F Y') }}</p>
 
           <form class="coupon-row" method="post" action="{{ route('public.cart.coupon') }}">
             @csrf
@@ -200,7 +200,7 @@
               </p>
             </form>
           @else
-            <p class="coupon-note">Try WINTER2500 (৳2,500 off orders ৳20,000+) or FREESHIP (free delivery, orders ৳2,000+).</p>
+            <p class="coupon-note">Try WINTER2500 ({{ \App\Support\Money::format(2500) }} off orders {{ \App\Support\Money::format(20000) }}+) or FREESHIP (free delivery, orders {{ \App\Support\Money::format(2000) }}+).</p>
           @endif
 
           <div class="sum-line"><span class="lbl">Subtotal</span><span class="amt" id="sumSub">{{ \App\Support\ProductCard::money($summary['subtotal']) }}</span></div>

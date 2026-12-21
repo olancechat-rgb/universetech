@@ -32,7 +32,7 @@
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
             <span class="stars" style="color:#f9ab00;">{{ str_repeat('★', $review->rating) }}<span style="color:#d5d9df;">{{ str_repeat('★', 5 - $review->rating) }}</span></span>
             <span class="pill {{ $review->status === 'approved' ? 'success' : ($review->status === 'pending' ? 'pending' : 'danger') }}">{{ ucfirst($review->status) }}</span>
-            <span style="font-size:12.5px;color:#69707c;">by {{ $review->user?->name ?? 'deleted user' }} · {{ $review->created_at->format('d M Y') }}</span>
+            <span style="font-size:12.5px;color:#69707c;">by {{ $review->user?->name ?? 'deleted user' }} · {{ \App\Support\Clock::display($review->created_at, 'd M Y') }}</span>
           </div>
           @if ($review->title)<b style="font-size:14.5px;">{{ $review->title }}</b>@endif
           <p style="margin:4px 0 10px;font-size:13.5px;color:#454c56;line-height:1.55;">{{ \Illuminate\Support\Str::limit($review->body, 400) }}</p>

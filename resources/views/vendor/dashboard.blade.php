@@ -26,7 +26,7 @@
   <div class="db-page-head">
     <div>
       <h1>{{ $vendor->shop_name }}</h1>
-      <p>Sales, fulfillment and stock at a glance — hub since {{ $vendor->approved_at?->format('F Y') ?? 'recently' }}</p>
+      <p>Sales, fulfillment and stock at a glance — hub since {{ ($vendor->approved_at ? \App\Support\Clock::display($vendor->approved_at, 'F Y') : 'recently') }}</p>
     </div>
     <a class="btn btn-orange" href="{{ route('vendor.orders', ['status' => 'pending']) }}">Fulfill Orders ({{ $toFulfill }})</a>
   </div>
@@ -41,7 +41,7 @@
       <span><span class="stat-value">{{ $inTransit }}</span><br><span class="stat-label">In fulfillment</span></span>
     </div>
     <div class="stat-card">
-      <span class="stat-ico green">৳</span>
+      <span class="stat-ico green">{{ \App\Support\Money::symbol() }}</span>
       <span><span class="stat-value">{{ \App\Support\ProductCard::money($lifetime) }}</span><br><span class="stat-label">Lifetime hub sales</span></span>
     </div>
     <div class="stat-card">
@@ -109,7 +109,7 @@
                 <tr>
                   <td><a href="{{ route('vendor.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
                   <td><b>{{ \Illuminate\Support\Str::limit($order->customer_name, 18) }}</b><br><span style="font-size:12px;color:#69707c;">{{ $order->customer_phone }}</span></td>
-                  <td>{{ $order->placed_at?->format('d M, h:i A') }}</td>
+                  <td>{{ \App\Support\Clock::display($order->placed_at, 'd M, h:i A') }}</td>
                   <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>
                   <td>@include('partials.account.order-status-pill', ['status' => $order->status])</td>
                   <td><a class="btn btn-ghost btn-sm" href="{{ route('vendor.orders.show', $order) }}">Manage</a></td>

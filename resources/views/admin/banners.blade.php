@@ -26,7 +26,7 @@
       <form class="db-panel-body" style="display:grid;gap:10px;" method="post" action="{{ route('admin.banners.store') }}">
         @csrf
         <label>Title <input class="input" type="text" name="title" required maxlength="70" placeholder="e.g. Build your dream PC" style="margin-top:4px;"></label>
-        <label>Subtitle <input class="input" type="text" name="subtitle" maxlength="120" placeholder="e.g. Ryzen bundles from ৳65,000" style="margin-top:4px;"></label>
+        <label>Subtitle <input class="input" type="text" name="subtitle" maxlength="120" placeholder="e.g. Ryzen bundles from {{ \App\Support\Money::format(65000) }}" style="margin-top:4px;"></label>
         <label>Link URL <input class="input" type="text" name="link" required placeholder="/category/pc-builder" style="margin-top:4px;"></label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <label>Position
@@ -65,7 +65,7 @@
                 <td><a href="{{ url($banner->link) }}" target="_blank" style="color:#1558b8;">{{ \Illuminate\Support\Str::limit($banner->link, 28) }}</a></td>
                 <td><span class="pill muted">{{ $banner->position }}</span></td>
                 <td>{{ $banner->sort_order }}</td>
-                <td style="font-size:12.5px;">{{ $banner->starts_at?->format('d M') ?? '∞' }} → {{ $banner->expires_at?->format('d M y') ?? '∞' }}</td>
+                <td style="font-size:12.5px;">{{ ($banner->starts_at ? \App\Support\Clock::display($banner->starts_at, 'd M') : '∞') }} → {{ ($banner->expires_at ? \App\Support\Clock::display($banner->expires_at, 'd M y') : '∞') }}</td>
                 <td><span class="pill {{ $banner->is_active ? 'success' : 'danger' }}">{{ $banner->is_active ? 'Live' : 'Hidden' }}</span></td>
                 <td style="white-space:nowrap;">
                   <form method="post" action="{{ route('admin.banners.update', $banner) }}" style="display:inline;">

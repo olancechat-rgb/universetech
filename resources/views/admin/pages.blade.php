@@ -19,7 +19,7 @@
             <tr>
               <td><b>{{ $page->title }}</b></td>
               <td><a href="{{ url($page->slug) }}" target="_blank" style="color:#1558b8;">/{{ $page->slug }} ↗</a></td>
-              <td>{{ $page->updated_at->format('d M Y, h:i A') }}</td>
+              <td>{{ \App\Support\Clock::display($page->updated_at, 'd M Y, h:i A') }}</td>
               <td>{{ $page->updatedBy?->name ?? '—' }}</td>
               <td><span class="pill {{ $page->is_published ? 'success' : 'danger' }}">{{ $page->is_published ? 'Published' : 'Hidden' }}</span></td>
               <td style="white-space:nowrap;">

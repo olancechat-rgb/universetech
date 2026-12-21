@@ -27,7 +27,7 @@
     $productsActive = $r->routeIs('admin.products*') || $r->routeIs('admin.categories*') || $r->routeIs('admin.attributes*');
     $reviewsActive = $r->routeIs('admin.reviews*');
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
-    $contentActive = $r->routeIs('admin.pages*') || $r->routeIs('admin.posts*') || $r->routeIs('admin.banners*');
+    $contentActive = $r->routeIs('admin.pages*') || $r->routeIs('admin.posts*') || $r->routeIs('admin.banners*') || $r->routeIs('admin.popups*');
     $supportActive = $r->routeIs('admin.inbox*') || $r->routeIs('admin.tickets*');
 @endphp
 <aside class="ad-sidebar">
@@ -120,6 +120,7 @@
       <a href="{{ route('admin.pages') }}" class="{{ $r->routeIs('admin.pages*') ? 'active' : '' }}">Pages</a>
       <a href="{{ route('admin.posts') }}" class="{{ $r->routeIs('admin.posts*') ? 'active' : '' }}">Blog Posts</a>
       <a href="{{ route('admin.banners') }}" class="{{ $r->routeIs('admin.banners*') ? 'active' : '' }}">Banners</a>
+      <a href="{{ route('admin.popups') }}" class="{{ $r->routeIs('admin.popups*') ? 'active' : '' }}">Popups</a>
     </div>
   </div>
 

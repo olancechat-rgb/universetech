@@ -49,7 +49,7 @@
                 @foreach ($orders as $order)
                   @foreach ($order->items as $item)
                     @continue(in_array($item->id, $existing))
-                    <option value="{{ $item->id }}">{{ $item->name }} — {{ $order->order_no }} ({{ $order->placed_at?->format('d M Y') }})</option>
+                    <option value="{{ $item->id }}">{{ $item->name }} — {{ $order->order_no }} ({{ \App\Support\Clock::display($order->placed_at, 'd M Y') }})</option>
                   @endforeach
                 @endforeach
               </select>
@@ -103,7 +103,7 @@
                   <td>{{ \Illuminate\Support\Str::limit($rma->product?->name ?? $rma->orderItem?->name ?? '—', 34) }}</td>
                   <td><span class="pill muted">{{ $rma->type }}</span></td>
                   <td>{{ \Illuminate\Support\Str::limit($rma->reason, 40) }}</td>
-                  <td>{{ $rma->created_at->format('d M Y') }}</td>
+                  <td>{{ \App\Support\Clock::display($rma->created_at, 'd M Y') }}</td>
                   <td>
                     @if ($rma->status === 'requested')<span class="pill pending">Pickup pending</span>
                     @elseif ($rma->status === 'approved')<span class="pill info">Approved</span>

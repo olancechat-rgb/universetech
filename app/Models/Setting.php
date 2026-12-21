@@ -32,7 +32,15 @@ class Setting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('settings.all'));
-        static::deleted(fn () => Cache::forget('settings.all'));
+        static::saved(function () {
+            Cache::forget('settings.all');
+            \App\Support\Money::flush();
+            \App\Support\Clock::flush();
+        });
+        static::deleted(function () {
+            Cache::forget('settings.all');
+            \App\Support\Money::flush();
+            \App\Support\Clock::flush();
+        });
     }
 }

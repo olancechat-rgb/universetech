@@ -88,8 +88,8 @@
                 @endforeach
               </select>
             </label>
-            <label>Price ৳ *<input class="input" type="number" name="price" required min="0" step="0.01" value="{{ old('price', $product->price) }}" style="margin-top:4px;"></label>
-            <label>Old price ৳ (strikethrough)<input class="input" type="number" name="old_price" min="0" step="0.01" value="{{ old('old_price', $product->old_price) }}" style="margin-top:4px;"></label>
+            <label>Price ({{ \App\Support\Money::symbol() }}) *<input class="input" type="number" name="price" required min="0" step="0.01" value="{{ old('price', $product->price) }}" style="margin-top:4px;"></label>
+            <label>Old price ({{ \App\Support\Money::symbol() }}) (strikethrough)<input class="input" type="number" name="old_price" min="0" step="0.01" value="{{ old('old_price', $product->old_price) }}" style="margin-top:4px;"></label>
             <label>Warranty (months)<input class="input" type="number" name="warranty_months" min="0" max="120" value="{{ old('warranty_months', $product->warranty_months ?? 12) }}" style="margin-top:4px;"></label>
           </div>
         </section>

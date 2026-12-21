@@ -42,12 +42,12 @@
       <span><span class="stat-value">{{ $inStock }}</span><br><span class="stat-label">In stock now</span></span>
     </div>
     <div class="stat-card">
-      <span class="stat-ico orange">৳</span>
+      <span class="stat-ico orange">{{ \App\Support\Money::symbol() }}</span>
       <span><span class="stat-value">{{ \App\Support\ProductCard::money($value) }}</span><br><span class="stat-label">Total wishlist value</span></span>
     </div>
     <div class="stat-card">
       <span class="stat-ico red">↓</span>
-      <span><span class="stat-value">{{ $saved > 0 ? \App\Support\ProductCard::money($saved) : '৳0' }}</span><br><span class="stat-label">Saved vs. listed price</span></span>
+      <span><span class="stat-value">{{ $saved > 0 ? \App\Support\ProductCard::money($saved) : \App\Support\Money::format(0) }}</span><br><span class="stat-label">Saved vs. listed price</span></span>
     </div>
   </div>
 
@@ -82,7 +82,7 @@
             <div class="wish-meta">{{ $product->short_description }}</div>
             <div class="wish-foot">
               <div class="wish-added">
-                <span>Added {{ $item->created_at->format('d M Y') }}</span>
+                <span>Added {{ \App\Support\Clock::display($item->created_at, 'd M Y') }}</span>
                 <span>{{ $stock > 0 ? 'In stock' : 'Out of stock' }}</span>
               </div>
               <div class="price">@if ($product->old_price)<s>{{ \App\Support\ProductCard::money($product->old_price) }}</s>@endif {{ \App\Support\ProductCard::money($product->price) }}</div>

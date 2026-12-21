@@ -66,7 +66,7 @@
     <b class="ad-card-title">Account Information</b>
     <p>{{ $u?->name ?? 'Customer' }}</p>
     <p>{{ $u?->email ?? '—' }}</p>
-    <p>Member since {{ $u?->created_at?->format('M Y') ?? '—' }}</p>
+    <p>Member since {{ ($u?->created_at ? \App\Support\Clock::display($u?->created_at, 'M Y') : '—') }}</p>
     <p>Status: <span class="ad-online">Active</span></p>
   </div>
 

@@ -72,7 +72,7 @@
                   <td>{{ $doc->type === 'trade_license' ? 'Trade license' : 'NID copy' }}</td>
                   <td>{{ $doc->original_name }}</td>
                   <td><span class="pill {{ $doc->status === 'verified' ? 'success' : ($doc->status === 'rejected' ? 'danger' : 'pending') }}">{{ ucfirst($doc->status) }}</span></td>
-                  <td>{{ $doc->created_at->format('d M Y') }}</td>
+                  <td>{{ \App\Support\Clock::display($doc->created_at, 'd M Y') }}</td>
                   <td><a class="btn btn-ghost btn-sm" href="{{ route('admin.merchants.document', [$vendor, $doc]) }}" target="_blank">Download</a></td>
                 </tr>
               @endforeach
@@ -118,7 +118,7 @@
         <tbody>
           @forelse ($wallet as $tx)
             <tr>
-              <td>{{ $tx->created_at->format('d M Y') }}</td>
+              <td>{{ \App\Support\Clock::display($tx->created_at, 'd M Y') }}</td>
               <td>{{ \Illuminate\Support\Str::limit($tx->description, 60) }}</td>
               <td class="num" style="color:var(--green);font-weight:700;">+{{ \App\Support\ProductCard::money($tx->amount) }}</td>
               <td class="num">{{ \App\Support\ProductCard::money($tx->balance_after) }}</td>

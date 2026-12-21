@@ -90,6 +90,11 @@ class PostAdminController extends Controller
         ]);
         $validated['is_published'] = $request->boolean('is_published');
 
+        // The datetime-local field shows wall-clock time in the store timezone (Settings → Timezone).
+        if (! empty($validated['published_at'])) {
+            $validated['published_at'] = \App\Support\Clock::fromLocal($validated['published_at']);
+        }
+
         return $validated;
     }
 

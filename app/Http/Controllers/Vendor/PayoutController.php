@@ -45,7 +45,7 @@ class PayoutController extends Controller
             'method' => ['required', 'in:bank,mobile'],
             'note' => ['nullable', 'string', 'max:300'],
         ], [
-            'amount.min' => 'Minimum payout request is ৳'.number_format(self::MIN_PAYOUT).'.',
+            'amount.min' => 'Minimum payout request is '.\App\Support\Money::format(self::MIN_PAYOUT).'.',
         ]);
 
         $pendingPayout = (float) $vendor->payouts()->where('status', VendorPayout::STATUS_REQUESTED)->sum('amount');
@@ -53,7 +53,7 @@ class PayoutController extends Controller
         $balance = (float) $vendor->walletTransactions()->sum('amount') - $pendingPayout - $paidOut;
 
         if ((float) $validated['amount'] > $balance) {
-            return back()->withInput()->with('error', 'Requested amount exceeds your available balance (৳'.number_format($balance, 0).').');
+            return back()->withInput()->with('error', 'Requested amount exceeds your available balance ('.\App\Support\Money::format($balance).').');
         }
 
         if ($validated['method'] === 'bank' && ! $vendor->bank_account_number) {
@@ -71,6 +71,6 @@ class PayoutController extends Controller
             'note' => $validated['note'] ?? null,
         ]);
 
-        return redirect()->route('vendor.payouts')->with('success', 'Payout request of ৳'.number_format((float) $validated['amount'], 0).' submitted — our finance team processes requests within 2 working days.');
+        return redirect()->route('vendor.payouts')->with('success', 'Payout request of '.\App\Support\Money::format((float) $validated['amount']).' submitted — our finance team processes requests within 2 working days.');
     }
 }

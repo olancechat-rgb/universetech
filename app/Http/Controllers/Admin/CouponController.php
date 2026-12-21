@@ -56,7 +56,7 @@ class CouponController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'code' => ['required', 'string', 'max:30', 'alpha_dash'],
             'type' => ['required', 'in:fixed,percent,freeship'],
             'value' => ['required_if:type,fixed,percent', 'nullable', 'numeric', 'min:0'],
@@ -72,5 +72,15 @@ class CouponController extends Controller
             'value.required_if' => 'Fixed and percent coupons need a value.',
             'expires_at.after' => 'Expiry must be after the start date.',
         ]);
+
+        // Date-only inputs are calendar days in the store timezone → convert to UTC bounds.
+        if (! empty($validated['starts_at'])) {
+            $validated['starts_at'] = \App\Support\Clock::startOfLocalDay($validated['starts_at']);
+        }
+        if (! empty($validated['expires_at'])) {
+            $validated['expires_at'] = \App\Support\Clock::endOfLocalDay($validated['expires_at']);
+        }
+
+        return $validated;
     }
 }

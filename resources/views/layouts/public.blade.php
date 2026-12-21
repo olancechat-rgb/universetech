@@ -8,6 +8,9 @@
   <link rel="icon" type="image/svg+xml" href="{{ asset('assets/favicon.svg') }}">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  @if (! empty($popupCandidates))
+    <link rel="stylesheet" href="{{ asset('css/popup.css') }}">
+  @endif
   @stack('styles')
 </head>
 <body>
@@ -208,14 +211,22 @@
     </a>
   </div>
 
+  @include('partials.public.popup')
+
   <script>
     /* Server-side counts (cart + compare sessions) — read by main.js paintBadges() */
     window.UT = window.UT || {};
     window.UT.serverCounts = { cart: {{ app(\App\Services\CartService::class)->countForRequest(request()) }}, compare: {{ count(session('compare_ids', [])) }} };
+    /* Currency config — read by js/money.js so JS totals follow Settings → Currency */
+    window.UT.currency = @json(\App\Support\Money::jsConfig());
   </script>
+  <script src="{{ asset('js/money.js') }}" defer></script>
   <script src="{{ asset('js/placeholder.js') }}" defer></script>
   <script src="{{ asset('js/main.js') }}" defer></script>
   <script src="{{ asset('js/search-suggest.js') }}" defer></script>
+  @if (! empty($popupCandidates))
+    <script src="{{ asset('js/popup.js') }}" defer></script>
+  @endif
   @stack('scripts')
 </body>
 </html>

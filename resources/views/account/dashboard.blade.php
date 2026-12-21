@@ -7,14 +7,14 @@
   <div class="db-page-head">
     <div>
       <h1>Welcome back, {{ \Illuminate\Support\Str::before($u->name, ' ') }} 👋</h1>
-      <p>Everything about your shopping in one place — member since {{ $u->created_at->format('F Y') }}.</p>
+      <p>Everything about your shopping in one place — member since {{ \App\Support\Clock::display($u->created_at, 'F Y') }}.</p>
     </div>
     <a class="btn btn-orange" href="{{ route('public.category.show', 'laptop') }}">Start Shopping</a>
   </div>
 
   {{-- ==== welcome banner ==== --}}
   <div class="acc-banner" style="background:linear-gradient(115deg,#1f4468,#173753);color:#fff;border-radius:10px;padding:20px 24px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
-    <span style="flex:1;font-size:15px;font-weight:600;">আপনার একাউন্টে <b>{{ number_format($points) }}</b> রিওয়ার্ড পয়েন্ট জমে আছে — প্রতি ৳১০০ কেনাকাটায় ১ পয়েন্ট!</span>
+    <span style="flex:1;font-size:15px;font-weight:600;">আপনার একাউন্টে <b>{{ number_format($points) }}</b> রিওয়ার্ড পয়েন্ট জমে আছে — প্রতি {{ \App\Support\Money::symbol() }}১০০ কেনাকাটায় ১ পয়েন্ট!</span>
     <a href="{{ route('account.wallet') }}" class="btn btn-sm" style="background:#fff;color:#1b3a57;border:0;">Wallet দেখুন</a>
   </div>
 
@@ -69,7 +69,7 @@
             @foreach ($orders as $order)
               <tr>
                 <td><a href="{{ route('account.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
-                <td>{{ $order->placed_at?->format('d M Y') }}</td>
+                <td>{{ \App\Support\Clock::display($order->placed_at, 'd M Y') }}</td>
                 <td>{{ $order->items->count() }}</td>
                 <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>
                 <td>{{ strtoupper($order->payment_method) }} · <span class="pill {{ $order->payment_status === 'paid' ? 'success' : 'pending' }}">{{ ucfirst($order->payment_status) }}</span></td>

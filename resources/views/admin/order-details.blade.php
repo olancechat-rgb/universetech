@@ -10,7 +10,7 @@
   <div class="db-page-head">
     <div>
       <h1>Order {{ $order->order_no }}</h1>
-      <p>{{ $order->customer_name }} · {{ $order->customer_phone }} · placed {{ $order->placed_at?->format('d F Y, h:i A') }} · hub <b>{{ $order->vendor?->shop_name ?? 'unassigned' }}</b> · @include('partials.account.order-status-pill', ['status' => $order->status])</p>
+      <p>{{ $order->customer_name }} · {{ $order->customer_phone }} · placed {{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }} · hub <b>{{ $order->vendor?->shop_name ?? 'unassigned' }}</b> · @include('partials.account.order-status-pill', ['status' => $order->status])</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       @if ($order->status === \App\Models\Order::STATUS_PENDING)
@@ -53,7 +53,7 @@
                 <span class="tl-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                 <span class="tl-text">
                   <span class="tl-title">{{ ucfirst($log->status) }}</span>
-                  <span class="tl-date">{{ $log->created_at->format('d M Y, h:i A') }}</span>
+                  <span class="tl-date">{{ \App\Support\Clock::display($log->created_at, 'd M Y, h:i A') }}</span>
                   @if ($log->note)<span class="tl-note">{{ $log->note }}</span>@endif
                 </span>
               </li>
@@ -144,8 +144,8 @@
             <ul class="info-list">
               <li><span class="k">Courier</span><span class="v">{{ $order->shipment->courier_name }}</span></li>
               <li><span class="k">Tracking</span><span class="v" style="font-weight:700;color:#d5541a;">{{ $order->shipment->tracking_code }}</span></li>
-              <li><span class="k">Shipped</span><span class="v">{{ $order->shipment->shipped_at?->format('d M, h:i A') }}</span></li>
-              <li><span class="k">Delivered</span><span class="v">{{ $order->shipment->delivered_at?->format('d M, h:i A') ?? '—' }}</span></li>
+              <li><span class="k">Shipped</span><span class="v">{{ \App\Support\Clock::display($order->shipment->shipped_at, 'd M, h:i A') }}</span></li>
+              <li><span class="k">Delivered</span><span class="v">{{ ($order->shipment->delivered_at ? \App\Support\Clock::display($order->shipment->delivered_at, 'd M, h:i A') : '—') }}</span></li>
             </ul>
           @else
             <p style="margin:0;font-size:13.5px;color:#69707c;">Not shipped yet.</p>

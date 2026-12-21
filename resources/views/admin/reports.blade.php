@@ -20,17 +20,17 @@
   <div class="db-page-head">
     <div>
       <h1>Reports</h1>
-      <p>{{ $from->format('d M Y') }} → {{ $to->format('d M Y') }}</p>
+      <p>{{ \App\Support\Clock::display($from, 'd M Y') }} → {{ \App\Support\Clock::display($to, 'd M Y') }}</p>
     </div>
     <form method="get" action="{{ route('admin.reports') }}" style="display:flex;gap:8px;align-items:center;">
-      <label style="font-size:13px;color:#69707c;">From <input class="input" type="date" name="from" value="{{ $from->format('Y-m-d') }}" style="width:auto;"></label>
-      <label style="font-size:13px;color:#69707c;">To <input class="input" type="date" name="to" value="{{ $to->format('Y-m-d') }}" style="width:auto;"></label>
+      <label style="font-size:13px;color:#69707c;">From <input class="input" type="date" name="from" value="{{ \App\Support\Clock::display($from, 'Y-m-d') }}" style="width:auto;"></label>
+      <label style="font-size:13px;color:#69707c;">To <input class="input" type="date" name="to" value="{{ \App\Support\Clock::display($to, 'Y-m-d') }}" style="width:auto;"></label>
       <button class="btn btn-sm" type="submit">Apply</button>
     </form>
   </div>
 
   <div class="stat-grid">
-    <div class="stat-card"><span class="stat-ico blue">৳</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($revenue) }}</span><br><span class="stat-label">Revenue</span></span></div>
+    <div class="stat-card"><span class="stat-ico blue">{{ \App\Support\Money::symbol() }}</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($revenue) }}</span><br><span class="stat-label">Revenue</span></span></div>
     <div class="stat-card"><span class="stat-ico green">💰</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($commission) }}</span><br><span class="stat-label">Platform commission</span></span></div>
     <div class="stat-card"><span class="stat-ico orange">📦</span><span><span class="stat-value">{{ number_format($orderCount) }}</span><br><span class="stat-label">Orders</span></span></div>
     <div class="stat-card"><span class="stat-ico red">🧾</span><span><span class="stat-value">{{ $orderCount > 0 ? \App\Support\ProductCard::money($revenue / $orderCount) : \App\Support\ProductCard::money(0) }}</span><br><span class="stat-label">Avg order value</span></span></div>

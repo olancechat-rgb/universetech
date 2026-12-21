@@ -13,8 +13,12 @@ class ReportController extends Controller
 {
     public function index(Request $request): View
     {
-        $from = $request->query('from') ? now()->parse($request->query('from'))->startOfDay() : now()->subDays(29)->startOfDay();
-        $to = $request->query('to') ? now()->parse($request->query('to'))->endOfDay() : now()->endOfDay();
+        // Range pickers are calendar dates in the store timezone (Settings → Timezone);
+        // turn them into UTC bounds for the placed_at comparisons.
+        $fromLocal = \App\Support\Clock::parseLocalDate($request->query('from'))?->startOfDay() ?? \App\Support\Clock::today()->subDays(29);
+        $toLocal = \App\Support\Clock::parseLocalDate($request->query('to'))?->endOfDay() ?? \App\Support\Clock::now()->endOfDay();
+        $from = $fromLocal->copy()->utc();
+        $to = $toLocal->copy()->utc();
 
         $orders = Order::query()
             ->whereNotIn('status', ['cancelled', 'returned'])
@@ -28,7 +32,7 @@ class ReportController extends Controller
         $revenue = (float) $orders->sum('total');
         $commission = (float) $orders->sum('commission_amount');
 
-        $byDay = $orders->groupBy(fn ($o) => $o->placed_at?->format('d M'))->map(fn ($g) => (float) $g->sum('total'));
+        $byDay = $orders->groupBy(fn ($o) => \App\Support\Clock::display($o->placed_at, 'd M'))->map(fn ($g) => (float) $g->sum('total'));
         $byCategory = $items->filter(fn ($i) => $i->product?->category)
             ->groupBy(fn ($i) => $i->product->category->name)
             ->map(fn ($g) => (float) $g->sum('line_total'))

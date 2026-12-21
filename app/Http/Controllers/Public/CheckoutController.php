@@ -94,7 +94,7 @@ class CheckoutController extends Controller
             ['value' => 'nagad', 'enabled' => $nagadEnabled, 'title' => 'Nagad', 'tag' => 'Nagad', 'tagClass' => 'tag-nagad',
              'sub' => 'Instant wallet payment with your Nagad PIN at the payment step.', 'disabledNote' => 'Coming soon'],
             ['value' => 'card', 'enabled' => false, 'title' => 'Debit / Credit Card', 'tag' => 'VISA · MC · AMEX', 'tagClass' => 'tag-card',
-             'sub' => 'VISA, Mastercard and AMEX accepted. EMI from 3 to 12 months on orders over ৳5,000.', 'disabledNote' => 'Coming soon'],
+             'sub' => 'VISA, Mastercard and AMEX accepted. EMI from 3 to 12 months on orders over '.\App\Support\Money::format(5000).'.', 'disabledNote' => 'Coming soon'],
             ['value' => 'bank', 'enabled' => false, 'title' => 'Bank Transfer', 'tag' => 'Bank', 'tagClass' => 'tag-bank',
              'sub' => 'Transfer or deposit to our account, then share the transaction ID on hotline 16793.', 'disabledNote' => 'Coming soon'],
         ];

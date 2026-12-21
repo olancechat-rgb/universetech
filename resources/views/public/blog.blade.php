@@ -74,7 +74,7 @@
             <span class="cat">{{ $post->category?->name ?? 'Post' }}</span>
             <h2>{{ $post->title }}</h2>
             <p class="excerpt">{{ \Illuminate\Support\Str::limit($post->excerpt ?? strip_tags($post->body), 110) }}</p>
-            <span class="meta">{{ $post->author?->name ?? 'Universe Tech' }} · {{ $post->published_at?->format('d M Y') }}</span>
+            <span class="meta">{{ $post->author?->name ?? 'Universe Tech' }} · {{ \App\Support\Clock::display($post->published_at, 'd M Y') }}</span>
           </div>
         </a>
       @endforeach

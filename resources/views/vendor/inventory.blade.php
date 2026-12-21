@@ -122,7 +122,7 @@
                 <td class="num"><span class="chg {{ $m->quantity_change >= 0 ? 'up' : 'down' }}">{{ $m->quantity_change >= 0 ? '+' : '' }}{{ $m->quantity_change }}</span></td>
                 <td class="num">{{ $m->quantity_after }}</td>
                 <td><span class="mov-note">{{ \Illuminate\Support\Str::limit($m->note, 44) }}</span></td>
-                <td>{{ $m->created_at->format('d M, h:i A') }}</td>
+                <td>{{ \App\Support\Clock::display($m->created_at, 'd M, h:i A') }}</td>
               </tr>
             @endforeach
           </tbody>

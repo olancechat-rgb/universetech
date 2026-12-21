@@ -41,15 +41,15 @@ class DashboardController extends Controller
         $walletBalance = (float) \App\Models\VendorWalletTransaction::query()
             ->where('vendor_id', $vendor->id)->sum('amount');
 
-        // last 7 days sales (delivered + shipped)
+        // last 7 days sales (delivered + shipped) — calendar days in the store timezone
         $days = collect(range(6, 0))->map(function ($d) {
-            return now()->subDays($d)->startOfDay();
+            return \App\Support\Clock::today()->subDays($d);
         });
         $sales = $vendor->orders()
             ->whereIn('status', ['delivered', 'shipped'])
-            ->where('placed_at', '>=', $days->first())
+            ->where('placed_at', '>=', $days->first()->copy()->utc())
             ->get()
-            ->groupBy(fn ($o) => $o->placed_at?->format('Y-m-d'));
+            ->groupBy(fn ($o) => \App\Support\Clock::display($o->placed_at, 'Y-m-d'));
         $chart = $days->map(function ($day) use ($sales) {
             return [
                 'label' => $day->format('D'),

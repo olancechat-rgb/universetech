@@ -129,7 +129,7 @@
 
     <a class="cat-promo" href="{{ url('offers') }}">
       <span class="cp-tag">{{ $category->name }} offer</span>
-      <span class="cp-title">Selected {{ strtolower($category->name) }} with up to ৳20,000 off · 0% EMI up to 12 months · free delivery in Dhaka</span>
+      <span class="cp-title">Selected {{ strtolower($category->name) }} with up to {{ \App\Support\Money::format(20000) }} off · 0% EMI up to 12 months · free delivery in Dhaka</span>
       <span class="cp-link">অফার দেখুন →</span>
     </a>
 
@@ -149,7 +149,7 @@
           </div>
 
           <div class="fgroup">
-            <div class="fgroup-title">Price (৳)</div>
+            <div class="fgroup-title">Price ({{ \App\Support\Money::symbol() }})</div>
             <div class="frow">
               <input class="input" name="min" type="number" min="0" step="500" placeholder="Min" inputmode="numeric" aria-label="Minimum price" value="{{ old('min', $filters['min']) }}">
               <input class="input" name="max" type="number" min="0" step="500" placeholder="Max" inputmode="numeric" aria-label="Maximum price" value="{{ old('max', $filters['max']) }}">

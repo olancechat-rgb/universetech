@@ -35,7 +35,7 @@
             @foreach ($orders as $order)
               <tr>
                 <td><a href="{{ route('account.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
-                <td>{{ $order->placed_at?->format('d M Y, h:i A') }}</td>
+                <td>{{ \App\Support\Clock::display($order->placed_at, 'd M Y, h:i A') }}</td>
                 <td>{{ $order->vendor?->shop_name ?? '—' }}</td>
                 <td>{{ $order->items()->count() }}</td>
                 <td class="num"><b>{{ \App\Support\ProductCard::money($order->total) }}</b></td>

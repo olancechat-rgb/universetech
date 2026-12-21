@@ -84,7 +84,7 @@
           </label>
           <label class="svc-check">
             <input type="checkbox" name="needs_pickup" value="1" {{ old('needs_pickup') ? 'checked' : '' }}>
-            হোম পিকআপ চাই (ঢাকার ভিতরে ফ্রি, বাইরে ৳১০০)
+            হোম পিকআপ চাই (ঢাকার ভিতরে ফ্রি, বাইরে {{ \App\Support\Money::symbol() }}১০০)
           </label>
           <button class="btn btn-orange" type="submit">Create Service Ticket</button>
         </form>

@@ -46,7 +46,7 @@
         <ol class="tl" style="margin-top:14px;">
           <li class="tl-step {{ $documents->isNotEmpty() ? 'done' : '' }}">
             <span class="tl-dot"></span>
-            <span class="tl-text"><span class="tl-title">Documents submitted</span><span class="tl-date">{{ $documents->isNotEmpty() ? $documents->first()->created_at->format('d M Y') : 'pending' }}</span></span>
+            <span class="tl-text"><span class="tl-title">Documents submitted</span><span class="tl-date">{{ $documents->isNotEmpty() ? \App\Support\Clock::display($documents->first()->created_at, 'd M Y') : 'pending' }}</span></span>
           </li>
           <li class="tl-step {{ in_array($vendor->status, ['approved']) ? 'done' : '' }}">
             <span class="tl-dot"></span>

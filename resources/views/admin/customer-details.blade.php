@@ -10,7 +10,7 @@
   <div class="db-page-head">
     <div>
       <h1>{{ $customer->name }}</h1>
-      <p>{{ $customer->email }} · {{ $customer->phone ?? 'no phone' }} · joined {{ $customer->created_at->format('d F Y') }}</p>
+      <p>{{ $customer->email }} · {{ $customer->phone ?? 'no phone' }} · joined {{ \App\Support\Clock::display($customer->created_at, 'd F Y') }}</p>
     </div>
     <form method="post" action="{{ route('admin.customers.toggle', $customer) }}">
       @csrf
@@ -20,7 +20,7 @@
 
   <div class="stat-grid">
     <div class="stat-card"><span class="stat-ico blue">📦</span><span><span class="stat-value">{{ $customer->orders()->count() }}</span><br><span class="stat-label">Orders</span></span></div>
-    <div class="stat-card"><span class="stat-ico green">৳</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($lifetime) }}</span><br><span class="stat-label">Lifetime spend</span></span></div>
+    <div class="stat-card"><span class="stat-ico green">{{ \App\Support\Money::symbol() }}</span><span><span class="stat-value">{{ \App\Support\ProductCard::money($lifetime) }}</span><br><span class="stat-label">Lifetime spend</span></span></div>
     <div class="stat-card"><span class="stat-ico orange">★</span><span><span class="stat-value">{{ $customer->reviews()->count() }}</span><br><span class="stat-label">Reviews</span></span></div>
     <div class="stat-card"><span class="stat-ico red">🎁</span><span><span class="stat-value">{{ number_format($customer->reward_points) }}</span><br><span class="stat-label">Reward points</span></span></div>
   </div>
@@ -37,7 +37,7 @@
                 <tr>
                   <td><a href="{{ route('admin.orders.show', $order) }}"><b>{{ $order->order_no }}</b></a></td>
                   <td>{{ \Illuminate\Support\Str::limit($order->vendor?->shop_name ?? '—', 22) }}</td>
-                  <td>{{ $order->placed_at?->format('d M Y') }}</td>
+                  <td>{{ \App\Support\Clock::display($order->placed_at, 'd M Y') }}</td>
                   <td class="num">{{ \App\Support\ProductCard::money($order->total) }}</td>
                   <td>@include('partials.account.order-status-pill', ['status' => $order->status])</td>
                 </tr>
@@ -60,7 +60,7 @@
                   <td>{{ \Illuminate\Support\Str::limit($review->product?->name ?? '—', 30) }}</td>
                   <td>{{ str_repeat('★', $review->rating) }}</td>
                   <td><span class="pill {{ $review->status === 'approved' ? 'success' : ($review->status === 'pending' ? 'pending' : 'danger') }}">{{ ucfirst($review->status) }}</span></td>
-                  <td>{{ $review->created_at->format('d M Y') }}</td>
+                  <td>{{ \App\Support\Clock::display($review->created_at, 'd M Y') }}</td>
                 </tr>
               @empty
                 <tr><td colspan="4" style="text-align:center;padding:24px;color:#69707c;">No reviews yet.</td></tr>
@@ -95,7 +95,7 @@
             <tbody>
               @forelse ($rewardEvents as $event)
                 <tr>
-                  <td>{{ $event->created_at->format('d M') }}</td>
+                  <td>{{ \App\Support\Clock::display($event->created_at, 'd M') }}</td>
                   <td>{{ \Illuminate\Support\Str::limit($event->description ?? $event->type, 28) }}</td>
                   <td class="num" style="color:var(--green);font-weight:700;">+{{ $event->points }}</td>
                 </tr>

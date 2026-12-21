@@ -19,8 +19,10 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $today = now()->startOfDay();
-        $weekAgo = now()->subDays(6)->startOfDay();
+        // Calendar days are resolved in the store timezone (Settings → Timezone), then expressed as UTC bounds
+        // because every timestamp column is stored in UTC.
+        $today = \App\Support\Clock::today()->utc();
+        $weekAgo = \App\Support\Clock::today()->subDays(6)->utc();
 
         $revenue = fn ($from) => (float) Order::query()
             ->whereNotIn('status', ['cancelled', 'returned'])
@@ -63,7 +65,7 @@ class DashboardController extends Controller
 
         $deliveredThisMonth = Order::query()
             ->where('status', 'delivered')
-            ->where('placed_at', '>=', now()->startOfMonth())
+            ->where('placed_at', '>=', \App\Support\Clock::today()->startOfMonth()->utc())
             ->count();
 
         $stockAgg = DB::table('product_vendor_stock as s')
@@ -136,7 +138,7 @@ class DashboardController extends Controller
             'bank' => 'Bank Transfer',
         ];
         $paymentRows = Order::query()
-            ->where('placed_at', '>=', now()->subDays(29)->startOfDay())
+            ->where('placed_at', '>=', \App\Support\Clock::today()->subDays(29)->utc())
             ->whereNotIn('status', ['cancelled', 'returned'])
             ->selectRaw("payment_method, COUNT(*) as tx, SUM(total) as collection, SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) as paid")
             ->groupBy('payment_method')
@@ -166,7 +168,7 @@ class DashboardController extends Controller
         // ---- sales by division (last 30 days) — kept for Reports-style widgets
         $byDivision = Order::query()
             ->whereNotIn('status', ['cancelled', 'returned'])
-            ->where('placed_at', '>=', now()->subDays(29)->startOfDay())
+            ->where('placed_at', '>=', \App\Support\Clock::today()->subDays(29)->utc())
             ->selectRaw('ship_division, COUNT(*) as orders, SUM(total) as revenue')
             ->groupBy('ship_division')
             ->orderByDesc('revenue')

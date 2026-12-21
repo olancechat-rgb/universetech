@@ -20,7 +20,7 @@
   </div>
 
   <div class="stat-grid">
-    <div class="stat-card"><span class="stat-ico blue">📅</span><span><span class="stat-value">{{ $user->created_at->format('M Y') }}</span><br><span class="stat-label">Member since</span></span></div>
+    <div class="stat-card"><span class="stat-ico blue">📅</span><span><span class="stat-value">{{ \App\Support\Clock::display($user->created_at, 'M Y') }}</span><br><span class="stat-label">Member since</span></span></div>
     <div class="stat-card"><span class="stat-ico orange">📦</span><span><span class="stat-value">{{ $orderCount }}</span><br><span class="stat-label">Orders placed</span></span></div>
     <div class="stat-card"><span class="stat-ico green">★</span><span><span class="stat-value">{{ $reviewCount }}</span><br><span class="stat-label">Reviews written</span></span></div>
     <div class="stat-card"><span class="stat-ico red">🎁</span><span><span class="stat-value">{{ number_format($points) }}</span><br><span class="stat-label">Reward points</span></span></div>
@@ -32,7 +32,7 @@
       <div class="db-panel-body">
         <div class="avatar-photo">{{ $user->initials() }}</div>
         <h2 style="margin:0 0 2px;font-size:17px;">{{ $user->name }}</h2>
-        <p style="margin:0 0 4px;font-size:13px;color:#69707c;">Customer · since {{ $user->created_at->format('F Y') }}</p>
+        <p style="margin:0 0 4px;font-size:13px;color:#69707c;">Customer · since {{ \App\Support\Clock::display($user->created_at, 'F Y') }}</p>
         <p style="margin:0;font-size:13px;color:#69707c;">{{ $user->email }}</p>
         @if ($user->email_verified_at)
           <span class="pill success" style="margin-top:10px;">Email verified</span>

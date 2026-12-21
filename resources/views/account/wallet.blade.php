@@ -27,7 +27,7 @@
   <div class="db-page-head">
     <div>
       <h1>Reward Wallet</h1>
-      <p>Points from every order and review — every point is worth ৳1 towards delivery vouchers</p>
+      <p>Points from every order and review — every point is worth {{ \App\Support\Money::format(1) }} towards delivery vouchers</p>
     </div>
   </div>
 
@@ -37,17 +37,17 @@
         <div class="balance-label">Current Balance</div>
         <div class="balance-value">{{ number_format($balance) }} <small>pts</small></div>
         <div class="balance-sub">Lifetime earned: <b>{{ number_format($lifetime) }}</b> pts · redeemed so far: <b>{{ number_format($redeemed) }}</b> pts</div>
-        <div class="balance-equal">≈ {{ \App\Support\ProductCard::money($balance) }} in delivery voucher value (1 pt = ৳1)</div>
+        <div class="balance-equal">≈ {{ \App\Support\ProductCard::money($balance) }} in delivery voucher value (1 pt = {{ \App\Support\Money::format(1) }})</div>
       </div>
 
       <section class="db-panel">
         <div class="db-panel-head"><h2>How Points Work</h2></div>
         <div class="db-panel-body">
           <ul class="rules-list">
-            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>৳100 spent = 1 point</b> — credited automatically the moment an order is placed.</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>{{ \App\Support\Money::format(100) }} spent = 1 point</b> — credited automatically the moment an order is placed.</span></li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Approved review = 10 points</b> — awarded after our team publishes it.</span></li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Referral = 50 points</b> — when a friend joins through your link.</span></li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>1 point = ৳1 towards delivery or service-center vouchers.</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>1 point = {{ \App\Support\Money::format(1) }} towards delivery or service-center vouchers.</span></li>
           </ul>
         </div>
       </section>
@@ -71,7 +71,7 @@
             <tbody>
               @foreach ($events as $event)
                 <tr>
-                  <td>{{ $event->created_at->format('d M Y') }}</td>
+                  <td>{{ \App\Support\Clock::display($event->created_at, 'd M Y') }}</td>
                   <td>{{ $event->description ?? 'Reward' }}</td>
                   <td><span class="pill muted">{{ $event->type }}</span></td>
                   <td class="num {{ $event->points >= 0 ? 'earn' : 'spend' }}">{{ $event->points >= 0 ? '+' : '' }}{{ number_format($event->points) }}</td>

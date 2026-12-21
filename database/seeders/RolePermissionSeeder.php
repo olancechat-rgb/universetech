@@ -19,6 +19,7 @@ class RolePermissionSeeder extends Seeder
         ['coupons.manage', 'Manage coupons', 'marketing'],
         ['banners.manage', 'Manage banners', 'marketing'],
         ['cms.manage', 'Manage blog, pages', 'marketing'],
+        ['popups.manage', 'Manage marketing popups', 'marketing'],
         ['reviews.moderate', 'Moderate reviews', 'marketing'],
         ['reports.view', 'View reports', 'reports'],
         ['settings.manage', 'Change site settings', 'system'],

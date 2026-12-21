@@ -52,7 +52,7 @@ class PayoutController extends Controller
             'note' => 'Paid via '.($payout->method === 'bank' ? 'bank transfer' : 'mobile wallet').'.',
         ]);
 
-        return back()->with('success', 'Payout of ৳'.number_format((float) $payout->amount, 0).' to '.$payout->vendor->shop_name.' marked paid.');
+        return back()->with('success', 'Payout of '.\App\Support\Money::format((float) $payout->amount).' to '.$payout->vendor->shop_name.' marked paid.');
     }
 
     public function reject(Request $request, VendorPayout $payout): RedirectResponse

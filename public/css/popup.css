@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Universe Tech — marketing popup modal (css/popup.css)
+   Markup is built by public/js/popup.js. Pure CSS, no dependencies.
+   ========================================================================== */
+
+.ut-popup-root[hidden] { display: none !important; }
+
+.ut-popup-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.ut-popup-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 20, 38, .62);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: utPopFade .22s ease both;
+}
+
+.ut-popup {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(4, 14, 32, .38);
+  animation: utPopIn .28s cubic-bezier(.2, .9, .3, 1.15) both;
+  outline: none;
+}
+
+.ut-popup-media { background: #f2f5f9; }
+.ut-popup-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 270px;
+  object-fit: cover;
+}
+
+.ut-popup-content { padding: 22px 24px 24px; }
+
+.ut-popup-title {
+  margin: 0 0 8px;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #12294a;
+}
+
+.ut-popup-body {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #4a5563;
+}
+.ut-popup-body p { margin: 0 0 10px; }
+.ut-popup-body p:last-child { margin-bottom: 0; }
+.ut-popup-body img { max-width: 100%; height: auto; border-radius: 8px; }
+.ut-popup-body a { color: #1558b8; }
+
+.ut-popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 28, 50, .55);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.ut-popup-close:hover { background: rgba(15, 28, 50, .88); }
+
+.ut-popup-form { margin: 16px 0 0; }
+
+.ut-popup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff7a1a, #f2570a);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(242, 87, 10, .28);
+  transition: filter .15s ease, transform .15s ease;
+}
+.ut-popup-btn:hover { filter: brightness(1.05); }
+.ut-popup-btn:active { transform: translateY(1px); }
+
+.ut-popup-btn:focus-visible,
+.ut-popup-close:focus-visible {
+  outline: 3px solid #9cc2ff;
+  outline-offset: 2px;
+}
+
+html.ut-popup-lock,
+html.ut-popup-lock body { overflow: hidden; }
+
+@keyframes utPopFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes utPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ut-popup-backdrop, .ut-popup { animation: none; }
+}
+
+@media (max-width: 520px) {
+  .ut-popup-content { padding: 18px 16px 18px; }
+  .ut-popup-title { font-size: 18px; }
+}

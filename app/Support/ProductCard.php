@@ -6,7 +6,7 @@ use App\Models\Product;
 
 /**
  * Presentation helpers for the public catalog: placeholder image mode/tone and
- * money formatting (৳, no decimals — the whole catalog is integer BDT).
+ * money formatting (delegates to Money, driven by Settings → Currency).
  */
 class ProductCard
 {
@@ -52,6 +52,6 @@ class ProductCard
 
     public static function money(float|int|string $amount): string
     {
-        return '৳'.number_format((float) $amount, 0);
+        return \App\Support\Money::format((float) $amount);
     }
 }

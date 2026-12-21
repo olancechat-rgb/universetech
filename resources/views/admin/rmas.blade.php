@@ -24,7 +24,7 @@
           <span class="pill muted">{{ $rma->type }}</span>
           <span class="pill {{ $rma->status === 'requested' ? 'pending' : ($rma->status === 'approved' ? 'info' : ($rma->status === 'completed' ? 'success' : 'danger')) }}">{{ ucfirst($rma->status) }}</span>
           <a href="{{ route('admin.orders.show', $rma->order) }}" style="font-size:12.5px;color:#1558b8;">order {{ $rma->order->order_no }}</a>
-          <span style="font-size:12.5px;color:#69707c;">by {{ $rma->user?->name }} · {{ $rma->created_at->format('d M Y') }}</span>
+          <span style="font-size:12.5px;color:#69707c;">by {{ $rma->user?->name }} · {{ \App\Support\Clock::display($rma->created_at, 'd M Y') }}</span>
         </div>
         <p style="margin:0 0 8px;font-size:13.5px;color:#454c56;"><b>{{ $rma->product?->name ?? $rma->orderItem?->name }}</b> — {{ $rma->reason }}</p>
         @if ($rma->resolution_note)

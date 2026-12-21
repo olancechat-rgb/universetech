@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @php
-    $eta = now()->addDays(2)->format('d F') . ' – ' . now()->addDays(4)->format('d F Y');
+    $eta = \App\Support\Clock::display(now()->addDays(2), 'd F') . ' – ' . \App\Support\Clock::display(now()->addDays(4), 'd F Y');
 @endphp
 
 @section('title', 'Order '.$order->order_no.' Placed | Universe Tech')
@@ -94,7 +94,7 @@
       <div class="os-card">
         <h2>Order &amp; Payment</h2>
         <div class="os-kv"><span class="k">Order no</span><span class="v">{{ $order->order_no }}</span></div>
-        <div class="os-kv"><span class="k">Placed</span><span class="v">{{ $order->placed_at?->format('d F Y, h:i A') }}</span></div>
+        <div class="os-kv"><span class="k">Placed</span><span class="v">{{ \App\Support\Clock::display($order->placed_at, 'd F Y, h:i A') }}</span></div>
         <div class="os-kv"><span class="k">Payment</span><span class="v">{{ strtoupper($order->payment_method) }} · {{ ucfirst($order->payment_status) }}</span></div>
         <div class="os-kv"><span class="k">Hub</span><span class="v">{{ $order->vendor?->shop_name ?? '—' }}</span></div>
       </div>

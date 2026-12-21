@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MerchantController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\PayoutController;
+use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\PostAdminController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
@@ -141,6 +142,16 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::post('/banners/{banner}', [BannerController::class, 'update'])->name('admin.banners.update');
         Route::post('/banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
         Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('admin.banners.destroy');
+    });
+
+    Route::middleware('admin.can:popups.manage')->group(function () {
+        Route::get('/popups', [PopupController::class, 'index'])->name('admin.popups');
+        Route::get('/popups/create', [PopupController::class, 'create'])->name('admin.popups.create');
+        Route::post('/popups', [PopupController::class, 'store'])->name('admin.popups.store');
+        Route::get('/popups/{popup}/edit', [PopupController::class, 'edit'])->name('admin.popups.edit');
+        Route::post('/popups/{popup}', [PopupController::class, 'update'])->name('admin.popups.update');
+        Route::post('/popups/{popup}/toggle', [PopupController::class, 'toggle'])->name('admin.popups.toggle');
+        Route::delete('/popups/{popup}', [PopupController::class, 'destroy'])->name('admin.popups.destroy');
     });
 
     Route::middleware('admin.can:reports.view')->group(function () {

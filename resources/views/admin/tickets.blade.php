@@ -23,7 +23,7 @@
         <tbody>
           @forelse ($tickets as $ticket)
             <tr>
-              <td><b>{{ $ticket->ticket_no }}</b><br><span style="font-size:12px;color:#7b8490;">{{ $ticket->created_at->format('d M Y') }}</span></td>
+              <td><b>{{ $ticket->ticket_no }}</b><br><span style="font-size:12px;color:#7b8490;">{{ \App\Support\Clock::display($ticket->created_at, 'd M Y') }}</span></td>
               <td>{{ $ticket->name }}<br><span style="font-size:12px;color:#7b8490;">{{ $ticket->phone }}</span></td>
               <td>{{ $ticket->device_type }}</td>
               <td style="white-space:normal;min-width:180px;max-width:300px;line-height:1.4;">{{ $ticket->issue }}</td>

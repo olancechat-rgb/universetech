@@ -44,7 +44,7 @@
     <div class="post-head">
       <span class="cat">{{ $post->category?->name ?? 'Post' }}</span>
       <h1>{{ $post->title }}</h1>
-      <span class="meta">{{ $post->author?->name ?? 'Universe Tech Team' }} · {{ $post->published_at?->format('d F Y') }} · {{ max(1, (int) ceil(str_word_count(strip_tags($post->body)) / 200)) }} min read</span>
+      <span class="meta">{{ $post->author?->name ?? 'Universe Tech Team' }} · {{ \App\Support\Clock::display($post->published_at, 'd F Y') }} · {{ max(1, (int) ceil(str_word_count(strip_tags($post->body)) / 200)) }} min read</span>
     </div>
 
     <div class="post-cover {{ $post->category?->slug === 'news' ? 'hero' : ($post->category?->slug === 'deals' ? 'promo' : 'default') }}">

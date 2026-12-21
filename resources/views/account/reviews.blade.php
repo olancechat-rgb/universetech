@@ -81,7 +81,7 @@
             </div>
             <div class="rev-sub">
               @if ($product)<a href="{{ route('public.product.show', $product->slug) }}" class="rev-prod" style="display:block;">{{ $product->name }}</a>@endif
-              Written {{ $review->created_at->format('d M Y') }} · {{ $review->helpful_count }} people found this helpful
+              Written {{ \App\Support\Clock::display($review->created_at, 'd M Y') }} · {{ $review->helpful_count }} people found this helpful
             </div>
             @if ($review->title)<p class="rev-title">{{ $review->title }}</p>@endif
             <p class="rev-text">{{ \Illuminate\Support\Str::limit($review->body, 220) }}</p>

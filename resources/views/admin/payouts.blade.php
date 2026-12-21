@@ -26,7 +26,7 @@
                 @endif
               </td>
               <td class="num"><b>{{ \App\Support\ProductCard::money($payout->amount) }}</b></td>
-              <td>{{ $payout->requested_at?->format('d M Y') ?? $payout->created_at->format('d M Y') }}</td>
+              <td>{{ $payout->requested_at ? \App\Support\Clock::display($payout->requested_at, 'd M Y') : \App\Support\Clock::display($payout->created_at, 'd M Y') }}</td>
               <td>
                 @if ($payout->status === 'requested')<span class="pill pending">Requested</span>
                 @elseif ($payout->status === 'paid')<span class="pill success">Paid</span>
@@ -54,7 +54,7 @@
                   </details>
                 @else
                   @if ($payout->reference)<span style="font-size:12px;color:#69707c;">ref {{ $payout->reference }}</span>@endif
-                  @if ($payout->processed_at)<span style="font-size:12px;color:#69707c;"> · {{ $payout->processed_at->format('d M Y') }}</span>@endif
+                  @if ($payout->processed_at)<span style="font-size:12px;color:#69707c;"> · {{ \App\Support\Clock::display($payout->processed_at, 'd M Y') }}</span>@endif
                 @endif
               </td>
             </tr>
