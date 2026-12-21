@@ -1,5 +1,5 @@
 <aside class="db-sidebar">
-  <a class="db-brand" href="{{ url('account/dashboard') }}">
+  <a class="db-brand" href="{{ route('account.dashboard') }}">
     <img src="{{ asset('assets/logo.svg') }}" alt="Universe Tech logo">
     Universe<b>Tech</b><span class="db-role">Account</span>
   </a>
@@ -18,7 +18,7 @@
     <a class="nav-item {{ request()->is('account/orders') || request()->is('account/order-details') ? 'active' : '' }}" href="{{ url('account/orders') }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
       <span>My Orders</span>
-      <span class="badge-count">3</span>
+      <span class="badge-count">{{ auth('web')->user()?->orders()->count() }}</span>
     </a>
     <a class="nav-item {{ request()->is('account/wishlist') ? 'active' : '' }}" href="{{ url('account/wishlist') }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 6.6a5 5 0 0 0-8.8-1.6A5 5 0 0 0 3.2 6.6C1.9 9.2 3 12.4 5.5 14.7L12 20.5l6.5-5.8c2.5-2.3 3.6-5.5 2.3-8.1z"/></svg>

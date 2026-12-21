@@ -28,15 +28,19 @@ class CheckoutController extends Controller
         }
 
         $user = auth('web')->user();
+        $default = $user?->addresses()->where('is_default', true)->first();
 
         return view('public.checkout', [
             'summary' => $summary,
             'prefill' => [
-                'name' => old('customer_name', $user?->name),
-                'phone' => old('customer_phone', $user?->phone),
+                'name' => old('customer_name', $default?->receiver_name ?? $user?->name),
+                'phone' => old('customer_phone', $default?->phone ?? $user?->phone),
                 'email' => old('customer_email', $user?->email),
-                'address' => old('ship_address'),
-                'landmark' => old('ship_landmark'),
+                'address' => old('ship_address', $default?->street),
+                'area' => old('ship_area', $default?->area),
+                'city' => old('ship_city', $default?->city),
+                'division' => old('ship_division', $default?->division),
+                'landmark' => old('ship_landmark', $default?->landmark),
                 'note' => old('note'),
             ],
             'paymentMethods' => $this->paymentMethods(),

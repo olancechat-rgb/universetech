@@ -187,6 +187,23 @@ class OrderService
                 ]);
             }
 
+            // ---- Reward points: 1 point per ৳100 ordered ----
+            $points = (int) floor($total / 100);
+            if ($points > 0) {
+                $user = $cart->user_id ? \App\Models\User::query()->find($cart->user_id) : null;
+                if ($user) {
+                    $user->forceFill(['reward_points' => $user->reward_points + $points])->saveQuietly();
+                    \App\Models\RewardEvent::query()->create([
+                        'user_id' => $user->id,
+                        'type' => 'purchase',
+                        'points' => $points,
+                        'description' => 'Order '.$order->order_no.' placed',
+                        'subject_type' => Order::class,
+                        'subject_id' => $order->id,
+                    ]);
+                }
+            }
+
             // ---- Cart teardown ----
             $cart->items()->delete();
             $cart->delete();

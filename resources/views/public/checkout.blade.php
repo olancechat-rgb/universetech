@@ -150,15 +150,15 @@
                   <label for="coCity">City / District <span class="req">*</span></label>
                   <select class="select" id="coCity" name="ship_city" required onchange="updateArea(this.value)">
                     @foreach (['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh', 'Cumilla', 'Bogura'] as $city)
-                      <option value="{{ $city }}" {{ old('ship_city', 'Dhaka') === $city ? 'selected' : '' }}>{{ $city }}</option>
+                      <option value="{{ $city }}" {{ old('ship_city', $prefill['city'] ?? 'Dhaka') === $city ? 'selected' : '' }}>{{ $city }}</option>
                     @endforeach
                   </select>
-                  <input type="hidden" name="ship_division" id="coDivision" value="{{ old('ship_division', 'Dhaka') }}">
+                  <input type="hidden" name="ship_division" id="coDivision" value="{{ old('ship_division', $prefill['division'] ?? 'Dhaka') }}">
                   @error('ship_city')<p class="form-note" style="color:var(--red);">{{ $message }}</p>@enderror
                 </div>
                 <div class="form-group">
                   <label for="coArea">Area / Thana</label>
-                  <input class="input" id="coArea" type="text" name="ship_area" value="{{ old('ship_area') }}" placeholder="e.g. Banani, Zindabazar">
+                  <input class="input" id="coArea" type="text" name="ship_area" value="{{ old('ship_area', $prefill['area'] ?? '') }}" placeholder="e.g. Banani, Zindabazar">
                 </div>
               </div>
             </div>

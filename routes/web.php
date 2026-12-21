@@ -71,9 +71,7 @@ $stubPages = [
     'about', 'contact', 'faq', 'offers', 'blog', 'blog-post',
     'servicing', 'terms', 'privacy',
     'return-policy',
-    // account
-    'account/orders', 'account/order-details', 'account/returns', 'account/wishlist',
-    'account/reviews', 'account/wallet', 'account/profile', 'account/addresses',
+    // account pages are real routes now (routes/account.php)
     // vendor
     'vendor/products', 'vendor/product-form', 'vendor/orders',
     'vendor/inventory', 'vendor/payouts', 'vendor/reports', 'vendor/settings',

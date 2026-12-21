@@ -197,7 +197,13 @@
           <a class="btn btn-orange btn-lg" href="{{ url('cart') }}">Buy Now</a>
         </div>
         <div class="buy-links">
-          <a href="{{ url('account/wishlist') }}">♥ Add to Wishlist</a>
+          <button type="button" class="wl-link js-wishlist" data-slug="{{ $product->slug }}" style="background:none;border:0;color:var(--text);font:inherit;font-weight:600;padding:0;cursor:pointer;">
+            @if (auth('web')->user()?->wishlists()->where('product_id', $product->id)->exists())
+              ♥ Saved to Wishlist
+            @else
+              ♥ Add to Wishlist
+            @endif
+          </button>
           <a href="{{ route('public.compare.add', $product->slug) }}">⇄ Add to Compare</a>
           <a href="{{ url('contact') }}">Ask a question about this {{ strtolower($product->category->name) }}</a>
         </div>
@@ -397,6 +403,23 @@
       var revBtn = document.querySelector('.tab-btn[data-tab="tabRev"]');
       if (revBtn) revBtn.click();
     @endif
+
+    // Wishlist toggle (signed-in customers only)
+    var wlBtn = document.querySelector('.js-wishlist');
+    if (wlBtn) wlBtn.addEventListener('click', function () {
+      var slug = wlBtn.getAttribute('data-slug');
+      fetch('{{ route('account.wishlist.toggle') }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': (document.querySelector('meta[name=csrf-token]') || {}).content || '{{ csrf_token() }}' },
+        body: JSON.stringify({ product: slug })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.ok) { wlBtn.textContent = data.added ? '♥ Saved to Wishlist' : '♥ Add to Wishlist'; if (window.UT) window.UT.toast(data.message); }
+        else if (window.UT) window.UT.toast(data.message || 'Could not update wishlist.');
+      })
+      .catch(function () { window.location = '{{ url('login') }}'; });
+    });
   });
 </script>
 @endpush

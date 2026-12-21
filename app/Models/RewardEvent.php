@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class RewardEvent extends Model
 {
-    protected $fillable = ['user_id', 'type', 'points', 'description'];
+    protected $fillable = ['user_id', 'type', 'points', 'description', 'subject_type', 'subject_id'];
 
     public function user(): BelongsTo
     {

@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
+    /** Route binding by order_no (UT-2026-00001) instead of id. */
+    public function getRouteKeyName(): string
+    {
+        return 'order_no';
+    }
+
     public const STATUS_PENDING = 'pending';
     public const STATUS_CONFIRMED = 'confirmed';
     public const STATUS_PROCESSING = 'processing';
@@ -31,6 +37,7 @@ class Order extends Model
         'subtotal', 'discount', 'delivery_fee', 'total', 'coupon_code', 'commission_amount',
         'customer_name', 'customer_phone', 'customer_email',
         'ship_division', 'ship_city', 'ship_area', 'ship_address', 'ship_landmark', 'note',
+        'placed_at', 'placed_by', 'ip_address',
     ];
 
     protected function casts(): array
