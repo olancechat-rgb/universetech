@@ -1,0 +1,246 @@
+/* ==========================================================================
+   Universe Tech — Shared Dashboard Layout (css/dashboard.css)
+   Used by three sections: customer account/, merchant/, admin/.
+   Load together with style.css (style.css first) — this file only adds the
+   dashboard shell: fixed dark sidebar, topbar, stat cards, filters, tables.
+   Light content background; under 992px the sidebar becomes off-canvas.
+   Pure CSS, no external requests.
+   ========================================================================== */
+
+/* ---------- 1. Shell tokens (extend style.css :root) ---------- */
+.dash-body {
+  background: #f2f5f9;
+  min-height: 100vh;
+  margin: 0;
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-size: 14.5px;
+  color: #232a33;
+}
+
+:root {
+  --db-sidebar-w: 250px;
+  --db-topbar-h: 60px;
+}
+
+/* ---------- 2. Fixed dark sidebar ---------- */
+.db-sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 1100;
+  width: var(--db-sidebar-w); background: #16202e; color: #b7c1cd;
+  overflow-y: auto; transition: transform .28s ease;
+}
+.db-brand {
+  display: flex; align-items: center; gap: 10px; padding: 16px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.09); color: #fff; font-weight: 300;
+  font-size: 17px; text-decoration: none;
+}
+.db-brand:hover { color: #fff; }
+.db-brand img { width: 34px; height: 34px; }
+.db-brand b { font-weight: 700; color: #f26522; }
+.db-brand .db-role { display: block; font-size: 10.5px; letter-spacing: 1.6px; color: #8d99a8; text-transform: uppercase; }
+
+.db-user {
+  display: flex; gap: 10px; align-items: center; padding: 14px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+.db-avatar {
+  width: 38px; height: 38px; border-radius: 50%; background: #f26522; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none;
+}
+.db-user .db-name { color: #fff; font-weight: 600; font-size: 13.5px; }
+.db-user .db-sub { font-size: 11.5px; color: #8d99a8; }
+
+.nav-group { padding: 10px 0 4px; }
+.nav-group-title {
+  padding: 4px 18px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px;
+  text-transform: uppercase; color: #6b7889;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 12px; padding: 9px 18px;
+  color: #b7c1cd; font-size: 14px; border-left: 3px solid transparent;
+  text-decoration: none;
+}
+.nav-item svg { width: 18px; height: 18px; flex: none; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active {
+  background: rgba(242,101,34,.16); border-left-color: #f26522; color: #fff;
+}
+.nav-item .badge-count { margin-left: auto; }
+
+/* ---------- 3. Topbar ---------- */
+.db-main {
+  margin-left: var(--db-sidebar-w);
+  display: flex; flex-direction: column; min-height: 100vh;
+  transition: margin-left .28s ease;
+}
+.db-topbar {
+  position: sticky; top: 0; z-index: 900; height: var(--db-topbar-h);
+  display: flex; align-items: center; gap: 14px; padding: 0 20px;
+  background: #fff; border-bottom: 1px solid #e4e7ec;
+}
+.db-menu {
+  display: none; width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid #d2d7de; background: #fff; color: #232a33;
+  align-items: center; justify-content: center;
+}
+.db-search { flex: 1; max-width: 460px; display: flex; position: relative; }
+.db-search input {
+  width: 100%; padding: 9px 12px 9px 36px; border: 1px solid #d2d7de;
+  border-radius: 8px; outline: none; font-size: 14px; background: #f7f9fb;
+}
+.db-search input:focus { border-color: #1a6ee0; background: #fff; box-shadow: 0 0 0 3px #e7f0fd; }
+.db-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #9aa1ac; }
+
+.db-top-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.db-bell { position: relative; color: #69707c; width: 38px; height: 38px; }
+.db-bell:hover { color: #232a33; }
+.db-bell .badge-count { position: absolute; top: -2px; right: -4px; }
+
+.db-profile { position: relative; }
+.db-profile-btn {
+  display: flex; align-items: center; gap: 9px; border: 1px solid #d2d7de;
+  background: #fff; border-radius: 999px; padding: 4px 12px 4px 4px;
+}
+.db-profile-btn .db-avatar { width: 30px; height: 30px; font-size: 13px; }
+.db-profile-btn b { font-size: 13.5px; }
+.db-profile-btn .caret { color: #9aa1ac; font-size: 11px; }
+.db-menu-drop {
+  position: absolute; right: 0; top: calc(100% + 8px); min-width: 190px;
+  background: #fff; border: 1px solid #e4e7ec; border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15,21,29,.14); padding: 6px; display: none; z-index: 950;
+}
+.db-profile.open .db-menu-drop { display: block; }
+.db-menu-drop a, .db-menu-drop button {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0;
+  background: none; border-radius: 6px; color: #232a33; font-size: 14px;
+  text-decoration: none;
+}
+.db-menu-drop a:hover, .db-menu-drop button:hover { background: #f4f5f7; color: #d5541a; }
+.db-menu-drop hr { border: 0; border-top: 1px solid #e4e7ec; margin: 5px 0; }
+
+/* ---------- 4. Content area ---------- */
+.db-content { padding: 20px; flex: 1; }
+.db-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.db-page-head h1 { font-size: 22px; font-weight: 800; margin: 0; }
+.db-page-head p { color: #69707c; margin: 2px 0 0; font-size: 13.5px; }
+
+/* ---------- 5. Stat cards ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.stat-card {
+  background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 2px rgba(15,21,29,.05);
+}
+.stat-ico {
+  width: 48px; height: 48px; border-radius: 10px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.stat-ico.blue { background: #e7f0fd; color: #1a6ee0; }
+.stat-ico.orange { background: #fdeadd; color: #d5541a; }
+.stat-ico.green { background: #e6f4ea; color: #1e8e3e; }
+.stat-ico.red { background: #fce8e6; color: #d93025; }
+.stat-value { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.stat-label { font-size: 12.5px; color: #69707c; }
+.stat-delta { font-size: 12px; font-weight: 700; }
+.stat-delta.up { color: #1e8e3e; }
+.stat-delta.down { color: #d93025; }
+
+/* ---------- 6. Panels, filter bars, tables ---------- */
+.db-panel { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 1px 2px rgba(15,21,29,.05); }
+.db-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid #e4e7ec; flex-wrap: wrap;
+}
+.db-panel-head h2 { font-size: 16px; font-weight: 700; margin: 0; }
+.db-panel-body { padding: 18px; }
+
+.db-table-wrap { overflow-x: auto; }
+table.db-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+.db-table th, .db-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
+.db-table th { background: #f7f9fb; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #69707c; }
+.db-table tbody tr:hover { background: #fafbfc; }
+.db-table tfoot td { font-weight: 700; background: #f7f9fb; }
+.db-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.db-table .cell-user { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- 7. Chart placeholders (pure CSS, no libraries) ---------- */
+.chart-box { padding: 18px; }
+.chart-ph {
+  position: relative; height: 240px; border: 1px dashed #d2d7de; border-radius: 10px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 39px, #eef0f3 39px 40px),
+    repeating-linear-gradient(to right, transparent 0 59px, #eef0f3 59px 60px),
+    #fafbfc;
+  display: flex; align-items: flex-end; justify-content: center; gap: 4%;
+  padding: 16px 8%; overflow: hidden;
+}
+.chart-ph .ph-note {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: #9aa1ac; background: rgba(255,255,255,.85); padding: 2px 10px;
+  border-radius: 999px;
+}
+.bar {
+  flex: 1; max-width: 56px; border-radius: 6px 6px 0 0; background: #1a6ee0;
+}
+.bar.b2 { background: #f26522; }
+.bar.b3 { background: #12a5a0; }
+.bar.b4 { background: #f9ab00; }
+.donut-ph {
+  width: 180px; height: 180px; border-radius: 50%; margin: 0 auto;
+  background: conic-gradient(#1a6ee0 0 45%, #f26522 45% 70%, #12a5a0 70% 85%, #e4e7ec 85% 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.donut-ph::after { content: "Total"; width: 90px; height: 90px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #69707c; }
+
+/* ---------- 8. Forms inside dashboard ---------- */
+.db-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.db-form-grid .full { grid-column: 1 / -1; }
+.input, .select, .textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid #d2d7de;
+  border-radius: 8px; background: #fff; color: #232a33; outline: none;
+  font-family: inherit; font-size: 14px;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: #1a6ee0; box-shadow: 0 0 0 3px #e7f0fd; }
+.textarea { min-height: 100px; resize: vertical; }
+
+/* status pills reused inside tables */
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.success { background: #e6f4ea; color: #1e8e3e; }
+.pill.pending  { background: #fdf3d9; color: #9a6c00; }
+.pill.danger   { background: #fce8e6; color: #d93025; }
+.pill.muted    { background: #eef0f3; color: #69707c; }
+.pill.info     { background: #e7f0fd; color: #1558b8; }
+
+/* off-canvas backdrop shared with dashboard.js */
+.db-backdrop {
+  position: fixed; inset: 0; background: rgba(15,21,29,.5); z-index: 1050;
+  opacity: 0; pointer-events: none; transition: .25s;
+}
+body.db-open .db-backdrop { opacity: 1; pointer-events: auto; }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+/* ≤ 992px — sidebar off-canvas, hamburger in topbar */
+@media (max-width: 992px) {
+  .db-sidebar { transform: translateX(-100%); box-shadow: 0 10px 28px rgba(15,21,29,.3); }
+  body.db-open .db-sidebar { transform: none; }
+  .db-main { margin-left: 0; }
+  .db-menu { display: inline-flex; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .db-form-grid { grid-template-columns: 1fr; }
+}
+
+/* ≤ 768px */
+@media (max-width: 768px) {
+  .db-content { padding: 14px; }
+  .db-search { display: none; }
+  .db-top-right .db-bell { display: none; }
+}
+
+/* ≤ 576px */
+@media (max-width: 576px) {
+  .stat-grid { grid-template-columns: 1fr; }
+  .db-profile-btn b { display: none; }
+  .db-page-head h1 { font-size: 19px; }
+  .db-panel-body { padding: 14px; }
+}
