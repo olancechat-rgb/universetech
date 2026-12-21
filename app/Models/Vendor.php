@@ -14,6 +14,11 @@ class Vendor extends Model
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_SUSPENDED = 'suspended';
 
+    public function scopeApproved($query)
+    {
+        return $query->where('status', self::STATUS_APPROVED);
+    }
+
     protected $fillable = [
         'user_id', 'shop_name', 'slug', 'trade_license_no', 'phone', 'email',
         'division', 'city', 'area', 'address',

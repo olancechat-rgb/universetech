@@ -1,0 +1,150 @@
+@extends('layouts.dashboard', ['dashSection' => 'admin'])
+@section('title', 'Order '.$order->order_no.' — Universe Tech Admin')
+
+@section('content')
+  <a class="back-link" href="{{ route('admin.orders') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    Back to Orders
+  </a>
+
+  <div class="db-page-head">
+    <div>
+      <h1>Order {{ $order->order_no }}</h1>
+      <p>{{ $order->customer_name }} · {{ $order->customer_phone }} · placed {{ $order->placed_at?->format('d F Y, h:i A') }} · hub <b>{{ $order->vendor?->shop_name ?? 'unassigned' }}</b> · @include('partials.account.order-status-pill', ['status' => $order->status])</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      @if ($order->status === \App\Models\Order::STATUS_PENDING)
+        <details style="position:relative;">
+          <summary class="btn btn-ghost btn-sm" style="cursor:pointer;list-style:none;">Re-assign Hub</summary>
+          <form method="post" action="{{ route('admin.orders.reassign', $order) }}" style="position:absolute;right:0;top:38px;z-index:5;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(15,21,29,.12);min-width:240px;">
+            @csrf
+            <label style="font-size:12.5px;font-weight:600;">Assign to approved hub</label>
+            <select class="select" name="vendor" required style="width:100%;margin:6px 0 10px;">
+              @foreach (\App\Models\Vendor::approved()->get() as $vendor)
+                <option value="{{ $vendor->id }}" {{ $vendor->id === $order->vendor_id ? 'selected' : '' }}>{{ $vendor->shop_name }}</option>
+              @endforeach
+            </select>
+            <button class="btn btn-sm btn-orange" type="submit">Re-assign</button>
+          </form>
+        </details>
+      @endif
+      @if (! in_array($order->status, ['cancelled', 'delivered'], true))
+        <details style="position:relative;">
+          <summary class="btn btn-ghost btn-sm" style="cursor:pointer;list-style:none;color:var(--red);">Cancel Order</summary>
+          <form method="post" action="{{ route('admin.orders.cancel', $order) }}" style="position:absolute;right:0;top:38px;z-index:5;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(15,21,29,.12);min-width:260px;">
+            @csrf
+            <label style="font-size:12.5px;font-weight:600;">Reason (shown to the customer)</label>
+            <input class="input" type="text" name="reason" required maxlength="250" placeholder="e.g. stock unavailable at hub" style="width:100%;margin:6px 0 10px;">
+            <button class="btn btn-sm" type="submit" style="color:var(--red);">Cancel &amp; Restore Stock</button>
+          </form>
+        </details>
+      @endif
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start;">
+    <div class="side-stack">
+      <section class="db-panel">
+        <div class="db-panel-head"><h2>Status Timeline</h2></div>
+        <div class="db-panel-body">
+          <ol class="tl">
+            @foreach ($logs as $log)
+              <li class="tl-step done">
+                <span class="tl-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="tl-text">
+                  <span class="tl-title">{{ ucfirst($log->status) }}</span>
+                  <span class="tl-date">{{ $log->created_at->format('d M Y, h:i A') }}</span>
+                  @if ($log->note)<span class="tl-note">{{ $log->note }}</span>@endif
+                </span>
+              </li>
+            @endforeach
+          </ol>
+        </div>
+      </section>
+
+      <section class="db-panel">
+        <div class="db-panel-head"><h2>Items</h2><span class="pill muted">{{ $order->items->count() }}</span></div>
+        <div class="db-table-wrap">
+          <table class="db-table">
+            <thead><tr><th>Product</th><th>Unit</th><th>Qty</th><th>Total</th><th>Commission</th><th>Warranty</th></tr></thead>
+            <tbody>
+              @foreach ($order->items as $item)
+                <tr>
+                  <td>
+                    @if ($item->product)
+                      <a href="{{ route('public.product.show', $item->product->slug) }}">{{ $item->name }}</a>
+                    @else
+                      {{ $item->name }}
+                    @endif
+                  </td>
+                  <td class="num">{{ \App\Support\ProductCard::money($item->unit_price) }}</td>
+                  <td>{{ $item->quantity }}</td>
+                  <td class="num">{{ \App\Support\ProductCard::money($item->line_total) }}</td>
+                  <td class="num" style="color:var(--green);">{{ \App\Support\ProductCard::money($item->commission_amount) }}</td>
+                  <td>{{ $item->warranty_months }} mo</td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+        <div class="db-panel-body" style="border-top:1px solid #e4e7ec;">
+          <ul class="totals-list">
+            <li><span>Subtotal</span><b class="num">{{ \App\Support\ProductCard::money($order->subtotal) }}</b></li>
+            @if ((float) $order->discount > 0)<li><span>Coupon {{ $order->coupon_code }}</span><b class="num" style="color:var(--green);">− {{ \App\Support\ProductCard::money($order->discount) }}</b></li>@endif
+            <li><span>Delivery</span><b class="num">{{ (float) $order->delivery_fee === 0.0 ? 'FREE' : \App\Support\ProductCard::money($order->delivery_fee) }}</b></li>
+            <li><span>Platform commission</span><b class="num" style="color:var(--green);">{{ \App\Support\ProductCard::money($order->commission_amount) }}</b></li>
+            <li class="grand"><span>Total</span><span class="num">{{ \App\Support\ProductCard::money($order->total) }}</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="side-stack">
+      <section class="db-panel">
+        <div class="db-panel-head"><h2>Customer</h2></div>
+        <div class="db-panel-body">
+          <ul class="info-list">
+            @if ($order->user)
+              <li><span class="k">Account</span><span class="v"><a href="{{ route('admin.customers.show', $order->user) }}">{{ $order->user->name }}</a></span></li>
+            @else
+              <li><span class="k">Account</span><span class="v">Guest</span></li>
+            @endif
+            <li><span class="k">Phone</span><span class="v">{{ $order->customer_phone }}</span></li>
+            <li><span class="k">Email</span><span class="v">{{ $order->customer_email ?: '—' }}</span></li>
+            <li><span class="k">Ship to</span><span class="v" style="max-width:210px;">{{ $order->ship_address }}@if($order->ship_area), {{ $order->ship_area }}@endif, {{ $order->ship_city }}</span></li>
+            @if ($order->note)<li><span class="k">Note</span><span class="v" style="max-width:210px;">{{ $order->note }}</span></li>@endif
+          </ul>
+        </div>
+      </section>
+
+      <section class="db-panel">
+        <div class="db-panel-head"><h2>Payment</h2></div>
+        <div class="db-panel-body">
+          <ul class="info-list">
+            <li><span class="k">Method</span><span class="v">{{ strtoupper($order->payment_method) }}</span></li>
+            @foreach ($order->payments as $payment)
+              <li><span class="k">Amount</span><span class="v">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($payment->status) }}</span></span></li>
+              @if ($payment->note)<li><span class="k">Note</span><span class="v" style="max-width:210px;">{{ $payment->note }}</span></li>@endif
+            @endforeach
+          </ul>
+        </div>
+      </section>
+
+      <section class="db-panel">
+        <div class="db-panel-head"><h2>Shipment</h2></div>
+        <div class="db-panel-body">
+          @if ($order->shipment)
+            <ul class="info-list">
+              <li><span class="k">Courier</span><span class="v">{{ $order->shipment->courier_name }}</span></li>
+              <li><span class="k">Tracking</span><span class="v" style="font-weight:700;color:#d5541a;">{{ $order->shipment->tracking_code }}</span></li>
+              <li><span class="k">Shipped</span><span class="v">{{ $order->shipment->shipped_at?->format('d M, h:i A') }}</span></li>
+              <li><span class="k">Delivered</span><span class="v">{{ $order->shipment->delivered_at?->format('d M, h:i A') ?? '—' }}</span></li>
+            </ul>
+          @else
+            <p style="margin:0;font-size:13.5px;color:#69707c;">Not shipped yet.</p>
+          @endif
+        </div>
+      </section>
+    </div>
+  </div>
+@endsection

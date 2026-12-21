@@ -73,10 +73,7 @@ $stubPages = [
     'return-policy',
     // account pages are real routes now (routes/account.php)
     // vendor pages are real routes now (routes/vendor.php)
-    // admin
-    'admin/categories', 'admin/products', 'admin/product-form',
-    'admin/orders', 'admin/customers', 'admin/merchants', 'admin/reviews',
-    'admin/coupons', 'admin/banners', 'admin/reports', 'admin/settings',
+    // admin pages are real routes now (routes/admin.php)
 ];
 
 foreach ($stubPages as $page) {
