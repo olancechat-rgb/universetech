@@ -10,24 +10,24 @@
   </div>
 
   <section class="db-panel">
-    <div class="db-tabs" style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid #e4e7ec;overflow-x:auto;">
-      <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === null ? '#1b3a57' : 'transparent' }};color:{{ $status === null ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.tickets') }}">All</a>
+    <div class="db-tabs">
+      <a class="{{ $status === null ? 'active' : '' }}" href="{{ route('admin.tickets') }}">All</a>
       @foreach (['new' => 'New', 'in_progress' => 'In progress', 'done' => 'Done', 'cancelled' => 'Cancelled'] as $key => $label)
-        <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === $key ? '#1b3a57' : 'transparent' }};color:{{ $status === $key ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.tickets', ['status' => $key]) }}">{{ $label }} @if (($counts[$key] ?? 0) > 0)<span class="badge-count">{{ $counts[$key] }}</span>@endif</a>
+        <a class="{{ $status === $key ? 'active' : '' }}" href="{{ route('admin.tickets', ['status' => $key]) }}">{{ $label }} @if (($counts[$key] ?? 0) > 0)<span class="badge-count">{{ $counts[$key] }}</span>@endif</a>
       @endforeach
     </div>
 
     <div class="db-table-wrap">
       <table class="db-table">
-        <thead><tr><th>Ticket</th><th>Customer</th><th>Device</th><th>Issue</th><th>Hub</th><th>Pickup</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Ticket</th><th>Customer</th><th>Device</th><th>Issue</th><th>Hub</th><th>Pickup</th><th>Status</th><th></th></tr></thead>
         <tbody>
           @forelse ($tickets as $ticket)
             <tr>
-              <td><b>{{ $ticket->ticket_no }}</b><br><span style="font-size:12px;color:#69707c;">{{ $ticket->created_at->format('d M Y') }}</span></td>
-              <td>{{ $ticket->name }}<br><span style="font-size:12px;color:#69707c;">{{ $ticket->phone }}</span></td>
+              <td><b>{{ $ticket->ticket_no }}</b><br><span style="font-size:12px;color:#7b8490;">{{ $ticket->created_at->format('d M Y') }}</span></td>
+              <td>{{ $ticket->name }}<br><span style="font-size:12px;color:#7b8490;">{{ $ticket->phone }}</span></td>
               <td>{{ $ticket->device_type }}</td>
-              <td style="max-width:280px;">{{ \Illuminate\Support\Str::limit($ticket->issue, 80) }}</td>
-              <td>{{ $ticket->vendor?->shop_name ?? 'any' }}</td>
+              <td style="white-space:normal;min-width:180px;max-width:300px;line-height:1.4;">{{ $ticket->issue }}</td>
+              <td>{{ \Illuminate\Support\Str::limit($ticket->vendor?->shop_name ?? 'any', 22) }}</td>
               <td>{{ $ticket->needs_pickup ? '🏠 Yes' : '—' }}</td>
               <td>
                 @if ($ticket->status === 'new')<span class="pill pending">New</span>
@@ -38,7 +38,7 @@
               <td>
                 <form method="post" action="{{ route('admin.tickets.advance', $ticket) }}" style="display:flex;gap:6px;align-items:center;">
                   @csrf
-                  <select class="select" name="status" style="width:130px;">
+                  <select class="select" name="status" style="width:120px;">
                     @foreach (['new' => 'New', 'in_progress' => 'In progress', 'done' => 'Done', 'cancelled' => 'Cancelled'] as $key => $label)
                       <option value="{{ $key }}" {{ $ticket->status === $key ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach

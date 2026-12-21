@@ -10,9 +10,9 @@
   </div>
 
   <section class="db-panel">
-    <div class="db-tabs" style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid #e4e7ec;overflow-x:auto;">
+    <div class="db-tabs">
       @foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'all' => 'All'] as $key => $label)
-        <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === $key ? '#1b3a57' : 'transparent' }};color:{{ $status === $key ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.reviews', ['status' => $key]) }}">{{ $label }} @if ($key !== 'all' && ($counts[$key] ?? 0) > 0)<span class="badge-count">{{ $counts[$key] }}</span>@endif</a>
+        <a class="{{ $status === $key ? 'active' : '' }}" href="{{ route('admin.reviews', ['status' => $key]) }}">{{ $label }} @if ($key !== 'all' && ($counts[$key] ?? 0) > 0)<span class="badge-count">{{ $counts[$key] }}</span>@endif</a>
       @endforeach
     </div>
 
