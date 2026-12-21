@@ -17,7 +17,7 @@
     </div>
   @elseif ($vendor->status === \App\Models\Vendor::STATUS_PENDING || $vendor->status === \App\Models\Vendor::STATUS_UNDER_REVIEW)
     <div class="alert alert-info">
-      <b>@if ($vendor->status === \App\Models\Vendor::STATUS_UNDER_REVIEW) Under review @else Awaiting submission @endif.</b>
+      <b>@if ($vendor->status === \App\Models\Vendor::STATUS_UNDER_REVIEW)Under review.@elseif ($documents->isNotEmpty())Pending review.@else Awaiting submission.@endif</b>
       @if ($documents->isNotEmpty())
         <br>Your documents are in — our team reviews vendor applications within 2 working days.
       @else

@@ -7,7 +7,7 @@
     $roleTag = $isVendor ? 'Vendor' : 'Account';
     $storeHost = parse_url(url('/'), PHP_URL_HOST) ?: 'universetech.com.bd';
 
-    $ptMenus = $isVendor ? [
+    $ptMenus = $isVendor ? ($isVendorApproved ? [
         ['label' => 'Dashboard', 'url' => route('vendor.dashboard'), 'active' => $r->routeIs('vendor.dashboard')],
         ['label' => 'Orders', 'url' => route('vendor.orders'), 'active' => $r->routeIs('vendor.orders*')],
         ['label' => 'Products', 'url' => route('vendor.products'), 'active' => $r->routeIs('vendor.products')],
@@ -16,6 +16,8 @@
         ['label' => 'Reports', 'url' => route('vendor.reports'), 'active' => $r->routeIs('vendor.reports')],
         ['label' => 'Settings', 'url' => route('vendor.settings'), 'active' => $r->routeIs('vendor.settings*')],
     ] : [
+        ['label' => 'Verification', 'url' => route('vendor.verification'), 'active' => $r->routeIs('vendor.verification*')],
+    ]) : [
         ['label' => 'Dashboard', 'url' => route('account.dashboard'), 'active' => $r->routeIs('account.dashboard')],
         ['label' => 'My Orders', 'url' => route('account.orders'), 'active' => $r->routeIs('account.orders*')],
         ['label' => 'Wishlist', 'url' => route('account.wishlist'), 'active' => $r->routeIs('account.wishlist')],
@@ -29,7 +31,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
   </button>
 
-  <a class="ad-brand" href="{{ $isVendor ? route('vendor.dashboard') : route('account.dashboard') }}">
+  <a class="ad-brand" href="{{ $isVendor ? ($isVendorApproved ? route('vendor.dashboard') : route('vendor.verification')) : route('account.dashboard') }}">
     <img src="{{ asset('assets/logo.svg') }}" alt="Universe Tech logo">
     <span class="ad-brand-text">Universe<b>Tech</b></span>
     <span class="ad-brand-tag">{{ $roleTag }}</span>
@@ -57,11 +59,12 @@
       </button>
       <div class="db-menu-drop">
         @if ($isVendor)
-          <a href="{{ route('vendor.dashboard') }}">Dashboard</a>
-          <a href="{{ route('vendor.settings') }}">Store Settings</a>
-          @unless ($isVendorApproved)
+          @if ($isVendorApproved)
+            <a href="{{ route('vendor.dashboard') }}">Dashboard</a>
+            <a href="{{ route('vendor.settings') }}">Store Settings</a>
+          @else
             <a href="{{ route('vendor.verification') }}">Verification</a>
-          @endunless
+          @endif
         @else
           <a href="{{ route('account.dashboard') }}">Dashboard</a>
           <a href="{{ route('account.profile') }}">My Profile</a>

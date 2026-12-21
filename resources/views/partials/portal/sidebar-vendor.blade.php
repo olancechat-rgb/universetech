@@ -21,41 +21,41 @@
 <aside class="ad-sidebar">
   <div class="ad-side-title">Main Navigation Menu</div>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.dashboard') ? 'active' : '' }}" href="{{ route('vendor.dashboard') }}">
-    {!! $ic['grid'] !!}<span>Dashboard Overview</span>
-  </a>
+  @if ($isApproved)
+    <a class="ad-direct {{ $r->routeIs('vendor.dashboard') ? 'active' : '' }}" href="{{ route('vendor.dashboard') }}">
+      {!! $ic['grid'] !!}<span>Dashboard Overview</span>
+    </a>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.orders*') ? 'active' : '' }}" href="{{ route('vendor.orders') }}">
-    {!! $ic['orders'] !!}<span>Hub Orders</span>
-    @if ($pendingOrders > 0)<span class="ad-badge">{{ $pendingOrders }}</span>@endif
-  </a>
+    <a class="ad-direct {{ $r->routeIs('vendor.orders*') ? 'active' : '' }}" href="{{ route('vendor.orders') }}">
+      {!! $ic['orders'] !!}<span>Hub Orders</span>
+      @if ($pendingOrders > 0)<span class="ad-badge">{{ $pendingOrders }}</span>@endif
+    </a>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.products') ? 'active' : '' }}" href="{{ route('vendor.products') }}">
-    {!! $ic['products'] !!}<span>Catalog Products</span>
-  </a>
+    <a class="ad-direct {{ $r->routeIs('vendor.products') ? 'active' : '' }}" href="{{ route('vendor.products') }}">
+      {!! $ic['products'] !!}<span>Catalog Products</span>
+    </a>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.inventory*') ? 'active' : '' }}" href="{{ route('vendor.inventory') }}">
-    {!! $ic['inventory'] !!}<span>Stock &amp; Inventory</span>
-    @if ($stockCount > 0)<span class="ad-badge" style="background:#6b7280;">{{ $stockCount }}</span>@endif
-  </a>
+    <a class="ad-direct {{ $r->routeIs('vendor.inventory*') ? 'active' : '' }}" href="{{ route('vendor.inventory') }}">
+      {!! $ic['inventory'] !!}<span>Stock &amp; Inventory</span>
+      @if ($stockCount > 0)<span class="ad-badge" style="background:#6b7280;">{{ $stockCount }}</span>@endif
+    </a>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.payouts*') ? 'active' : '' }}" href="{{ route('vendor.payouts') }}">
-    {!! $ic['payouts'] !!}<span>Payouts &amp; Earnings</span>
-  </a>
+    <a class="ad-direct {{ $r->routeIs('vendor.payouts*') ? 'active' : '' }}" href="{{ route('vendor.payouts') }}">
+      {!! $ic['payouts'] !!}<span>Payouts &amp; Earnings</span>
+    </a>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.reports') ? 'active' : '' }}" href="{{ route('vendor.reports') }}">
-    {!! $ic['reports'] !!}<span>Sales Reports</span>
-  </a>
+    <a class="ad-direct {{ $r->routeIs('vendor.reports') ? 'active' : '' }}" href="{{ route('vendor.reports') }}">
+      {!! $ic['reports'] !!}<span>Sales Reports</span>
+    </a>
 
-  <a class="ad-direct {{ $r->routeIs('vendor.settings*') ? 'active' : '' }}" href="{{ route('vendor.settings') }}">
-    {!! $ic['settings'] !!}<span>Store Settings</span>
-  </a>
-
-  @unless ($isApproved)
+    <a class="ad-direct {{ $r->routeIs('vendor.settings*') ? 'active' : '' }}" href="{{ route('vendor.settings') }}">
+      {!! $ic['settings'] !!}<span>Store Settings</span>
+    </a>
+  @else
     <a class="ad-direct {{ $r->routeIs('vendor.verification*') ? 'active' : '' }}" href="{{ route('vendor.verification') }}">
       {!! $ic['shield'] !!}<span>Verification</span>
     </a>
-  @endunless
+  @endif
 
   <form method="POST" action="{{ route('vendor.logout') }}">
     @csrf
