@@ -30,6 +30,22 @@ class Category extends Model
         return $this->hasMany(self::class, 'parent_id')->orderBy('position');
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    /** IDs of this category and all its children (a top-level may have subs). */
+    public function descendantIds(): array
+    {
+        $ids = [$this->id];
+        foreach ($this->children()->pluck('id') as $childId) {
+            $ids[] = $childId;
+        }
+
+        return $ids;
+    }
+
     /** Top-level active categories in nav order. */
     public static function topLevel(): \Illuminate\Database\Eloquent\Collection
     {

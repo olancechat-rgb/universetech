@@ -2,11 +2,32 @@
 
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\CustomerPasswordController;
+use App\Http\Controllers\Public\CategoryController;
+use App\Http\Controllers\Public\CompareController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\PcBuilderController;
+use App\Http\Controllers\Public\ProductController;
+use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\StubPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+/* ---------- Phase 2: public catalog ---------- */
+Route::get('/category/{slug}', [CategoryController::class, 'show'])->name('public.category.show');
+Route::get('/product/{slug}', [ProductController::class, 'show'])->name('public.product.show');
+Route::post('/product/{slug}/review', [ProductController::class, 'storeReview'])
+    ->middleware(['auth:web', 'throttle:5,1'])->name('public.product.review');
+
+Route::get('/search', [SearchController::class, 'index'])->name('public.search');
+Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('public.search.suggest');
+
+Route::get('/compare', [CompareController::class, 'index'])->name('public.compare.index');
+Route::get('/compare/add/{slug}', [CompareController::class, 'add'])->name('public.compare.add');
+Route::get('/compare/remove/{id}', [CompareController::class, 'remove'])->name('public.compare.remove');
+Route::get('/compare/clear', [CompareController::class, 'clear'])->name('public.compare.clear');
+
+Route::get('/pc-builder', [PcBuilderController::class, 'index'])->name('public.pc-builder');
 
 /* ---------- Customer auth ---------- */
 Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
@@ -28,9 +49,9 @@ Route::post('/reset-password', [CustomerPasswordController::class, 'reset'])->mi
  */
 $stubPages = [
     // public
-    'about', 'contact', 'faq', 'offers', 'blog', 'blog-post', 'pc-builder',
-    'compare', 'cart', 'checkout', 'servicing', 'terms', 'privacy',
-    'return-policy', 'category', 'product', 'search',
+    'about', 'contact', 'faq', 'offers', 'blog', 'blog-post',
+    'cart', 'checkout', 'servicing', 'terms', 'privacy',
+    'return-policy',
     // account
     'account/orders', 'account/order-details', 'account/returns', 'account/wishlist',
     'account/reviews', 'account/wallet', 'account/profile', 'account/addresses',

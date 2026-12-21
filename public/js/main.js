@@ -128,8 +128,11 @@
     try { window.localStorage.setItem(key, String(n)); } catch (e) { /* ignore */ }
   }
   function paintBadges() {
-    document.querySelectorAll('.js-cart-count').forEach(function (el) { el.textContent = getCount(CART_KEY); });
-    document.querySelectorAll('.js-compare-count').forEach(function (el) { el.textContent = getCount(COMPARE_KEY); });
+    var sc = window.UT && window.UT.serverCounts;
+    var cart = (sc && typeof sc.cart === 'number') ? sc.cart : getCount(CART_KEY);
+    var cmp = (sc && typeof sc.compare === 'number') ? sc.compare : getCount(COMPARE_KEY);
+    document.querySelectorAll('.js-cart-count').forEach(function (el) { el.textContent = cart; });
+    document.querySelectorAll('.js-compare-count').forEach(function (el) { el.textContent = cmp; });
   }
 
   var toastEl = null, toastTimer = null;

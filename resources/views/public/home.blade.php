@@ -1,5 +1,7 @@
 @extends('layouts.public')
 
+@section('title', 'Universe Tech — Computers, Laptops & Gadgets in Bangladesh')
+
 @section('content')
   <!-- ============ HERO: one big slider + two stacked promo cards ============ -->
   <section class="hero container" aria-label="Promotions">
@@ -35,7 +37,7 @@
             <span class="hero-tag">টেক উইক</span>
             <h2 class="hero-title">নতুন বছরে<br>নতুন গ্যাজেট</h2>
             <p class="hero-sub">০% সুদে ১২ মাসের EMI · পুরনো ডিভাইস এক্সচেঞ্জে বোনাস · ৬৪ জেলায় ফ্রি ডেলিভারি</p>
-            <a class="hero-cta" href="{{ url('category') }}">এখনই কিনুন</a>
+            <a class="hero-cta" href="{{ route('public.category.show', 'laptop') }}">এখনই কিনুন</a>
           </div>
           <div class="hero-art" aria-hidden="true">
             <svg viewBox="0 0 200 170" width="100%">
@@ -54,7 +56,7 @@
             <span class="hero-tag">গেমিং ফেস্ট</span>
             <h2 class="hero-title">গেমিং গিয়ারে<br>২০% পর্যন্ত ছাড়</h2>
             <p class="hero-sub">গেমিং ল্যাপটপ, কিবোর্ড, মাউজ ও হেডসেটে চলছে বিশেষ দাম</p>
-            <a class="hero-cta" href="{{ url('category') }}">গেমিং কালেকশন</a>
+            <a class="hero-cta" href="{{ route('public.category.show', 'gaming') }}">গেমিং কালেকশন</a>
           </div>
           <div class="hero-art" aria-hidden="true">
             <svg viewBox="0 0 200 170" width="100%">
@@ -97,13 +99,13 @@
   <div class="notice-strip container">
     <div class="notice-inner">
       <svg class="notice-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
-      <span>Monday, 21 December: All Universe Tech branches are open today, including Uttara, Dhanmondi and Sylhet. Hotline 16793 — 9:00 AM to 9:00 PM.</span>
+      <span>{{ now()->format('l, d F') }}: All Universe Tech hubs are open today — Dhanmondi, Agrabad and Zindabazar. Hotline 16793 — 9:00 AM to 9:00 PM.</span>
     </div>
   </div>
 
   <!-- ============ SERVICE SHORTCUT CARDS ============ -->
   <section class="services container" aria-label="Services">
-    <a class="service-card" href="{{ url('category') }}">
+    <a class="service-card" href="{{ route('public.category.show', 'laptop') }}">
       <span class="service-ico">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
       </span>
@@ -145,498 +147,37 @@
   <section class="container">
     <header class="sec-head">
       <h2 class="sec-title">Featured Category</h2>
-      <a class="sec-link" href="{{ url('category') }}">View All Categories →</a>
+      <a class="sec-link" href="{{ route('public.category.show', 'component') }}">View All Categories →</a>
     </header>
     <div class="feat-grid">
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Laptop" data-tone="2" data-mode="laptop" alt="Laptop">
-        <span class="feat-name">Laptop</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Desktop PC" data-tone="1" data-mode="desktop" alt="Desktop PC">
-        <span class="feat-name">Desktop</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Gaming Monitor" data-tone="3" data-mode="monitor" alt="Monitor">
-        <span class="feat-name">Monitor</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="PC Component" data-tone="4" data-mode="generic" alt="Component">
-        <span class="feat-name">Component</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Smartphone" data-tone="5" data-mode="phone" alt="Phone">
-        <span class="feat-name">Phone</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Gaming Gear" data-tone="6" data-mode="headset" alt="Gaming">
-        <span class="feat-name">Gaming</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Digital Camera" data-tone="1" data-mode="camera" alt="Camera">
-        <span class="feat-name">Camera</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Wi-Fi Router" data-tone="2" data-mode="router" alt="Networking">
-        <span class="feat-name">Networking</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Home Appliance" data-tone="3" data-mode="appliance" alt="Appliance">
-        <span class="feat-name">Appliance</span>
-      </a>
-      <a class="feat-tile" href="{{ url('category') }}">
-        <img data-ph="Tech Accessories" data-tone="4" data-mode="generic" alt="Accessories">
-        <span class="feat-name">Accessories</span>
-      </a>
+      @foreach ([
+          ['laptop', 'Laptop', 'Laptop', '2'],
+          ['desktop', 'Desktop PC', 'Desktop', '1'],
+          ['monitor', 'Gaming Monitor', 'Monitor', '3'],
+          ['component', 'PC Component', 'Component', '4'],
+          ['phone', 'Smartphone', 'Phone', '5'],
+          ['gaming', 'Gaming Gear', 'Gaming', '6'],
+          ['camera', 'Digital Camera', 'Camera', '1'],
+          ['networking', 'Wi-Fi Router', 'Networking', '2'],
+          ['appliance', 'Home Appliance', 'Appliance', '3'],
+          ['accessories', 'Tech Accessories', 'Accessories', '4'],
+        ] as [$slug, $placeholder, $name, $tone])
+        <a class="feat-tile" href="{{ route('public.category.show', $slug) }}">
+          <img data-ph="{{ $placeholder }}" data-tone="{{ $tone }}" data-mode="{{ \App\Support\ProductCard::modeName($slug) }}" alt="{{ $name }}">
+          <span class="feat-name">{{ $name }}</span>
+        </a>
+      @endforeach
     </div>
   </section>
 
-  <!-- ============ FEATURED LAPTOPS (10 cards) ============ -->
-  <section class="container">
-    <header class="sec-head">
-      <h2 class="sec-title">Featured Laptops</h2>
-      <a class="sec-link" href="{{ url('category') }}">View All →</a>
-    </header>
-    <div class="prow">
-      <button class="prow-arrow prev" aria-label="Scroll left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <div class="prow-track" id="rowLaptops">
+  @include('partials.public.product-row', ['title' => 'Featured Laptops', 'id' => 'rowLaptops', 'products' => $laptops, 'link' => route('public.category.show', 'laptop')])
+  @include('partials.public.product-row', ['title' => 'Latest Desktops', 'id' => 'rowDesktops', 'products' => $desktops, 'link' => route('public.category.show', 'desktop')])
+  @include('partials.public.product-row', ['title' => 'Gaming Gear', 'id' => 'rowGaming', 'products' => $gaming, 'link' => route('public.category.show', 'gaming')])
 
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><span class="pcard-flag badge badge-orange">Best Seller</span><img data-ph="Asus VivoBook 15 X1504VA" data-tone="2" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Asus</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Asus VivoBook 15 X1504VA Core i5 13th Gen</a></h3>
-            <div class="pcard-meta">Core i5-1335U · 8GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price"><s>৳76,000</s>৳72,500</div>
-              <button class="btn-cart js-add-cart" data-name="Asus VivoBook 15 X1504VA">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Lenovo IdeaPad Slim 3" data-tone="1" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Lenovo</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Lenovo IdeaPad Slim 3 15ABR8 Ryzen 5</a></h3>
-            <div class="pcard-meta">Ryzen 5 7520U · 8GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳64,900</div>
-              <button class="btn-cart js-add-cart" data-name="Lenovo IdeaPad Slim 3 15ABR8">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="HP 15s Laptop" data-tone="3" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">HP</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">HP 15s-fq5xxx Core i3 12th Gen</a></h3>
-            <div class="pcard-meta">Core i3-1215U · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳52,400</div>
-              <button class="btn-cart js-add-cart" data-name="HP 15s-fq5xxx Core i3">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Dell Inspiron 15 3520" data-tone="4" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Dell</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Dell Inspiron 15 3520 Core i5 12th Gen</a></h3>
-            <div class="pcard-meta">Core i5-1235U · 8GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳75,000</div>
-              <button class="btn-cart js-add-cart" data-name="Dell Inspiron 15 3520">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><span class="pcard-flag badge badge-red">New</span><img data-ph="Acer Aspire 5 A515" data-tone="5" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Acer</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Acer Aspire 5 A515-58M Core i5 13th Gen</a></h3>
-            <div class="pcard-meta">Core i5-13420H · 16GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳89,500</div>
-              <button class="btn-cart js-add-cart" data-name="Acer Aspire 5 A515-58M">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="MSI Modern 14 Laptop" data-tone="6" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">MSI</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">MSI Modern 14 C13M Core i5 13th Gen</a></h3>
-            <div class="pcard-meta">Core i5-1335U · 16GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳94,000</div>
-              <button class="btn-cart js-add-cart" data-name="MSI Modern 14 C13M">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Asus TUF Gaming F15" data-tone="2" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Asus</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Asus TUF Gaming F15 FX507ZV4 RTX 4060</a></h3>
-            <div class="pcard-meta">Core i5-12500H · 16GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳152,000</div>
-              <button class="btn-cart js-add-cart" data-name="Asus TUF Gaming F15 FX507ZV4">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Lenovo V15 G4 Laptop" data-tone="1" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Lenovo</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Lenovo V15 G4 AMD Ryzen 3</a></h3>
-            <div class="pcard-meta">Ryzen 3 7320U · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳43,900</div>
-              <button class="btn-cart js-add-cart" data-name="Lenovo V15 G4">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="HP Pavilion 15 Laptop" data-tone="3" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">HP</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">HP Pavilion 15-eg3xxx Core i5 12th Gen</a></h3>
-            <div class="pcard-meta">Core i5-1240P · 16GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳98,500</div>
-              <button class="btn-cart js-add-cart" data-name="HP Pavilion 15-eg3xxx">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Dell Latitude 5440" data-tone="4" data-mode="laptop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Dell</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Dell Latitude 5440 Core i5 13th Gen</a></h3>
-            <div class="pcard-meta">Core i5-1345U · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳102,000</div>
-              <button class="btn-cart js-add-cart" data-name="Dell Latitude 5440">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-      </div>
-      <button class="prow-arrow next" aria-label="Scroll right">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-  </section>
-
-  <!-- ============ LATEST DESKTOPS (10 cards) ============ -->
-  <section class="container">
-    <header class="sec-head">
-      <h2 class="sec-title">Latest Desktops</h2>
-      <a class="sec-link" href="{{ url('category') }}">View All →</a>
-    </header>
-    <div class="prow">
-      <button class="prow-arrow prev" aria-label="Scroll left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <div class="prow-track" id="rowDesktops">
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Universe Core i3 Desktop Build" data-tone="1" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Universe Build</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Universe Entry PC Core i3 12th Gen</a></h3>
-            <div class="pcard-meta">i3-12100F · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳38,500</div>
-              <button class="btn-cart js-add-cart" data-name="Universe Entry PC Core i3">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Universe Ryzen 5 Office Build" data-tone="2" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Universe Build</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Universe Office PC Ryzen 5 5600G</a></h3>
-            <div class="pcard-meta">Ryzen 5 5600G · 16GB · 512GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳56,000</div>
-              <button class="btn-cart js-add-cart" data-name="Universe Office PC Ryzen 5 5600G">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><span class="pcard-flag badge badge-orange">Hot</span><img data-ph="Core i5 Gaming Build PC" data-tone="5" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Universe Build</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Universe Gaming PC Core i5 RTX 3050</a></h3>
-            <div class="pcard-meta">i5-12400F · 16GB · RTX 3050</div>
-            <div class="pcard-foot">
-              <div class="price">৳95,000</div>
-              <button class="btn-cart js-add-cart" data-name="Universe Gaming PC Core i5 RTX 3050">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Ryzen 7 Creator Build PC" data-tone="6" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Universe Build</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Universe Creator PC Ryzen 7 RTX 4060</a></h3>
-            <div class="pcard-meta">Ryzen 7 7700 · 32GB · RTX 4060</div>
-            <div class="pcard-foot">
-              <div class="price">৳145,000</div>
-              <button class="btn-cart js-add-cart" data-name="Universe Creator PC Ryzen 7 RTX 4060">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="HP ProDesk 400 G9 Micro" data-tone="3" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">HP</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">HP ProDesk 400 G9 Micro Core i3</a></h3>
-            <div class="pcard-meta">i3-12100T · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳58,000</div>
-              <button class="btn-cart js-add-cart" data-name="HP ProDesk 400 G9 Micro">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Dell OptiPlex 7010 SFF Desktop" data-tone="4" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Dell</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Dell OptiPlex 7010 SFF Core i5 13th Gen</a></h3>
-            <div class="pcard-meta">i5-13500 · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳88,000</div>
-              <button class="btn-cart js-add-cart" data-name="Dell OptiPlex 7010 SFF">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Lenovo ThinkCentre M70q Tiny" data-tone="1" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Lenovo</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Lenovo ThinkCentre M70q Tiny i5</a></h3>
-            <div class="pcard-meta">i5-12400T · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳72,000</div>
-              <button class="btn-cart js-add-cart" data-name="Lenovo ThinkCentre M70q Tiny">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Apple Mac Mini M2 Desktop" data-tone="2" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Apple</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Apple Mac Mini M2 8GB 256GB</a></h3>
-            <div class="pcard-meta">Apple M2 · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳118,000</div>
-              <button class="btn-cart js-add-cart" data-name="Apple Mac Mini M2">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><span class="pcard-flag badge badge-red">New</span><img data-ph="Universe Streaming Build PC" data-tone="5" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Universe Build</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Universe Streaming PC Core i5 14400F</a></h3>
-            <div class="pcard-meta">i5-14400F · 32GB · 1TB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳128,000</div>
-              <button class="btn-cart js-add-cart" data-name="Universe Streaming PC Core i5 14400F">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="MSI Cubi 5 Mini PC" data-tone="6" data-mode="desktop" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">MSI</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">MSI Cubi 5 Mini PC Core i5</a></h3>
-            <div class="pcard-meta">i5-1155G7 · 8GB · 256GB SSD</div>
-            <div class="pcard-foot">
-              <div class="price">৳66,500</div>
-              <button class="btn-cart js-add-cart" data-name="MSI Cubi 5 Mini PC">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-      </div>
-      <button class="prow-arrow next" aria-label="Scroll right">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-  </section>
-
-  <!-- ============ GAMING GEAR (10 cards) ============ -->
-  <section class="container">
-    <header class="sec-head">
-      <h2 class="sec-title">Gaming Gear</h2>
-      <a class="sec-link" href="{{ url('category') }}">View All →</a>
-    </header>
-    <div class="prow">
-      <button class="prow-arrow prev" aria-label="Scroll left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <div class="prow-track" id="rowGaming">
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><span class="pcard-flag badge badge-orange">Best Seller</span><img data-ph="Logitech G Pro X Superlight 2 Mouse" data-tone="4" data-mode="mouse" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Logitech</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Logitech G Pro X Superlight 2 Mouse</a></h3>
-            <div class="pcard-meta">3200K HERO 2 Sensor · 60g</div>
-            <div class="pcard-foot">
-              <div class="price">৳12,900</div>
-              <button class="btn-cart js-add-cart" data-name="Logitech G Pro X Superlight 2">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Razer BlackWidow V4 Keyboard" data-tone="2" data-mode="keyboard" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Razer</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Razer BlackWidow V4 Mechanical Keyboard</a></h3>
-            <div class="pcard-meta">Razer Green Switch · RGB</div>
-            <div class="pcard-foot">
-              <div class="price">৳15,500</div>
-              <button class="btn-cart js-add-cart" data-name="Razer BlackWidow V4">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="SteelSeries Arctis Nova 5 Headset" data-tone="6" data-mode="headset" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">SteelSeries</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">SteelSeries Arctis Nova 5 Headset</a></h3>
-            <div class="pcard-meta">Multi-platform · Detachable mic</div>
-            <div class="pcard-foot">
-              <div class="price">৳9,800</div>
-              <button class="btn-cart js-add-cart" data-name="SteelSeries Arctis Nova 5">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="MSI Vigor GK320 Keyboard" data-tone="1" data-mode="keyboard" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">MSI</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">MSI Vigor GK320 Gaming Keyboard</a></h3>
-            <div class="pcard-meta">Mechanical · RGB Backlight</div>
-            <div class="pcard-foot">
-              <div class="price">৳5,300</div>
-              <button class="btn-cart js-add-cart" data-name="MSI Vigor GK320">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Logitech G502 HERO Mouse" data-tone="3" data-mode="mouse" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Logitech</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Logitech G502 HERO Gaming Mouse</a></h3>
-            <div class="pcard-meta">25K DPI · 11 Buttons</div>
-            <div class="pcard-foot">
-              <div class="price">৳6,200</div>
-              <button class="btn-cart js-add-cart" data-name="Logitech G502 HERO">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Corsair HS65 Surround Headset" data-tone="5" data-mode="headset" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Corsair</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Corsair HS65 Surround Headset</a></h3>
-            <div class="pcard-meta">7.1 Surround · Noise-cancelling mic</div>
-            <div class="pcard-foot">
-              <div class="price">৳8,900</div>
-              <button class="btn-cart js-add-cart" data-name="Corsair HS65 Surround">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Razer Basilisk V3 Mouse" data-tone="2" data-mode="mouse" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Razer</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Razer Basilisk V3 Gaming Mouse</a></h3>
-            <div class="pcard-meta">26K DPI · 11 Buttons · RGB</div>
-            <div class="pcard-foot">
-              <div class="price">৳7,400</div>
-              <button class="btn-cart js-add-cart" data-name="Razer Basilisk V3">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><span class="pcard-flag badge badge-red">New</span><img data-ph="Universe Gaming Chair Pro" data-tone="1" data-mode="generic" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Universe</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Universe Ergo Gaming Chair Pro</a></h3>
-            <div class="pcard-meta">Reclining · Lumbar support</div>
-            <div class="pcard-foot">
-              <div class="price">৳18,500</div>
-              <button class="btn-cart js-add-cart" data-name="Universe Ergo Gaming Chair Pro">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="GameSir T4 Cyclone Controller" data-tone="4" data-mode="generic" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">GameSir</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">GameSir T4 Cyclone Wireless Controller</a></h3>
-            <div class="pcard-meta">PC / Android · Hall effect sticks</div>
-            <div class="pcard-foot">
-              <div class="price">৳5,600</div>
-              <button class="btn-cart js-add-cart" data-name="GameSir T4 Cyclone">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard">
-          <a class="pcard-img" href="{{ url('product') }}"><img data-ph="Havit KB487L Keyboard Mouse Combo" data-tone="3" data-mode="keyboard" alt=""></a>
-          <div class="pcard-body">
-            <div class="pcard-brand">Havit</div>
-            <h3 class="pcard-name"><a href="{{ url('product') }}">Havit KB487L Keyboard Mouse Combo</a></h3>
-            <div class="pcard-meta">Rainbow backlight · Budget combo</div>
-            <div class="pcard-foot">
-              <div class="price">৳3,900</div>
-              <button class="btn-cart js-add-cart" data-name="Havit KB487L Combo">Add to Cart</button>
-            </div>
-          </div>
-        </article>
-
-      </div>
-      <button class="prow-arrow next" aria-label="Scroll right">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-  </section>
+  {{-- Featured products rail (admin-curated is_featured flag) --}}
+  @if ($featured->isNotEmpty())
+    @include('partials.public.product-row', ['title' => 'Featured Products', 'id' => 'rowFeatured', 'products' => $featured, 'link' => route('public.category.show', 'laptop')])
+  @endif
 
   <!-- ============ BRAND STRIP ============ -->
   <section class="container">
@@ -645,18 +186,9 @@
     </header>
     <div class="brand-strip">
       <div class="brand-track">
-        <a class="brand-tile" href="{{ url('category') }}">Intel</a>
-        <a class="brand-tile" href="{{ url('category') }}">AMD</a>
-        <a class="brand-tile" href="{{ url('category') }}">Asus</a>
-        <a class="brand-tile" href="{{ url('category') }}">Lenovo</a>
-        <a class="brand-tile" href="{{ url('category') }}">HP</a>
-        <a class="brand-tile" href="{{ url('category') }}">Dell</a>
-        <a class="brand-tile" href="{{ url('category') }}">Acer</a>
-        <a class="brand-tile" href="{{ url('category') }}">MSI</a>
-        <a class="brand-tile" href="{{ url('category') }}">Gigabyte</a>
-        <a class="brand-tile" href="{{ url('category') }}">Logitech</a>
-        <a class="brand-tile" href="{{ url('category') }}">Samsung</a>
-        <a class="brand-tile" href="{{ url('category') }}">Walton</a>
+        @foreach ($brands as $brand)
+          <a class="brand-tile" href="{{ route('public.category.show', 'laptop') }}?brand[]={{ $brand->slug }}">{{ $brand->name }}</a>
+        @endforeach
       </div>
     </div>
   </section>

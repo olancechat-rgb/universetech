@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductVendorStock extends Model
 {
+    protected $table = 'product_vendor_stock';
+
     protected $fillable = [
         'product_id', 'vendor_id', 'variant_id', 'quantity', 'low_stock_threshold',
         'warranty_months', 'price_override', 'is_active',

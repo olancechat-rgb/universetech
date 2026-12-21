@@ -90,4 +90,33 @@ class Product extends Model
     {
         return $query->where('is_featured', true);
     }
+
+    /** Eager-load card aggregates in one query (stock, rating, review count). */
+    public function scopeWithCardAggregates(Builder $query): Builder
+    {
+        return $query
+            ->withSum('vendorStocks as stock_total', 'quantity')
+            ->withAvg('approvedReviews as rating_avg', 'rating')
+            ->withCount('approvedReviews as reviews_count');
+    }
+
+    /** Spec rows grouped by group name, for spec tabs/compare. */
+    public function specsByGroup(): array
+    {
+        return ProductSpec::query()
+            ->where('product_id', $this->id)
+            ->join('spec_groups', 'spec_groups.id', '=', 'product_specs.spec_group_id')
+            ->orderBy('spec_groups.position')
+            ->orderBy('product_specs.position')
+            ->get(['spec_groups.name as group_name', 'product_specs.label', 'product_specs.value'])
+            ->groupBy('group_name')
+            ->map(fn ($rows) => $rows->mapWithKeys(fn ($r) => [$r->label => ['label' => $r->label, 'value' => $r->value]])->all())
+            ->all();
+    }
+
+    /** First three spec values joined with ·, used as the card meta line. */
+    public function specSummary(): string
+    {
+        return $this->specs()->orderBy('position')->take(3)->pluck('value')->implode(' · ');
+    }
 }

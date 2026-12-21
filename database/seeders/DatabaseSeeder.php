@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             RolePermissionSeeder::class,
             SuperAdminSeeder::class,
+            CatalogSeeder::class,
         ]);
     }
 }
