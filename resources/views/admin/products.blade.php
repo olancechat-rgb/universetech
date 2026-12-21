@@ -7,13 +7,19 @@
       <h1>Products</h1>
       <p>Central catalog — prices and info controlled here, stock lives with hubs</p>
     </div>
-    <a class="btn btn-orange btn-sm" href="{{ route('admin.products.create') }}">+ New Product</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-sm" href="{{ route('admin.categories') }}">Categories</a>
+      <a class="btn btn-orange btn-sm" href="{{ route('admin.products.create') }}">+ Add New Product</a>
+    </div>
   </div>
 
   <section class="db-panel">
-    <form class="filter-row" method="get" action="{{ route('admin.products') }}" style="display:flex;gap:10px;padding:14px 18px;border-bottom:1px solid #eef0f3;flex-wrap:wrap;">
-      <input class="input" style="flex:1;min-width:220px;max-width:340px;" type="search" name="q" value="{{ $search }}" placeholder="Search name, model or slug…">
+    <form class="filter-row" method="get" action="{{ route('admin.products') }}">
+      <input class="input" type="search" name="q" value="{{ $search }}" placeholder="Search name, model or slug…">
       <button class="btn btn-sm" type="submit">Search</button>
+      @if ($search || request('category'))
+        <a class="btn btn-ghost btn-sm" href="{{ route('admin.products') }}">Reset</a>
+      @endif
     </form>
 
     <div class="db-table-wrap">

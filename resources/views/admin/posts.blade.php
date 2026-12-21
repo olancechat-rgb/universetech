@@ -12,9 +12,9 @@
 
   <section class="db-panel">
     <div class="db-tabs" style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid #e4e7ec;overflow-x:auto;">
-      <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ !request('category') ? '#d5541a' : 'transparent' }};color:{{ !request('category') ? '#d5541a' : '#69707c' }};" href="{{ route('admin.posts') }}">All</a>
+      <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ !request('category') ? '#1b3a57' : 'transparent' }};color:{{ !request('category') ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.posts') }}">All</a>
       @foreach ($categories as $category)
-        <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ request('category') === $category->slug ? '#d5541a' : 'transparent' }};color:{{ request('category') === $category->slug ? '#d5541a' : '#69707c' }};" href="{{ route('admin.posts', ['category' => $category->slug]) }}">{{ $category->name }}</a>
+        <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ request('category') === $category->slug ? '#1b3a57' : 'transparent' }};color:{{ request('category') === $category->slug ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.posts', ['category' => $category->slug]) }}">{{ $category->name }}</a>
       @endforeach
     </div>
 

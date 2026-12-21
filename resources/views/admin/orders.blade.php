@@ -1,22 +1,15 @@
 @extends('layouts.admin')
 @section('title', 'Orders — Universe Tech Admin')
 
-@push('styles')
-<style>
-    .db-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid #e4e7ec; overflow-x: auto; }
-    .db-tabs a { padding: 12px 16px; font-size: 13.5px; font-weight: 600; color: #69707c; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
-    .db-tabs a.active { color: #d5541a; border-bottom-color: #d5541a; }
-    .db-tabs .badge-count { margin-left: 6px; }
-    .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px 18px; border-bottom: 1px solid #eef0f3; }
-    .filter-row .input { flex: 1; min-width: 200px; max-width: 320px; }
-</style>
-@endpush
-
 @section('content')
   <div class="db-page-head">
     <div>
       <h1>Orders</h1>
       <p>Every order across all hubs — {{ $counts->sum() }} total</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-sm" href="{{ route('admin.orders', ['status' => 'pending']) }}">Pending Orders @if (($counts['pending'] ?? 0) > 0)<span class="ad-quick-count" style="margin-left:6px;">{{ $counts['pending'] }}</span>@endif</a>
+      <a class="btn btn-orange btn-sm" href="{{ route('admin.rmas') }}">RMA / Returns</a>
     </div>
   </div>
 
@@ -32,6 +25,9 @@
       @if ($status)<input type="hidden" name="status" value="{{ $status }}">@endif
       <input class="input" type="search" name="q" value="{{ $search }}" placeholder="Search order no, customer name or phone…">
       <button class="btn btn-sm" type="submit">Search</button>
+      @if ($search || $status)
+        <a class="btn btn-ghost btn-sm" href="{{ route('admin.orders') }}">Reset</a>
+      @endif
     </form>
 
     <div class="db-table-wrap">

@@ -41,7 +41,7 @@
 
     <section class="db-panel">
       <div class="db-tabs" style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid #e4e7ec;">
-        <a style="padding:12px 16px;font-size:13.5px;font-weight:700;color:#454c56;border-bottom:2px solid #d5541a;">{{ $attributes->count() }} attributes</a>
+        <a style="padding:12px 16px;font-size:13.5px;font-weight:700;color:#454c56;border-bottom:2px solid #1b3a57;">{{ $attributes->count() }} attributes</a>
       </div>
       @forelse ($attributes as $attribute)
         <div style="padding:16px 18px;border-bottom:1px solid #eef0f3;">

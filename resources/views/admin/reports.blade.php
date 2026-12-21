@@ -6,7 +6,7 @@
     .rep-bars { display: grid; gap: 10px; }
     .rep-row { display: grid; grid-template-columns: 110px 1fr 130px; gap: 12px; align-items: center; font-size: 13.5px; }
     .rep-track { height: 14px; border-radius: 999px; background: #eef0f3; overflow: hidden; }
-    .rep-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1a6ee0, #4b93ee); display: block; }
+    .rep-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1f4468, #2f6fae); display: block; }
 </style>
 @endpush
 
@@ -36,7 +36,7 @@
     <div class="stat-card"><span class="stat-ico red">🧾</span><span><span class="stat-value">{{ $orderCount > 0 ? \App\Support\ProductCard::money($revenue / $orderCount) : \App\Support\ProductCard::money(0) }}</span><br><span class="stat-label">Avg order value</span></span></div>
   </div>
 
-  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start;">
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start;">
     <div class="side-stack">
       <section class="db-panel">
         <div class="db-panel-head"><h2>Revenue by Day</h2></div>

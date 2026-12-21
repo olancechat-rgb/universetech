@@ -12,9 +12,9 @@
 
   <section class="db-panel">
     <div class="db-tabs" style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid #e4e7ec;overflow-x:auto;">
-      <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === null ? '#d5541a' : 'transparent' }};color:{{ $status === null ? '#d5541a' : '#69707c' }};" href="{{ route('admin.merchants') }}">All</a>
+      <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === null ? '#1b3a57' : 'transparent' }};color:{{ $status === null ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.merchants') }}">All</a>
       @foreach (['pending' => 'Pending', 'under_review' => 'Under review', 'approved' => 'Approved', 'rejected' => 'Rejected', 'suspended' => 'Suspended'] as $key => $label)
-        <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === $key ? '#d5541a' : 'transparent' }};color:{{ $status === $key ? '#d5541a' : '#69707c' }};" href="{{ route('admin.merchants', ['status' => $key]) }}">{{ $label }}</a>
+        <a style="padding:12px 16px;font-size:13.5px;font-weight:600;text-decoration:none;border-bottom:2px solid {{ $status === $key ? '#1b3a57' : 'transparent' }};color:{{ $status === $key ? '#1b3a57' : '#69707c' }};" href="{{ route('admin.merchants', ['status' => $key]) }}">{{ $label }}</a>
       @endforeach
     </div>
 
