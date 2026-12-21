@@ -139,7 +139,7 @@
           @if ($order->shipment)
             <ul class="info-list">
               <li><span class="k">Courier</span><span class="v">{{ $order->shipment->courier_name }}</span></li>
-              <li><span class="k">Tracking</span><span class="v" style="font-weight:700;color:#d5541a;">{{ $order->shipment->tracking_code }}</span></li>
+              <li><span class="k">Tracking</span><span class="v" style="font-weight:700;color:#1b3a57;">{{ $order->shipment->tracking_code }}</span></li>
               <li><span class="k">Shipped</span><span class="v">{{ $order->shipment->shipped_at?->format('d M, h:i A') }}</span></li>
               <li><span class="k">Delivered</span><span class="v">{{ $order->shipment->delivered_at?->format('d M, h:i A') ?? '—' }}</span></li>
             </ul>

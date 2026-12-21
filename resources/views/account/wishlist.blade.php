@@ -5,13 +5,13 @@
 <style>
     /* ---- page-specific: wishlist ---- */
     .wish-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .wish-card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(15,21,29,.05); }
+    .wish-card { background: #fff; border: 1px solid #d9dde2; border-radius: 9px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(15,25,40,.07); }
     .wish-card img { width: 100%; height: 172px; object-fit: cover; object-position: center bottom; display: block; }
     .wish-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .wish-brand { font-size: 12px; font-weight: 700; letter-spacing: .8px; color: #9aa1ac; text-transform: uppercase; }
     .wish-name { font-size: 15px; font-weight: 700; margin: 0; }
     .wish-name a { color: #232a33; text-decoration: none; }
-    .wish-name a:hover { color: #d5541a; }
+    .wish-name a:hover { color: #1b3a57; }
     .wish-meta { font-size: 12.5px; color: #69707c; }
     .wish-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
     .wish-added { font-size: 11.5px; color: #9aa1ac; display: flex; justify-content: space-between; gap: 8px; }

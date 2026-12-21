@@ -7,13 +7,8 @@
     /* ---- merchant/orders page-specific ---- */
     .cell-cust b { display: block; font-size: 14px; }
     .cell-cust span { display: block; font-size: 12.5px; color: #69707c; }
-    .pay-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .pay-tag.cod { background: #eef0f3; color: #69707c; }
-    .db-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid #e4e7ec; overflow-x: auto; }
-    .db-tabs a { padding: 12px 16px; font-size: 13.5px; font-weight: 600; color: #69707c; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
-    .db-tabs a.active { color: #d5541a; border-bottom-color: #d5541a; }
-    .db-tabs a:hover { color: #232a33; }
-    .db-tabs .badge-count { margin-left: 6px; }
+    .pay-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #eef0f3; color: #5f6874; }
+    .pay-tag.cod { background: #eef0f3; color: #5f6874; }
 </style>
 @endpush
 

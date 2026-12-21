@@ -44,8 +44,6 @@ body.portal-shell.dash-body {
 }
 
 /* ---- Ocommerce palette overrides for view-level inline styles ---- */
-/* account dashboard welcome banner: old violet gradient → shell navy gradient */
-.portal-shell .acc-banner { background: linear-gradient(115deg, #1f4468, #173753) !important; border-radius: 10px !important; }
 /* account dashboard quick-link cards: same radius/border as .db-panel, navy hover */
 .portal-shell .db-quick { border-radius: 9px !important; transition: border-color .15s, box-shadow .15s; }
 .portal-shell .db-quick:hover { border-color: #1b3a57 !important; box-shadow: 0 2px 8px rgba(15, 25, 40, .08); }

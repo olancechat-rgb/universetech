@@ -6,9 +6,9 @@
     /* ---- page-specific: returns ---- */
     .ret-grid { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
     .ret-form .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-    .policy-card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; margin-top: 18px; overflow: hidden; }
-    .policy-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e4e7ec; background: #f9fafb; }
-    .policy-ico { width: 38px; height: 38px; border-radius: 10px; background: var(--orange-soft, #fdeadd); color: #d5541a; display: flex; align-items: center; justify-content: center; flex: none; }
+    .policy-card { background: #fff; border: 1px solid #d9dde2; border-radius: 9px; margin-top: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,25,40,.07); }
+    .policy-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e6e9ed; background: #f7f8fa; }
+    .policy-ico { width: 38px; height: 38px; border-radius: 9px; background: #e8eef6; color: #1b3a57; display: flex; align-items: center; justify-content: center; flex: none; }
     .policy-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
     .policy-body { padding: 14px 18px; display: grid; gap: 10px; font-size: 13.5px; color: #454c56; }
     .policy-body b { color: #232a33; }

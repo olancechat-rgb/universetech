@@ -5,14 +5,14 @@
 <style>
     /* ---- page-specific: my reviews ---- */
     .rev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .rev-card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; display: flex; gap: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(15,21,29,.05); }
+    .rev-card { background: #fff; border: 1px solid #d9dde2; border-radius: 9px; display: flex; gap: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(15,25,40,.07); }
     .rev-card .rev-media { flex: 0 0 118px; }
     .rev-card .rev-media img { width: 118px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #eef0f3; display: block; }
     .rev-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
     .rev-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .rev-prod { font-size: 14.5px; font-weight: 700; margin: 0; }
     .rev-prod a { color: #232a33; text-decoration: none; }
-    .rev-prod a:hover { color: #d5541a; }
+    .rev-prod a:hover { color: #1b3a57; }
     .stars { color: #f9ab00; letter-spacing: 2.5px; font-size: 15px; line-height: 1; }
     .stars .off { color: #d5d9df; }
     .rev-sub { font-size: 12px; color: #9aa1ac; }

@@ -5,7 +5,7 @@
 <style>
     /* ---- page-specific: profile ---- */
     .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
-    .avatar-photo { width: 132px; height: 132px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #62359c, #7d43b8); margin: 6px auto 12px; border: 3px solid #fdeadd; }
+    .avatar-photo { width: 132px; height: 132px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #1f4468, #173753); margin: 6px auto 12px; border: 3px solid #dbe6f0; }
     .two-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 992px) { .profile-grid { grid-template-columns: 1fr; } .two-panel { grid-template-columns: 1fr; } }
 </style>

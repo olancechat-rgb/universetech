@@ -19,7 +19,7 @@
     .amt-wrap .input { padding-left: 30px; font-size: 16px; font-weight: 700; }
     .quick-amts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .quick-amts button { font-size: 12.5px; font-weight: 600; padding: 5px 13px; border-radius: 999px; border: 1px solid #d2d7de; background: #fff; cursor: pointer; }
-    .quick-amts button:hover { border-color: #f26522; color: #d5541a; }
+    .quick-amts button:hover { border-color: #1b3a57; color: #1b3a57; }
     @media (max-width: 992px) { .pay-grid { grid-template-columns: 1fr; } }
 </style>
 @endpush

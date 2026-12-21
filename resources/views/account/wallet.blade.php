@@ -13,7 +13,7 @@
     .balance-sub { font-size: 12.5px; color: #c0cbd9; }
     .balance-equal { margin-top: 12px; font-size: 13px; color: #f9ab00; font-weight: 700; }
     .ref-code-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #f7f9fb; border: 1px dashed #d2d7de; border-radius: 10px; padding: 12px 14px; }
-    .ref-code { font-size: 18px; font-weight: 800; letter-spacing: 1.5px; color: #d5541a; }
+    .ref-code { font-size: 18px; font-weight: 800; letter-spacing: 1.5px; color: #1b3a57; }
     .rules-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
     .rules-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: #454c56; }
     .rules-list svg { flex: none; color: #1e8e3e; margin-top: 1px; }

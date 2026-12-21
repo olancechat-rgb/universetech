@@ -9,12 +9,12 @@
     .range-field .input { width: 160px; }
     .range-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
     .range-presets a { font-size: 12.5px; font-weight: 600; padding: 5px 13px; border-radius: 999px; border: 1px solid #d2d7de; color: #232a33; text-decoration: none; }
-    .range-presets a.active, .range-presets a:hover { border-color: #f26522; color: #d5541a; background: #fdeadd; }
+    .range-presets a.active, .range-presets a:hover { border-color: #1b3a57; color: #1b3a57; background: #e8eef6; }
     .cat-bars { display: grid; gap: 14px; }
     .cat-row { display: grid; grid-template-columns: 110px 1fr 92px; gap: 12px; align-items: center; font-size: 13.5px; }
     .cat-row .cat-name { font-weight: 600; }
     .cat-track { height: 16px; border-radius: 999px; background: #eef0f3; overflow: hidden; }
-    .cat-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1a6ee0, #4b93ee); }
+    .cat-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1f4468, #2f6fae); }
 </style>
 @endpush
 

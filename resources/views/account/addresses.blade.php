@@ -8,7 +8,7 @@
     .addr-card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(15,21,29,.05); position: relative; }
     .addr-card.is-default { border-color: #1e8e3e; box-shadow: 0 0 0 1px #1e8e3e inset; }
     .addr-head { display: flex; align-items: center; gap: 10px; }
-    .addr-head svg { color: #d5541a; flex: none; }
+    .addr-head svg { color: #1b3a57; flex: none; }
     .addr-head b { font-size: 15.5px; }
     .addr-type { margin-left: auto; }
     .addr-body { font-size: 13.5px; color: #454c56; line-height: 1.65; margin: 0; }

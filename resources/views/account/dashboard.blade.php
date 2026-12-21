@@ -13,9 +13,9 @@
   </div>
 
   {{-- ==== welcome banner ==== --}}
-  <div class="acc-banner" style="background:linear-gradient(115deg,#62359c,#7d43b8);color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+  <div class="acc-banner" style="background:linear-gradient(115deg,#1f4468,#173753);color:#fff;border-radius:10px;padding:20px 24px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
     <span style="flex:1;font-size:15px;font-weight:600;">আপনার একাউন্টে <b>{{ number_format($points) }}</b> রিওয়ার্ড পয়েন্ট জমে আছে — প্রতি ৳১০০ কেনাকাটায় ১ পয়েন্ট!</span>
-    <a href="{{ route('account.wallet') }}" class="btn btn-sm" style="background:#fff;color:#62359c;border:0;">Wallet দেখুন</a>
+    <a href="{{ route('account.wallet') }}" class="btn btn-sm" style="background:#fff;color:#1b3a57;border:0;">Wallet দেখুন</a>
   </div>
 
   {{-- ==== stat cards ==== --}}

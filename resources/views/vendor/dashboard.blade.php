@@ -6,7 +6,7 @@
     /* ---- merchant/dashboard page-specific ---- */
     .m-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; margin-bottom: 18px; }
     .chart-ph { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding: 26px 10px 0; }
-    .chart-ph .bar { position: relative; flex: none; width: 100%; background: linear-gradient(180deg, #4b93ee, #1a6ee0); border-radius: 6px 6px 0 0; min-height: 4px; }
+    .chart-ph .bar { position: relative; flex: none; width: 100%; background: linear-gradient(180deg, #2f6fae, #1f4468); border-radius: 6px 6px 0 0; min-height: 4px; }
     .chart-ph .bar.zero { background: #eef0f3; }
     .chart-ph .bar b { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 600; color: #69707c; white-space: nowrap; }
     .chart-legend { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; padding: 10px 8% 2px; font-size: 11.5px; color: #9aa1ac; }
