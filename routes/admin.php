@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\MerchantController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PopupController;
@@ -39,8 +40,16 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
     Route::middleware('admin.can:orders.manage')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('admin.orders');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('admin.orders.show');
+        Route::post('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('admin.orders.status');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('admin.orders.cancel');
         Route::post('/orders/{order}/reassign', [OrderController::class, 'reassign'])->name('admin.orders.reassign');
+
+        // Phase 11A — Order Status Engine dictionary
+        Route::get('/order-statuses', [OrderStatusController::class, 'index'])->name('admin.order-statuses');
+        Route::post('/order-statuses', [OrderStatusController::class, 'store'])->name('admin.order-statuses.store');
+        Route::post('/order-statuses/{orderStatus}', [OrderStatusController::class, 'update'])->whereNumber('orderStatus')->name('admin.order-statuses.update');
+        Route::post('/order-statuses/{orderStatus}/toggle', [OrderStatusController::class, 'toggle'])->whereNumber('orderStatus')->name('admin.order-statuses.toggle');
+        Route::delete('/order-statuses/{orderStatus}', [OrderStatusController::class, 'destroy'])->whereNumber('orderStatus')->name('admin.order-statuses.destroy');
     });
 
     Route::middleware('admin.can:customers.manage')->group(function () {

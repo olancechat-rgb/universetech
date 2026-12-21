@@ -9,8 +9,8 @@
     </div>
     <div class="db-filter" style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="btn btn-sm {{ $status === null ? 'btn-orange' : 'btn-ghost' }}" href="{{ route('account.orders') }}">All</a>
-      @foreach (['pending' => 'Pending', 'processing' => 'Processing', 'shipped' => 'Shipped', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'] as $key => $label)
-        <a class="btn btn-sm {{ $status === $key ? 'btn-orange' : 'btn-ghost' }}" href="{{ route('account.orders', ['status' => $key]) }}">{{ $label }}</a>
+      @foreach ($statuses as $st)
+        <a class="btn btn-sm {{ $status === $st['key'] ? 'btn-orange' : 'btn-ghost' }}" href="{{ route('account.orders', ['status' => $st['key']]) }}">{{ $st['name'] }}</a>
       @endforeach
     </div>
   </div>

@@ -47,7 +47,11 @@
         @endif
       </div>
     @else
-      <span class="pill {{ $order->status === 'delivered' ? 'success' : 'muted' }}">{{ $order->status === 'delivered' ? 'Fulfillment complete' : ucfirst($order->status) }}</span>
+      @if ($order->status === 'delivered')
+        <span class="pill success">Fulfillment complete</span>
+      @else
+        @include('partials.account.order-status-pill', ['status' => $order->status])
+      @endif
     @endif
   </div>
 
@@ -58,10 +62,11 @@
         <div class="db-panel-body">
           <ol class="tl">
             @foreach ($logs as $log)
+              @php $logBadge = app(\App\Services\OrderStatusService::class)->badge($log->status); @endphp
               <li class="tl-step done">
-                <span class="tl-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="tl-dot" style="background: {{ $logBadge['color'] }}; border-color: {{ $logBadge['color'] }}; color: #fff;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                 <span class="tl-text">
-                  <span class="tl-title">{{ ucfirst($log->status) }}</span>
+                  <span class="tl-title">{{ $logBadge['name'] }}</span>
                   <span class="tl-date">{{ \App\Support\Clock::display($log->created_at, 'd M Y, h:i A') }}</span>
                   @if ($log->note)<span class="tl-note">{{ $log->note }}</span>@endif
                 </span>
@@ -117,7 +122,7 @@
             @if ((float) $order->discount > 0)<li><span>Coupon</span><b class="num" style="color:var(--green);">− {{ \App\Support\ProductCard::money($order->discount) }}</b></li>@endif
             <li><span>Delivery</span><b class="num">{{ (float) $order->delivery_fee === 0.0 ? 'FREE' : \App\Support\ProductCard::money($order->delivery_fee) }}</b></li>
             <li><span>Platform commission</span><b class="num" style="color:var(--red);">− {{ \App\Support\ProductCard::money($order->commission_amount) }}</b></li>
-            <li class="grand"><span>{{ $order->payment_status === 'paid' ? 'Collected' : 'To collect' }}</span><span class="num">{{ \App\Support\ProductCard::money($order->total) }}</span></li>
+            <li class="grand"><span>{{ $order->payment_status === 'paid' ? 'Collected' : ($order->payment_status === 'refunded' ? 'Refunded' : 'To collect') }}</span><span class="num">{{ \App\Support\ProductCard::money($order->total) }}</span></li>
           </ul>
         </div>
       </section>
@@ -159,7 +164,7 @@
           <ul class="info-list">
             <li><span class="k">Method</span><span class="v">{{ strtoupper($order->payment_method) }}</span></li>
             @foreach ($order->payments as $payment)
-              <li><span class="k">Amount</span><span class="v">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->status === 'confirmed' ? 'success' : 'pending' }}">{{ ucfirst($payment->status) }}</span></span></li>
+              <li><span class="k">Amount</span><span class="v">{{ \App\Support\ProductCard::money($payment->amount) }} · <span class="pill {{ $payment->status === 'confirmed' ? 'success' : ($payment->status === 'refunded' ? 'danger' : 'pending') }}">{{ ucfirst($payment->status) }}</span></span></li>
             @endforeach
           </ul>
         </div>

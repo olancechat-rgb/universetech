@@ -40,12 +40,13 @@
     <div class="db-panel-body">
       <ol class="tl">
         @forelse ($logs as $log)
+          @php $logBadge = app(\App\Services\OrderStatusService::class)->badge($log->status); @endphp
           <li class="tl-step done">
-            <span class="tl-dot">
+            <span class="tl-dot" style="background: {{ $logBadge['color'] }}; border-color: {{ $logBadge['color'] }}; color: #fff;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </span>
             <span class="tl-text">
-              <span class="tl-title">{{ ucfirst($log->status) }}</span>
+              <span class="tl-title">{{ $logBadge['name'] }}</span>
               <span class="tl-date">{{ \App\Support\Clock::display($log->created_at, 'd M Y, h:i A') }}</span>
               @if ($log->note)<span class="tl-note">{{ $log->note }}</span>@endif
             </span>
@@ -53,13 +54,15 @@
         @empty
           <li class="tl-step"><span class="tl-dot"></span><span class="tl-text"><span class="tl-title">No status yet</span></span></li>
         @endforelse
-        @if ($order->status !== 'delivered' && $order->status !== 'cancelled' && $order->status !== 'returned')
-          @foreach (['confirmed' => 'Hub confirms your order', 'processing' => 'Packed & quality-checked', 'shipped' => 'On the way to you', 'delivered' => 'Delivered'] as $futureStatus => $label)
-            @if (! $logs->contains('status', $futureStatus))
-              <li class="tl-step">
-                <span class="tl-dot"></span>
-                <span class="tl-text"><span class="tl-title">{{ $label }}</span><span class="tl-date">Expected soon</span></span>
-              </li>
+        @if ($order->stateGroup() !== 'completed' && $order->stateGroup() !== 'cancelled')
+          @foreach ($statuses as $st)
+            @if ($st['state_group'] === 'in_progress' || ($st['state_group'] === 'completed' && $st['counts_as_sale']))
+              @if (! $logs->contains('status', $st['key']))
+                <li class="tl-step">
+                  <span class="tl-dot"></span>
+                  <span class="tl-text"><span class="tl-title">{{ $st['name'] }}</span><span class="tl-date">Expected soon</span></span>
+                </li>
+              @endif
             @endif
           @endforeach
         @endif

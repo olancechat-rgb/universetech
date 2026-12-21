@@ -23,8 +23,8 @@
   <section class="db-panel">
     <div class="db-tabs">
       <a class="{{ $status === null ? 'active' : '' }}" href="{{ route('vendor.orders') }}">All <span class="badge-count">{{ $counts->sum() }}</span></a>
-      @foreach (['pending' => 'New', 'confirmed' => 'Confirmed', 'processing' => 'Packing', 'shipped' => 'Shipped', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'] as $key => $label)
-        <a class="{{ $status === $key ? 'active' : '' }}" href="{{ route('vendor.orders', ['status' => $key]) }}">{{ $label }} @if (($counts[$key] ?? 0) > 0)<span class="badge-count">{{ $counts[$key] }}</span>@endif</a>
+      @foreach ($statuses as $st)
+        <a class="{{ $status === $st['key'] ? 'active' : '' }}" href="{{ route('vendor.orders', ['status' => $st['key']]) }}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $st['color'] }};margin-right:5px;vertical-align:middle;"></span>{{ $st['name'] }} @if (($counts[$st['key']] ?? 0) > 0)<span class="badge-count">{{ $counts[$st['key']] }}</span>@endif</a>
       @endforeach
     </div>
 

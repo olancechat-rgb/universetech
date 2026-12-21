@@ -23,7 +23,7 @@
     ];
 
     $onDashboard = $r->routeIs('admin.dashboard');
-    $ordersActive = $r->routeIs('admin.orders*') || $r->routeIs('admin.rmas*') || $r->routeIs('admin.coupons*');
+    $ordersActive = $r->routeIs('admin.orders*') || $r->routeIs('admin.rmas*') || $r->routeIs('admin.coupons*') || $r->routeIs('admin.order-statuses*');
     $productsActive = $r->routeIs('admin.products*') || $r->routeIs('admin.categories*') || $r->routeIs('admin.attributes*');
     $reviewsActive = $r->routeIs('admin.reviews*');
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
@@ -59,6 +59,7 @@
       <a href="{{ route('admin.orders', ['status' => 'pending']) }}" class="{{ $r->routeIs('admin.orders') && $r->query('status') === 'pending' ? 'active' : '' }}">Pending Orders</a>
       <a href="{{ route('admin.rmas') }}" class="{{ $r->routeIs('admin.rmas*') ? 'active' : '' }}">RMA / Returns @if ($openRmas > 0)<span class="ad-badge">{{ $openRmas }}</span>@endif</a>
       <a href="{{ route('admin.coupons') }}" class="{{ $r->routeIs('admin.coupons*') ? 'active' : '' }}">Coupons</a>
+      <a href="{{ route('admin.order-statuses') }}" class="{{ $r->routeIs('admin.order-statuses*') ? 'active' : '' }}">Order Statuses</a>
     </div>
   </div>
 

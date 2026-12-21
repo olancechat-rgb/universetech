@@ -3,29 +3,38 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
+use App\Services\OrderStatusService;
 use App\Services\Vendor\FulfillmentService;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __construct(private readonly FulfillmentService $fulfillment)
-    {
+    public function __construct(
+        private readonly FulfillmentService $fulfillment,
+        private readonly OrderStatusService $statuses,
+    ) {
     }
 
     public function index(): View
     {
         $vendor = auth('vendor')->user()->vendor;
 
+        // Status keys come from the admin-editable dictionary (state groups), so custom
+        // in-progress / sale-counting statuses are counted exactly like the system ones.
+        $pendingKeys = $this->statuses->keysInGroup('pending');
+        $progressKeys = $this->statuses->keysInGroup('in_progress');
+        $saleKeys = $this->statuses->saleKeys();
+
         $orders = $vendor->orders()
-            ->whereIn('status', ['pending', 'confirmed', 'processing', 'shipped'])
+            ->whereIn('status', array_merge($pendingKeys, $progressKeys))
             ->latest('placed_at')
             ->with('user')
             ->limit(8)
             ->get();
 
-        $toFulfill = $vendor->orders()->where('status', 'pending')->count();
-        $inTransit = $vendor->orders()->whereIn('status', ['confirmed', 'processing', 'shipped'])->count();
-        $lifetime = (float) $vendor->orders()->whereIn('status', ['delivered', 'shipped'])->sum('total');
+        $toFulfill = $vendor->orders()->whereIn('status', $pendingKeys)->count();
+        $inTransit = $vendor->orders()->whereIn('status', $progressKeys)->count();
+        $lifetime = (float) $vendor->orders()->whereIn('status', $saleKeys)->sum('total');
 
         $stockRows = $vendor->stockRows()->where('is_active', true)->get();
         $stockValue = 0.0;
@@ -46,7 +55,7 @@ class DashboardController extends Controller
             return \App\Support\Clock::today()->subDays($d);
         });
         $sales = $vendor->orders()
-            ->whereIn('status', ['delivered', 'shipped'])
+            ->whereIn('status', $saleKeys)
             ->where('placed_at', '>=', $days->first()->copy()->utc())
             ->get()
             ->groupBy(fn ($o) => \App\Support\Clock::display($o->placed_at, 'Y-m-d'));
@@ -59,7 +68,7 @@ class DashboardController extends Controller
 
         $topProducts = \App\Models\OrderItem::query()
             ->where('vendor_id', $vendor->id)
-            ->whereHas('order', fn ($q) => $q->where('status', 'delivered'))
+            ->whereHas('order', fn ($q) => $q->whereIn('status', $saleKeys))
             ->selectRaw('product_id, SUM(quantity) as qty, SUM(line_total) as revenue')
             ->groupBy('product_id')
             ->with('product.brand')

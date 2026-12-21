@@ -28,7 +28,7 @@
           </form>
         </details>
       @endif
-      @if (! in_array($order->status, ['cancelled', 'delivered'], true))
+      @if (! in_array($order->stateGroup(), ['completed', 'cancelled'], true))
         <details style="position:relative;">
           <summary class="btn btn-ghost btn-sm" style="cursor:pointer;list-style:none;color:var(--red);">Cancel Order</summary>
           <form method="post" action="{{ route('admin.orders.cancel', $order) }}" style="position:absolute;right:0;top:38px;z-index:5;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(15,21,29,.12);min-width:260px;">
@@ -49,11 +49,12 @@
         <div class="db-panel-body">
           <ol class="tl">
             @foreach ($logs as $log)
+              @php $logBadge = app(\App\Services\OrderStatusService::class)->badge($log->status); @endphp
               <li class="tl-step done">
-                <span class="tl-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span class="tl-dot" style="background: {{ $logBadge['color'] }}; border-color: {{ $logBadge['color'] }}; color: #fff;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
                 <span class="tl-text">
-                  <span class="tl-title">{{ ucfirst($log->status) }}</span>
-                  <span class="tl-date">{{ \App\Support\Clock::display($log->created_at, 'd M Y, h:i A') }}</span>
+                  <span class="tl-title">{{ $logBadge['name'] }}</span>
+                  <span class="tl-date">{{ \App\Support\Clock::display($log->created_at, 'd M Y, h:i A') }}@if ($log->actor_type) · by {{ $log->actor_type }}@endif</span>
                   @if ($log->note)<span class="tl-note">{{ $log->note }}</span>@endif
                 </span>
               </li>
@@ -107,6 +108,29 @@
     </div>
 
     <div class="side-stack">
+      <section class="db-panel">
+        <div class="db-panel-head"><h2>Update Status</h2></div>
+        <div class="db-panel-body">
+          <form method="post" action="{{ route('admin.orders.status', $order) }}" style="display:grid;gap:10px;">
+            @csrf
+            <div>
+              <label style="display:block;font-size:12px;font-weight:700;color:#5f6874;margin-bottom:5px;">New status</label>
+              <select class="select" name="status" required style="width:100%;">
+                @foreach ($statuses as $st)
+                  <option value="{{ $st['key'] }}" style="color: {{ $st['color'] }};" @selected($order->status === $st['key'])>● {{ $st['name'] }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;font-weight:700;color:#5f6874;margin-bottom:5px;">Note for the timeline (optional)</label>
+              <input class="input" type="text" name="note" maxlength="300" placeholder="e.g. Rider picked up at 4 pm" style="width:100%;">
+            </div>
+            <button class="btn btn-orange" type="submit" style="width:100%;">Update Status</button>
+            <p style="margin:0;font-size:11.5px;color:#7b8490;line-height:1.5;">Cancelled group → stock returned &amp; paid orders refunded. Completed + counts as sale → COD collected and hub wallet credited.</p>
+          </form>
+        </div>
+      </section>
+
       <section class="db-panel">
         <div class="db-panel-head"><h2>Customer</h2></div>
         <div class="db-panel-body">

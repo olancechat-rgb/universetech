@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\OrderStatusService;
 use App\Services\Vendor\FulfillmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,8 +12,10 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function __construct(private readonly FulfillmentService $fulfillment)
-    {
+    public function __construct(
+        private readonly FulfillmentService $fulfillment,
+        private readonly OrderStatusService $statuses,
+    ) {
     }
 
     public function index(Request $request): View
@@ -21,8 +24,10 @@ class OrderController extends Controller
 
         $status = $request->query('status');
         $query = $vendor->orders()->with(['user', 'items'])->latest('placed_at');
-        if (in_array($status, Order::STATUSES)) {
+        if (is_string($status) && in_array($status, $this->statuses->keys(), true)) {
             $query->where('status', $status);
+        } else {
+            $status = null;
         }
 
         $counts = $vendor->orders()
@@ -34,6 +39,7 @@ class OrderController extends Controller
             'orders' => $query->paginate(15)->withQueryString(),
             'status' => $status,
             'counts' => $counts,
+            'statuses' => $this->statuses->activeList(),
         ]);
     }
 
@@ -42,7 +48,7 @@ class OrderController extends Controller
         $this->authorizeOrder($order);
 
         return view('vendor.order-details', [
-            'order' => $order->load(['items.product.brand', 'items.product.coverImage', 'user', 'payments', 'shipment']),
+            'order' => $order->load(['items.product.brand', 'items.product.coverImage', 'user', 'payments', 'shipment', 'statusRecord']),
             'logs' => $order->statusLogs()->reorder()->oldest()->get(),
             'nextStatus' => $this->fulfillment->nextStatus($order),
             'canAdvance' => $this->fulfillment->canAdvance($order),

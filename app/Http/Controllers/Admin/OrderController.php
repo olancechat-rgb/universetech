@@ -4,23 +4,23 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
-use App\Models\Payment;
-use App\Models\VendorStockMovement;
-use App\Support\ProductCard;
+use App\Services\OrderStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, OrderStatusService $statuses): View
     {
         $status = $request->query('status');
+        $activeKeys = $statuses->keys();
         $query = Order::query()->with(['vendor', 'user'])->latest('placed_at');
-        if (in_array($status, Order::STATUSES)) {
+        if (is_string($status) && in_array($status, $activeKeys, true)) {
             $query->where('status', $status);
+        } else {
+            $status = null;
         }
         $search = trim((string) $request->query('q'));
         if ($search !== '') {
@@ -38,65 +38,49 @@ class OrderController extends Controller
             'status' => $status,
             'search' => $search,
             'counts' => $counts,
+            'statuses' => $statuses->activeList(),
         ]);
     }
 
-    public function show(Order $order): View
+    public function show(Order $order, OrderStatusService $statuses): View
     {
         return view('admin.order-details', [
-            'order' => $order->load(['items.product.brand', 'user', 'payments', 'shipment', 'vendor']),
+            'order' => $order->load(['items.product.brand', 'user', 'payments', 'shipment', 'vendor', 'statusRecord']),
             'logs' => $order->statusLogs()->reorder()->oldest()->get(),
+            'statuses' => $statuses->activeList(),
         ]);
     }
 
-    /** Cancel an order from the admin side (stock restored, refund note recorded). */
-    public function cancel(Request $request, Order $order): RedirectResponse
+    /** Move an order to any active status through the Order Status Engine (Update Status card). */
+    public function updateStatus(Request $request, Order $order, OrderStatusService $statuses): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'max:30'],
+            'note' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $changed = $statuses->change($order, $validated['status'], $validated['note'] ?? null, 'admin', auth('admin')->id());
+        $name = $statuses->badge($validated['status'])['name'];
+
+        if (! $changed) {
+            return back()->with('status', 'Order '.$order->order_no.' is already '.$name.'.');
+        }
+
+        return back()->with('success', 'Order '.$order->order_no.' moved to '.$name.'.');
+    }
+
+    /** Cancel an order from the admin side — delegates to the cancelled-group hook (stock restored, refund note recorded). */
+    public function cancel(Request $request, Order $order, OrderStatusService $statuses): RedirectResponse
     {
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:250'],
         ]);
 
-        if ($order->status === 'cancelled' || $order->status === 'delivered') {
+        if ($order->status === 'cancelled' || $statuses->badge($order->status)['state_group'] === 'completed') {
             return back()->with('error', ucfirst($order->status).' orders cannot be cancelled — use the return flow instead.');
         }
 
-        \DB::transaction(function () use ($order, $validated): void {
-            foreach ($order->items as $item) {
-                $stock = \App\Models\ProductVendorStock::query()
-                    ->where('product_id', $item->product_id)
-                    ->where('vendor_id', $order->vendor_id)
-                    ->first();
-                if ($stock) {
-                    $stock->forceFill(['quantity' => $stock->quantity + $item->quantity])->saveQuietly();
-                    VendorStockMovement::query()->create([
-                        'product_vendor_stock_id' => $stock->id,
-                        'type' => 'return',
-                        'quantity_change' => $item->quantity,
-                        'quantity_after' => $stock->quantity,
-                        'note' => 'Order '.$order->order_no.' cancelled by admin',
-                        'user_id' => auth('admin')->id(),
-                    ]);
-                }
-            }
-
-            if ($order->payment_status === Order::PAYMENT_PAID) {
-                Payment::query()->where('order_id', $order->id)->update([
-                    'status' => Payment::STATUS_REFUNDED,
-                    'note' => 'Refund initiated after admin cancellation',
-                ]);
-                $order->payment_status = Order::PAYMENT_REFUNDED;
-            }
-
-            $order->status = Order::STATUS_CANCELLED;
-            $order->save();
-
-            OrderStatusLog::query()->create([
-                'order_id' => $order->id,
-                'status' => Order::STATUS_CANCELLED,
-                'note' => 'Cancelled by admin: '.$validated['reason'],
-                'user_id' => auth('admin')->id(),
-            ]);
-        });
+        $statuses->change($order, 'cancelled', 'Cancelled by admin: '.$validated['reason'], 'admin', auth('admin')->id());
 
         return back()->with('success', 'Order '.$order->order_no.' cancelled — stock restored to the hub.');
     }
@@ -119,7 +103,8 @@ class OrderController extends Controller
             'order_id' => $order->id,
             'status' => Order::STATUS_PENDING,
             'note' => 'Re-assigned to '.$vendor->shop_name.' by admin',
-            'user_id' => auth('admin')->id(),
+            'actor_type' => 'admin',
+            'actor_id' => auth('admin')->id(),
         ]);
 
         return back()->with('success', 'Order '.$order->order_no.' re-assigned to '.$vendor->shop_name.'.');

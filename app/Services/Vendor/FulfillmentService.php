@@ -3,15 +3,17 @@
 namespace App\Services\Vendor;
 
 use App\Models\Order;
-use App\Models\OrderStatusLog;
-use App\Models\Payment;
 use App\Models\Shipment;
-use App\Models\VendorWalletTransaction;
+use App\Services\OrderStatusService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Vendor-side order fulfillment: pending → confirmed → processing → shipped → delivered,
- * with status logs, shipment rows, COD payment confirmation and wallet crediting.
+ * Vendor-side order fulfillment: pending → confirmed → processing → shipped → delivered.
+ *
+ * Every step is delegated to OrderStatusService::change() so the hub follows the same
+ * engine as the admin console (status log, cancelled/completed hooks, customer
+ * notification). The system status keys stay fixed — only their labels/colours are
+ * editable from Admin → Order Statuses.
  */
 class FulfillmentService
 {
@@ -30,19 +32,27 @@ class FulfillmentService
         'delivered' => 'Delivered to the customer.',
     ];
 
-    public function canAdvance(Order $order): bool
+    public function __construct(private readonly OrderStatusService $statuses)
     {
-        return isset(self::TRANSITIONS[$order->status]);
     }
 
+    public function canAdvance(Order $order): bool
+    {
+        return $this->nextStatus($order) !== null;
+    }
+
+    /** Next key in the hub flow — null when done or when that status has been paused. */
     public function nextStatus(Order $order): ?string
     {
-        return self::TRANSITIONS[$order->status] ?? null;
+        $next = self::TRANSITIONS[$order->status] ?? null;
+
+        return ($next !== null && $this->statuses->isActiveKey($next)) ? $next : null;
     }
 
     /**
      * Advance one step. For `shipped` optionally set courier + tracking;
-     * for `delivered` mark COD payments confirmed and credit the vendor wallet.
+     * for `delivered` the OrderStatusService hook confirms COD, closes the
+     * shipment and credits the vendor wallet.
      */
     public function advance(Order $order, ?string $courier = null, ?string $tracking = null): void
     {
@@ -53,7 +63,7 @@ class FulfillmentService
         $next = $this->nextStatus($order);
         $note = self::NOTES[$next];
 
-        DB::transaction(function () use ($order, $next, $note, $courier, $tracking): void {
+        DB::transaction(function () use ($order, $next, $courier, $tracking, &$note): void {
             if ($next === 'shipped') {
                 Shipment::query()->create([
                     'order_id' => $order->id,
@@ -65,61 +75,14 @@ class FulfillmentService
                 $note = 'Handed over to '.($courier ?: 'Universe Tech Rider').' — tracking available.';
             }
 
-            if ($next === 'delivered') {
-                Shipment::query()->where('order_id', $order->id)->update(['status' => 'delivered', 'delivered_at' => now()]);
-
-                if ($order->payment_method === 'cod' && $order->payment_status !== Order::PAYMENT_PAID) {
-                    Payment::query()->where('order_id', $order->id)->update([
-                        'status' => 'confirmed',
-                        'note' => 'Cash collected on delivery by the hub.',
-                    ]);
-                    $order->payment_status = Order::PAYMENT_PAID;
-                }
-
-                $this->creditWallet($order);
-            }
-
-            $order->status = $next;
-            $order->save();
-
-            OrderStatusLog::query()->create([
-                'order_id' => $order->id,
-                'status' => $next,
-                'note' => $note,
-                'user_id' => auth('vendor')->id(),
-            ]);
+            $this->statuses->change($order, $next, $note, 'vendor', auth('vendor')->id());
         });
     }
 
     /** Credit the hub: order total minus platform commission, once per order. */
     public function creditWallet(Order $order): void
     {
-        $already = VendorWalletTransaction::query()
-            ->where('vendor_id', $order->vendor_id)
-            ->where('order_id', $order->id)
-            ->where('type', 'sale')
-            ->exists();
-        if ($already || ! $order->vendor_id) {
-            return;
-        }
-
-        $earnings = (float) $order->total - (float) $order->commission_amount;
-        if ($earnings <= 0) {
-            return;
-        }
-
-        $balance = (float) VendorWalletTransaction::query()
-            ->where('vendor_id', $order->vendor_id)
-            ->sum('amount');
-
-        VendorWalletTransaction::query()->create([
-            'vendor_id' => $order->vendor_id,
-            'order_id' => $order->id,
-            'type' => 'sale',
-            'amount' => $earnings,
-            'balance_after' => $balance + $earnings,
-            'description' => 'Order '.$order->order_no.' delivered (commission '.\App\Support\Money::format((float) $order->commission_amount).' deducted).',
-        ]);
+        $this->statuses->creditWallet($order);
     }
 
     /** Backfill wallet credit for orders already delivered (e.g. pre-Phase-5 data). */
@@ -131,13 +94,16 @@ class FulfillmentService
             ->get();
         $count = 0;
         foreach ($orders as $order) {
-            $before = VendorWalletTransaction::query()
+            $before = \App\Models\VendorWalletTransaction::query()
                 ->where('vendor_id', $vendorId)->where('order_id', $order->id)->where('type', 'sale')->count();
             $this->creditWallet($order);
-            $after = VendorWalletTransaction::query()
+            $after = \App\Models\VendorWalletTransaction::query()
                 ->where('vendor_id', $vendorId)->where('order_id', $order->id)->where('type', 'sale')->count();
-            if ($after > $before) { $count++; }
+            if ($after > $before) {
+                $count++;
+            }
         }
+
         return $count;
     }
 }

@@ -1,14 +1,5 @@
 @php
-    /** @var string $status  Order status → pill class + label */
-    $map = [
-        'pending' => ['pending', 'Pending'],
-        'confirmed' => ['info', 'Confirmed'],
-        'processing' => ['info', 'Processing'],
-        'shipped' => ['pending', 'Shipped'],
-        'delivered' => ['success', 'Delivered'],
-        'cancelled' => ['danger', 'Cancelled'],
-        'returned' => ['danger', 'Returned'],
-    ];
-    [$class, $label] = $map[$status] ?? ['muted', ucfirst($status)];
+    /** @var string $status  Order status key → DB-driven name + colour (order_statuses) */
+    $__badge = app(\App\Services\OrderStatusService::class)->badge($status ?? null);
 @endphp
-<span class="pill {{ $class }}">{{ $label }}</span>
+<span class="pill st-pill" style="{{ $__badge['style'] }}"><span class="st-dot" style="background: {{ $__badge['color'] }};"></span>{{ $__badge['name'] }}</span>

@@ -82,6 +82,31 @@ class Order extends Model
         return $this->hasMany(OrderStatusLog::class)->latest();
     }
 
+    /** DB-driven status row (order_statuses.key = orders.status). */
+    public function statusRecord(): BelongsTo
+    {
+        return $this->belongsTo(OrderStatus::class, 'status', 'key');
+    }
+
+    public function statusColor(): string
+    {
+        return $this->statusRecord?->color ?: \App\Services\OrderStatusService::DEFAULT_COLOR;
+    }
+
+    /** pending | in_progress | completed | cancelled */
+    public function stateGroup(): string
+    {
+        return $this->statusRecord?->state_group ?? 'pending';
+    }
+
+    /** True when the current status sits in the completed group and counts as a sale. */
+    public function isCompletedSale(): bool
+    {
+        $record = $this->statusRecord;
+
+        return $record !== null && $record->state_group === 'completed' && (bool) $record->counts_as_sale;
+    }
+
     public function canBeCancelled(): bool
     {
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED], true);
