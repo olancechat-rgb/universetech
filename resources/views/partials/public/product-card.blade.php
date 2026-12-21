@@ -31,7 +31,7 @@
         @endif
         {{ \App\Support\ProductCard::money($product->price) }}
       </div>
-      <button class="btn-cart js-add-cart" data-name="{{ $product->name }}"
+      <button class="btn-cart js-add-cart" data-name="{{ $product->name }}" data-slug="{{ $product->slug }}"
               @if ($stock === 0) disabled title="Currently out of stock at every hub" @endif>Add to Cart</button>
     </div>
   </div>

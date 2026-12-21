@@ -6,6 +6,7 @@
   <title>@yield('title', 'Universe Tech — Computers, Laptops &amp; Gadgets in Bangladesh')</title>
   <meta name="description" content="@yield('description', 'Universe Tech — computers, laptops, components, phones and gadgets with branches across Bangladesh.')">
   <link rel="icon" type="image/svg+xml" href="{{ asset('assets/favicon.svg') }}">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   @stack('styles')
 </head>
@@ -208,9 +209,9 @@
   </div>
 
   <script>
-    /* Server-side counts (compare session; cart joins in Phase 3) — read by main.js paintBadges() */
+    /* Server-side counts (cart + compare sessions) — read by main.js paintBadges() */
     window.UT = window.UT || {};
-    window.UT.serverCounts = { cart: 0, compare: {{ count(session('compare_ids', [])) }} };
+    window.UT.serverCounts = { cart: {{ app(\App\Services\CartService::class)->countForRequest(request()) }}, compare: {{ count(session('compare_ids', [])) }} };
   </script>
   <script src="{{ asset('js/placeholder.js') }}" defer></script>
   <script src="{{ asset('js/main.js') }}" defer></script>

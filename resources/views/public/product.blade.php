@@ -190,7 +190,7 @@
             <input class="qty-input" type="text" inputmode="numeric" value="1" aria-label="Quantity">
             <button class="qty-plus" type="button" aria-label="Increase quantity">+</button>
           </div>
-          <button class="btn js-add-cart" data-name="{{ $product->name }}" type="button" @if ($stock === 0) disabled @endif>
+          <button class="btn js-add-cart" data-name="{{ $product->name }}" data-slug="{{ $product->slug }}" type="button" @if ($stock === 0) disabled @endif>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 12.2A2 2 0 0 0 9.4 18h8.9a2 2 0 0 0 2-1.6L21.5 8H6"/><circle cx="10" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/></svg>
             Add to Cart
           </button>

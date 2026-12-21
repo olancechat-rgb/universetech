@@ -115,22 +115,11 @@
     });
   }
 
-  /* ---------- 5. Cart badge + toast (localStorage) ---------- */
-  var CART_KEY = 'ut-cart-count';
-  var COMPARE_KEY = 'ut-compare-count';
-
-  function getCount(key) {
-    var v = null;
-    try { v = window.localStorage.getItem(key); } catch (e) { /* file:// may block storage */ }
-    return v === null ? 0 : (parseInt(v, 10) || 0);
-  }
-  function setCount(key, n) {
-    try { window.localStorage.setItem(key, String(n)); } catch (e) { /* ignore */ }
-  }
+  /* ---------- 5. Cart badge + toast (server cart, live POST) ---------- */
   function paintBadges() {
     var sc = window.UT && window.UT.serverCounts;
-    var cart = (sc && typeof sc.cart === 'number') ? sc.cart : getCount(CART_KEY);
-    var cmp = (sc && typeof sc.compare === 'number') ? sc.compare : getCount(COMPARE_KEY);
+    var cart = (sc && typeof sc.cart === 'number') ? sc.cart : 0;
+    var cmp = (sc && typeof sc.compare === 'number') ? sc.compare : 0;
     document.querySelectorAll('.js-cart-count').forEach(function (el) { el.textContent = cart; });
     document.querySelectorAll('.js-compare-count').forEach(function (el) { el.textContent = cmp; });
   }
@@ -153,26 +142,61 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
   };
 
+  function serverCount() {
+    var sc = window.UT && window.UT.serverCounts;
+    return (sc && typeof sc.cart === 'number') ? sc.cart : 0;
+  }
+
+  function csrfToken() {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) return meta.content;
+    var input = document.querySelector('input[name="_token"]');
+    return input ? input.value : '';
+  }
+
+  /** POST /cart/add for one product. Returns the server reply. */
+  UT.cartAdd = function (slug, qty, name) {
+    return fetch('/cart/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
+      body: JSON.stringify({ product: slug, qty: qty || 1 })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data.ok && typeof data.count === 'number' && window.UT.serverCounts) {
+        window.UT.serverCounts.cart = data.count;
+        paintBadges();
+        UT.toast(data.message || ('Added to cart: ' + (name || slug)));
+      } else {
+        UT.toast(data.message || 'Could not add to cart right now.');
+      }
+      return data;
+    })
+    .catch(function () { UT.toast('Network hiccup — please try again.'); });
+  };
+
   UT.cart = {
-    add: function (name) {
-      var n = getCount(CART_KEY) + 1;
-      setCount(CART_KEY, n);
-      paintBadges();
-      UT.toast('Added to cart: ' + name);
-    },
-    count: function () { return getCount(CART_KEY); }
+    add: function (slug, qty, name) { return UT.cartAdd(slug, qty, name); },
+    count: function () { return serverCount(); }
   };
 
   function initAddToCart() {
     document.querySelectorAll('.js-add-cart').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var name = btn.getAttribute('data-name');
-        if (!name) {
+        if (btn.disabled) return;
+        var slug = btn.getAttribute('data-slug');
+        if (!slug) {
           var card = btn.closest('.pcard');
-          var t = card && card.querySelector('.pcard-name');
-          name = t ? t.textContent.trim() : 'Item';
+          var link = card && card.querySelector('.pcard-name a');
+          slug = link ? (link.getAttribute('href') || '').split('/').pop() : null;
         }
-        UT.cart.add(name);
+        if (!slug) { UT.toast('This button is still being wired up.'); return; }
+        var qtyBox = btn.closest('.pd-info') || btn.closest('.buy-row');
+        var qtyInput = qtyBox ? qtyBox.querySelector('.qty-input') : document.querySelector('.qty-input');
+        var qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+        var name = btn.getAttribute('data-name') || slug;
+        btn.disabled = true;
+        UT.cartAdd(slug, qty, name).then(function () { btn.disabled = false; });
       });
     });
   }

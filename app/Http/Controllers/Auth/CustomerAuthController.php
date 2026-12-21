@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -42,6 +43,9 @@ class CustomerAuthController extends Controller
 
         auth('web')->login($user, $request->boolean('remember'));
 
+        // Carry the guest cart into the account
+        app(CartService::class)->mergeGuestCart($request, $user->id);
+
         return redirect()->intended(route('account.dashboard'));
     }
 
@@ -71,6 +75,9 @@ class CustomerAuthController extends Controller
         ]);
 
         auth('web')->login($user);
+
+        // Carry the guest cart into the new account
+        app(CartService::class)->mergeGuestCart($request, $user->id);
 
         return redirect()->route('account.dashboard')
             ->with('success', 'Welcome to Universe Tech, '.$user->name.'! Your account is ready.');

@@ -9,6 +9,7 @@ class Coupon extends Model
 {
     public const TYPE_PERCENT = 'percent';
     public const TYPE_FIXED = 'fixed';
+    public const TYPE_FREESHIP = 'freeship';
 
     protected $fillable = [
         'code', 'type', 'value', 'min_order_amount', 'max_discount', 'usage_limit',

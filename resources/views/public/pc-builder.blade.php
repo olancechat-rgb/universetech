@@ -174,6 +174,7 @@
                   <span class="price">{{ \App\Support\ProductCard::money($opt['product']->price) }}</span>
                   <button class="btn btn-sm" type="button"
                           data-name="{{ $opt['product']->name }}"
+                          data-slug="{{ $opt['product']->slug }}"
                           data-price="{{ (int) $opt['product']->price }}"
                           data-spec="{{ $opt['spec'] }}"
                           @if ($opt['socket']) data-socket="{{ $opt['socket'] }}" @endif
@@ -259,7 +260,7 @@
 
       stepEl.querySelectorAll('.pb-opt .btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var item = { name: btn.getAttribute('data-name'), price: parseInt(btn.getAttribute('data-price'), 10) || 0 };
+          var item = { name: btn.getAttribute('data-name'), price: parseInt(btn.getAttribute('data-price'), 10) || 0, slug: btn.getAttribute('data-slug') || null };
           ['spec', 'socket', 'ram', 'watt', 'cap'].forEach(function (attr) {
             var v = btn.getAttribute('data-' + attr);
             if (v !== null && v !== '') item[attr] = v;
@@ -367,12 +368,16 @@
     if (buildComplete) buildComplete.addEventListener('click', function () {
       var count = parseInt(sumTotal.dataset.count || '0', 10);
       if (!count) { window.UT && window.UT.toast('Pick at least one part first.'); return; }
-      var names = Object.keys(selection).map(function (k) { return selection[k].name; });
-      if (window.UT && window.UT.cart) {
-        names.forEach(function (n) { window.UT.cart.add(n); });
-        window.UT.toast('Build with ' + names.length + ' parts added to cart — checkout is one step away.');
+      var picks = Object.keys(selection).map(function (k) { return selection[k]; }).filter(function (p) { return p.slug; });
+      if (!picks.length) { window.UT && window.UT.toast('No purchasable parts selected yet.'); return; }
+      if (window.UT && window.UT.cartAdd) {
+        // sequential POSTs keep the badge count consistent
+        picks.reduce(function (chain, item) {
+          return chain.then(function () { return window.UT.cartAdd(item.slug, 1, item.name); });
+        }, Promise.resolve())
+        .then(function () { window.UT.toast('Build with ' + picks.length + ' parts added to your cart.'); });
       } else {
-        alert('Build total: ' + (sumTotal ? sumTotal.textContent : '') + '\n' + names.join('\n'));
+        alert('Build total: ' + (sumTotal ? sumTotal.textContent : '') + '\n' + picks.map(function (p) { return p.name; }).join('\n'));
       }
     });
 

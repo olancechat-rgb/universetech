@@ -2,13 +2,17 @@
 
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Auth\CustomerPasswordController;
+use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CategoryController;
+use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Public\CompareController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\OrderSuccessController;
 use App\Http\Controllers\Public\PcBuilderController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\StubPageController;
+use App\Services\CartService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -28,6 +32,21 @@ Route::get('/compare/remove/{id}', [CompareController::class, 'remove'])->name('
 Route::get('/compare/clear', [CompareController::class, 'clear'])->name('public.compare.clear');
 
 Route::get('/pc-builder', [PcBuilderController::class, 'index'])->name('public.pc-builder');
+
+/* ---------- Phase 3: cart, checkout, orders ---------- */
+Route::get('/cart', [CartController::class, 'index'])->name('public.cart.index');
+Route::post('/cart/add', [CartController::class, 'add'])->middleware('throttle:60,1')->name('public.cart.add');
+Route::post('/cart/item/{item}', [CartController::class, 'update'])->name('public.cart.update');
+Route::post('/cart/item/{item}/remove', [CartController::class, 'remove'])->name('public.cart.remove');
+Route::post('/cart/item/{item}/hub', [CartController::class, 'hub'])->name('public.cart.hub');
+Route::post('/cart/clear', [CartController::class, 'clear'])->name('public.cart.clear');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('throttle:10,1')->name('public.cart.coupon');
+Route::post('/cart/coupon/remove', [CartController::class, 'removeCoupon'])->name('public.cart.coupon.remove');
+
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('public.checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('public.checkout.store');
+
+Route::get('/order/{orderNo}', [OrderSuccessController::class, 'show'])->name('public.order.success');
 
 /* ---------- Customer auth ---------- */
 Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
@@ -50,7 +69,7 @@ Route::post('/reset-password', [CustomerPasswordController::class, 'reset'])->mi
 $stubPages = [
     // public
     'about', 'contact', 'faq', 'offers', 'blog', 'blog-post',
-    'cart', 'checkout', 'servicing', 'terms', 'privacy',
+    'servicing', 'terms', 'privacy',
     'return-policy',
     // account
     'account/orders', 'account/order-details', 'account/returns', 'account/wishlist',

@@ -126,7 +126,7 @@
                     <span class="cmp-name"><a href="{{ route('public.product.show', $product->slug) }}">{{ $product->name }}</a></span>
                     @include('partials.public.stars', ['rating' => (float) ($product->rating_avg ?? 0), 'size' => 13])
                     <span class="cmp-rate">{{ $product->reviews_count > 0 ? round((float) $product->rating_avg, 1).' · '.$product->reviews_count.' reviews' : 'No reviews yet' }}</span>
-                    <button class="btn btn-sm js-add-cart" data-name="{{ $product->name }}" type="button">Add to Cart</button>
+                    <button class="btn btn-sm js-add-cart" data-name="{{ $product->name }}" data-slug="{{ $product->slug }}" type="button">Add to Cart</button>
                     <a class="cmp-remove" href="{{ route('public.compare.remove', $product->id) }}">✕ Remove this product</a>
                   </div>
                 </th>
