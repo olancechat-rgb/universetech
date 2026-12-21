@@ -5,7 +5,7 @@
 <style>
     /* ---- page-specific: addresses ---- */
     .addr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .addr-card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(15,21,29,.05); position: relative; }
+    .addr-card { background: #fff; border: 1px solid #d9dde2; border-radius: 9px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(15,25,40,.07); position: relative; }
     .addr-card.is-default { border-color: #1e8e3e; box-shadow: 0 0 0 1px #1e8e3e inset; }
     .addr-head { display: flex; align-items: center; gap: 10px; }
     .addr-head svg { color: #1b3a57; flex: none; }
