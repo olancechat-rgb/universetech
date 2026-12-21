@@ -66,6 +66,12 @@
     .view-toggle button + button { border-left: 1px solid var(--line); }
     .view-toggle button.active { background: var(--orange-soft); color: var(--orange-600); }
 
+    /* sidebar takes 256px, so a 5-col grid leaves ~176px cards → use 4 cols and mirror the responsive steps */
+    .cat-layout .pgrid:not(.lv) { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 1200px) { .cat-layout .pgrid:not(.lv) { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .cat-layout .pgrid:not(.lv) { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .cat-layout .pgrid:not(.lv) { grid-template-columns: 1fr; } }
+
     /* list view of the grid */
     .pgrid.lv { grid-template-columns: 1fr; }
     .pgrid.lv .pcard { flex-direction: row; }
