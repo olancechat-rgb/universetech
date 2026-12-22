@@ -9,6 +9,7 @@ use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Public\CompareController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\LiveChatController;
 use App\Http\Controllers\Public\OffersController;
 use App\Http\Controllers\Public\OrderSuccessController;
 use App\Http\Controllers\Public\PageController;
@@ -91,6 +92,13 @@ Route::get('/offers', [OffersController::class, 'index'])->name('public.offers')
 
 Route::get('/servicing', [ServicingController::class, 'index'])->name('public.servicing');
 Route::post('/servicing', [ServicingController::class, 'store'])->middleware('throttle:5,1')->name('public.servicing.store');
+
+/* ---------- Phase 17: public Live Chat widget (AI auto-reply + manual staff inbox) ---------- */
+Route::prefix('livechat')->name('public.livechat.')->group(function () {
+    Route::post('/start', [LiveChatController::class, 'start'])->middleware('throttle:30,1')->name('start');
+    Route::get('/{token}/messages', [LiveChatController::class, 'messages'])->where('token', '[a-f0-9]{64}')->middleware('throttle:240,1')->name('messages');
+    Route::post('/{token}/send', [LiveChatController::class, 'send'])->where('token', '[a-f0-9]{64}')->middleware('throttle:60,1')->name('send');
+});
 
 Route::get('/{cmsPage}', [PageController::class, 'show'])
     ->where('cmsPage', 'about|terms|privacy|return-policy|faq')

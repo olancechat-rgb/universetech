@@ -76,6 +76,23 @@
             'url' => route('admin.settings'),
         ],
     ];
+
+    // Phase 17 — Live Chat menu (staff with livechat.view or livechat.manage)
+    if ($adminUser?->role?->hasPermission('livechat.view') || $adminUser?->role?->hasPermission('livechat.manage')) {
+        $lcDrop = [
+            ['Live Chat Dashboard', route('admin.livechat.index'), $r->routeIs('admin.livechat.index')],
+        ];
+        if ($adminUser?->role?->hasPermission('livechat.manage')) {
+            $lcDrop[] = ['Live Chat Settings', route('admin.livechat.settings'), $r->routeIs('admin.livechat.settings') || $r->routeIs('admin.livechat.departments*')];
+            $lcDrop[] = ['Live Chat University', route('admin.livechat.university.index'), $r->routeIs('admin.livechat.university*')];
+            $lcDrop[] = ['AI Providers', route('admin.livechat.providers'), $r->routeIs('admin.livechat.providers*')];
+        }
+        array_splice($adMenus, max(0, count($adMenus) - 1), 0, [[
+            'label' => 'Live Chat',
+            'active' => $r->routeIs('admin.livechat*'),
+            'drop' => $lcDrop,
+        ]]);
+    }
     $storeHost = parse_url(url('/'), PHP_URL_HOST) ?: 'universetech.com.bd';
 @endphp
 <header class="ad-topbar">

@@ -17,6 +17,11 @@ use App\Http\Controllers\Admin\Hr\LeaveController;
 use App\Http\Controllers\Admin\Hr\PayrollController;
 use App\Http\Controllers\Admin\Hr\SalaryComponentController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\LiveChat\DepartmentController as LiveChatDepartmentController;
+use App\Http\Controllers\Admin\LiveChat\InboxController as LiveChatInboxController;
+use App\Http\Controllers\Admin\LiveChat\ProviderController as LiveChatProviderController;
+use App\Http\Controllers\Admin\LiveChat\SettingsController as LiveChatSettingsController;
+use App\Http\Controllers\Admin\LiveChat\UniversityController as LiveChatUniversityController;
 use App\Http\Controllers\Admin\Inventory\MovementController;
 use App\Http\Controllers\Admin\Inventory\PurchaseOrderController;
 use App\Http\Controllers\Admin\Inventory\StockAdjustmentController;
@@ -413,5 +418,47 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::get('/settings/payments', [PaymentGatewayController::class, 'index'])->name('admin.settings.payments');
         Route::post('/settings/payments/{paymentGateway}', [PaymentGatewayController::class, 'update'])->whereNumber('paymentGateway')->name('admin.settings.payments.update');
         Route::post('/settings/payments/{paymentGateway}/test', [PaymentGatewayController::class, 'test'])->whereNumber('paymentGateway')->name('admin.settings.payments.test');
+    });
+
+    // Phase 17 — Live Chat: staff inbox (manual replies + AI auto-reply), settings, departments, AI providers, Live Chat University
+    Route::prefix('livechat')->name('admin.livechat.')->group(function () {
+        Route::middleware('admin.can:livechat.view,livechat.manage')->group(function () {
+            Route::get('/', [LiveChatInboxController::class, 'index'])->name('index');
+            Route::get('/conversations', [LiveChatInboxController::class, 'conversations'])->name('conversations');
+            Route::get('/conversations/{conversation}/messages', [LiveChatInboxController::class, 'messages'])->whereNumber('conversation')->name('conversations.messages');
+            Route::post('/conversations/{conversation}/reply', [LiveChatInboxController::class, 'reply'])->whereNumber('conversation')->name('conversations.reply');
+            Route::post('/conversations/{conversation}/takeover', [LiveChatInboxController::class, 'takeover'])->whereNumber('conversation')->name('conversations.takeover');
+            Route::post('/conversations/{conversation}/resume-ai', [LiveChatInboxController::class, 'resumeAi'])->whereNumber('conversation')->name('conversations.resume-ai');
+            Route::post('/conversations/{conversation}/close', [LiveChatInboxController::class, 'close'])->whereNumber('conversation')->name('conversations.close');
+            Route::post('/conversations/{conversation}/reopen', [LiveChatInboxController::class, 'reopen'])->whereNumber('conversation')->name('conversations.reopen');
+        });
+
+        Route::middleware('admin.can:livechat.manage')->group(function () {
+            Route::get('/settings', [LiveChatSettingsController::class, 'index'])->name('settings');
+            Route::post('/settings', [LiveChatSettingsController::class, 'update'])->name('settings.update');
+            Route::post('/settings/test-ai', [LiveChatSettingsController::class, 'testAi'])->name('settings.test-ai');
+
+            Route::get('/departments', [LiveChatDepartmentController::class, 'index'])->name('departments.index');
+            Route::get('/departments/create', [LiveChatDepartmentController::class, 'create'])->name('departments.create');
+            Route::post('/departments', [LiveChatDepartmentController::class, 'store'])->name('departments.store');
+            Route::get('/departments/{department}/edit', [LiveChatDepartmentController::class, 'edit'])->whereNumber('department')->name('departments.edit');
+            Route::post('/departments/{department}', [LiveChatDepartmentController::class, 'update'])->whereNumber('department')->name('departments.update');
+            Route::post('/departments/{department}/toggle', [LiveChatDepartmentController::class, 'toggle'])->whereNumber('department')->name('departments.toggle');
+            Route::delete('/departments/{department}', [LiveChatDepartmentController::class, 'destroy'])->whereNumber('department')->name('departments.destroy');
+
+            Route::get('/providers', [LiveChatProviderController::class, 'index'])->name('providers');
+            Route::post('/providers', [LiveChatProviderController::class, 'store'])->name('providers.store');
+            Route::post('/providers/{provider}', [LiveChatProviderController::class, 'update'])->whereNumber('provider')->name('providers.update');
+            Route::post('/providers/{provider}/test', [LiveChatProviderController::class, 'test'])->whereNumber('provider')->name('providers.test');
+            Route::delete('/providers/{provider}', [LiveChatProviderController::class, 'destroy'])->whereNumber('provider')->name('providers.destroy');
+
+            Route::get('/university', [LiveChatUniversityController::class, 'index'])->name('university.index');
+            Route::get('/university/create', [LiveChatUniversityController::class, 'create'])->name('university.create');
+            Route::post('/university', [LiveChatUniversityController::class, 'store'])->name('university.store');
+            Route::get('/university/{knowledge}/edit', [LiveChatUniversityController::class, 'edit'])->whereNumber('knowledge')->name('university.edit');
+            Route::post('/university/{knowledge}', [LiveChatUniversityController::class, 'update'])->whereNumber('knowledge')->name('university.update');
+            Route::post('/university/{knowledge}/toggle', [LiveChatUniversityController::class, 'toggle'])->whereNumber('knowledge')->name('university.toggle');
+            Route::delete('/university/{knowledge}', [LiveChatUniversityController::class, 'destroy'])->whereNumber('knowledge')->name('university.destroy');
+        });
     });
 });

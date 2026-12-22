@@ -19,6 +19,7 @@
         'accounts' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4z"/><path d="M4 4v14a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg>',
         'hr' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a4 4 0 0 1 0 7"/></svg>',
         'staff' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5a5.5 5.5 0 0 1 9 0"/></svg>',
+        'livechat' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.6A8.2 8.2 0 0 1 3.6 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
         'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
         'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
         'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
@@ -41,6 +42,9 @@
     $contentActive = $r->routeIs('admin.pages*') || $r->routeIs('admin.posts*') || $r->routeIs('admin.banners*') || $r->routeIs('admin.popups*');
     $supportActive = $r->routeIs('admin.inbox*') || $r->routeIs('admin.tickets*');
     $staffActive = $r->routeIs('admin.staff*') || $r->routeIs('admin.roles*');
+    $canLiveChat = $u?->role?->hasPermission('livechat.view') || $u?->role?->hasPermission('livechat.manage');
+    $liveChatActive = $r->routeIs('admin.livechat*');
+    $liveChatAwaiting = $canLiveChat ? \App\Models\ChatConversation::where('status', 'open')->where('ai_active', false)->count() : 0;
 @endphp
 <aside class="ad-sidebar">
   <div class="ad-side-title">Main Navigation Menu</div>
@@ -239,6 +243,26 @@
     <div class="ad-sub">
       <a href="{{ route('admin.staff.index') }}" class="{{ $r->routeIs('admin.staff*') ? 'active' : '' }}">Staff Members</a>
       <a href="{{ route('admin.roles.index') }}" class="{{ $r->routeIs('admin.roles*') ? 'active' : '' }}">Roles &amp; Permissions</a>
+    </div>
+  </div>
+  @endif
+
+  {{-- Live Chat (Phase 17) — staff inbox, settings, university, AI providers --}}
+  @if ($canLiveChat)
+  <div class="ad-group {{ $liveChatActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $liveChatActive ? 'active' : '' }}" type="button">
+      {!! $ic['livechat'] !!}
+      <span>Live Chat</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.livechat.index') }}" class="{{ $r->routeIs('admin.livechat.index') ? 'active' : '' }}">Live Chat Dashboard @if ($liveChatAwaiting > 0)<span class="ad-badge">{{ $liveChatAwaiting }}</span>@endif</a>
+      @if ($u?->role?->hasPermission('livechat.manage'))
+        <a href="{{ route('admin.livechat.settings') }}" class="{{ $r->routeIs('admin.livechat.settings') ? 'active' : '' }}">Live Chat Settings</a>
+        <a href="{{ route('admin.livechat.departments.index') }}" class="{{ $r->routeIs('admin.livechat.departments*') ? 'active' : '' }}">Departments &amp; AI Prompts</a>
+        <a href="{{ route('admin.livechat.university.index') }}" class="{{ $r->routeIs('admin.livechat.university*') ? 'active' : '' }}">Live Chat University</a>
+        <a href="{{ route('admin.livechat.providers') }}" class="{{ $r->routeIs('admin.livechat.providers*') ? 'active' : '' }}">AI Providers</a>
+      @endif
     </div>
   </div>
   @endif

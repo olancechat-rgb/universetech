@@ -211,6 +211,8 @@
     </a>
   </div>
 
+  @include('partials.livechat.widget')
+
   @include('partials.public.popup')
 
   <script>
