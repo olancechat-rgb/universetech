@@ -21,6 +21,9 @@ use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PopupController;
+use App\Http\Controllers\Admin\Pos\PosController;
+use App\Http\Controllers\Admin\Pos\PosSaleController;
+use App\Http\Controllers\Admin\Pos\PosShiftController;
 use App\Http\Controllers\Admin\PostAdminController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
@@ -234,6 +237,28 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::post('/suppliers/{supplier}', [SupplierController::class, 'update'])->whereNumber('supplier')->name('suppliers.update');
             Route::post('/suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])->whereNumber('supplier')->name('suppliers.toggle');
         });
+    });
+
+    // Phase 13 — POS Sales System
+    Route::prefix('pos')->name('admin.pos.')->middleware('admin.can:pos.access')->group(function () {
+        Route::get('/', [PosController::class, 'index'])->name('terminal');
+        Route::post('/shift/open', [PosController::class, 'openShift'])->name('shift.open');
+        Route::post('/shift/close', [PosController::class, 'closeShift'])->name('shift.close');
+        Route::get('/products', [PosController::class, 'products'])->name('products');
+        Route::get('/customers', [PosController::class, 'customers'])->name('customers');
+        Route::post('/sale', [PosController::class, 'completeSale'])->name('sale.complete');
+        Route::get('/holds', [PosController::class, 'holds'])->name('holds');
+        Route::post('/holds', [PosController::class, 'holdStore'])->name('holds.store');
+        Route::delete('/holds/{hold}', [PosController::class, 'holdDestroy'])->whereNumber('hold')->name('holds.destroy');
+        Route::get('/receipt/{order}', [PosController::class, 'receipt'])->name('receipt');
+
+        Route::get('/sales', [PosSaleController::class, 'index'])->name('sales');
+        Route::get('/sales/{order}/return', [PosSaleController::class, 'returnForm'])->name('sales.return');
+        Route::post('/sales/{order}/return', [PosSaleController::class, 'returnStore'])->name('sales.return.store');
+        Route::get('/sales/{order}', [PosSaleController::class, 'show'])->name('sales.show');
+
+        Route::get('/shifts', [PosShiftController::class, 'index'])->name('shifts');
+        Route::get('/shifts/{shift}', [PosShiftController::class, 'show'])->whereNumber('shift')->name('shifts.show');
     });
 
     Route::middleware('admin.can:reports.view')->group(function () {

@@ -34,11 +34,37 @@ class SettingController extends Controller
         ['key' => 'delivery_charge_outside_dhaka', 'label' => 'Delivery Charge — Outside Dhaka', 'type' => 'number', 'group' => 'finance', 'hint' => 'In the store currency.', 'min' => 0, 'step' => 1],
         ['key' => 'free_delivery_min_order', 'label' => 'Free Delivery Min Order', 'type' => 'number', 'group' => 'finance', 'hint' => '0 disables free delivery.', 'min' => 0, 'step' => 1],
         // Payment methods moved to the payment_gateways dictionary (Phase 11B) — Settings → Payment Gateways.
+
+        ['key' => 'pos_receipt_header', 'label' => 'Receipt Header', 'type' => 'textarea', 'group' => 'pos', 'hint' => 'Shop name / address lines printed at the top of the 80mm POS receipt — one line each.'],
+        ['key' => 'pos_receipt_footer', 'label' => 'Receipt Footer', 'type' => 'text', 'group' => 'pos', 'hint' => 'Small thank-you line at the bottom of the receipt.'],
+        ['key' => 'pos_return_policy', 'label' => 'Return Policy Line', 'type' => 'text', 'group' => 'pos', 'hint' => 'Printed on the receipt below the totals.'],
+        ['key' => 'pos_default_warehouse_id', 'label' => 'Default POS Warehouse', 'type' => 'select', 'group' => 'pos', 'hint' => 'Pre-selected warehouse when a cashier opens a shift (the terminal also remembers the last warehouse used).', 'options' => []],
+        ['key' => 'pos_discount_max_percent', 'label' => 'Max Discount (%)', 'type' => 'number', 'group' => 'pos', 'hint' => 'Highest discount a cashier may give on a POS sale (fixed or %). 0 = no discount allowed.', 'min' => 0, 'max' => 100, 'step' => 0.1],
+        ['key' => 'pos_auto_print', 'label' => 'Auto-print Receipt', 'type' => 'bool', 'group' => 'pos', 'hint' => 'Open the browser print dialog automatically after a sale completes.'],
+        ['key' => 'pos_allow_negative_stock', 'label' => 'Allow Negative Stock on POS Sale', 'type' => 'bool', 'group' => 'pos', 'hint' => 'Off: a POS sale is blocked when the warehouse does not have enough stock.'],
     ];
+
+    /** Editable settings with dynamic options (POS default warehouse list). */
+    private function settingsMeta(): array
+    {
+        $warehouses = \App\Models\Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'code']);
+        $options = ['' => 'Use the default warehouse flag'];
+        foreach ($warehouses as $w) {
+            $options[(string) $w->id] = $w->name.' ('.$w->code.')';
+        }
+
+        return array_map(function (array $s) use ($options): array {
+            if ($s['key'] === 'pos_default_warehouse_id') {
+                $s['options'] = $options;
+            }
+
+            return $s;
+        }, self::SETTINGS);
+    }
 
     public function index(): View
     {
-        $items = collect(self::SETTINGS)->map(fn ($s) => $s + ['value' => Setting::get($s['key'])]);
+        $items = collect($this->settingsMeta())->map(fn ($s) => $s + ['value' => Setting::get($s['key'])]);
 
         return view('admin.settings', [
             'groups' => $items->groupBy('group'),
@@ -50,7 +76,7 @@ class SettingController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $flat = collect(self::SETTINGS)->keyBy('key');
+        $flat = collect($this->settingsMeta())->keyBy('key');
 
         $rules = [];
         foreach ($flat as $key => $meta) {
@@ -84,6 +110,9 @@ class SettingController extends Controller
             }
             if ($key === 'currency_decimals') {
                 $value = (string) max(0, min(4, (int) $value));
+            }
+            if ($key === 'pos_discount_max_percent') {
+                $value = (string) max(0, min(100, (float) $value));
             }
 
             Setting::set($key, $value === '' ? null : $value, $meta['group']);

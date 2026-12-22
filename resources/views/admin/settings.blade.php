@@ -34,6 +34,8 @@
                 Currency
               @elseif ($group === 'general')
                 General &amp; Timezone
+              @elseif ($group === 'pos')
+                POS Terminal
               @else
                 {{ ucfirst($group) }}
               @endif
@@ -58,6 +60,8 @@
                   </span>
                 @elseif ($type === 'number')
                   <input class="input" type="number" name="{{ $key }}" value="{{ $current }}" min="{{ $setting['min'] ?? 0 }}" @if (isset($setting['max'])) max="{{ $setting['max'] }}" @endif step="{{ $setting['step'] ?? 1 }}" style="margin-top:4px;">
+                @elseif ($type === 'textarea')
+                  <textarea class="textarea" name="{{ $key }}" rows="3" style="margin-top:4px;min-height:84px;">{{ $current }}</textarea>
                 @elseif ($type === 'select')
                   <select class="select" name="{{ $key }}" style="margin-top:4px;">
                     @foreach ($setting['options'] as $optValue => $optLabel)

@@ -27,6 +27,10 @@ class Order extends Model
     public const PAYMENT_PAID = 'paid';
     public const PAYMENT_REFUNDED = 'refunded';
 
+    /** Sales channel (Phase 13): online storefront vs POS counter sale. */
+    public const CHANNEL_WEB = 'web';
+    public const CHANNEL_POS = 'pos';
+
     public const STATUSES = [
         self::STATUS_PENDING, self::STATUS_CONFIRMED, self::STATUS_PROCESSING,
         self::STATUS_SHIPPED, self::STATUS_DELIVERED, self::STATUS_CANCELLED, self::STATUS_RETURNED,
@@ -38,6 +42,7 @@ class Order extends Model
         'customer_name', 'customer_phone', 'customer_email',
         'ship_division', 'ship_city', 'ship_area', 'ship_address', 'ship_landmark', 'note',
         'placed_at', 'placed_by', 'ip_address',
+        'channel', 'warehouse_id', 'pos_shift_id', 'created_by',
     ];
 
     protected function casts(): array
@@ -86,6 +91,44 @@ class Order extends Model
     public function statusRecord(): BelongsTo
     {
         return $this->belongsTo(OrderStatus::class, 'status', 'key');
+    }
+
+    /* ---------------------------------------------------------- POS (Phase 13) */
+
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
+
+    public function posShift(): BelongsTo
+    {
+        return $this->belongsTo(PosShift::class);
+    }
+
+    /** Staff member (cashier) who rang up a POS sale. */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function posReturns(): HasMany
+    {
+        return $this->hasMany(PosReturn::class);
+    }
+
+    public function scopePos($query)
+    {
+        return $query->where('channel', self::CHANNEL_POS);
+    }
+
+    public function isPos(): bool
+    {
+        return $this->channel === self::CHANNEL_POS;
+    }
+
+    public function channelLabel(): string
+    {
+        return $this->isPos() ? 'POS' : 'Web';
     }
 
     public function statusColor(): string

@@ -43,7 +43,7 @@ class InventoryService
     /**
      * Apply a stock change to one warehouse × product row and write the ledger row.
      *
-     * @param  array{variant_id?: ?int, unit_cost?: float|int|string|null, reference_type?: ?string, reference_id?: ?int, note?: ?string, user_id?: ?int, occurred_at?: mixed}  $opts
+     * @param  array{variant_id?: ?int, unit_cost?: float|int|string|null, reference_type?: ?string, reference_id?: ?int, note?: ?string, user_id?: ?int, occurred_at?: mixed, allow_negative?: bool}  $opts
      *
      * @throws InventoryException when the change would push stock below zero (and negatives are off)
      */
@@ -57,6 +57,7 @@ class InventoryService
             'note' => null,
             'user_id' => null,
             'occurred_at' => null,
+            'allow_negative' => false,
         ], $opts);
 
         if ($qtyChange === 0) {
@@ -69,7 +70,7 @@ class InventoryService
             $before = (int) $row->quantity;
             $after = $before + $qtyChange;
 
-            if ($after < 0 && ! $this->allowNegative()) {
+            if ($after < 0 && ! $this->allowNegative() && empty($opts['allow_negative'])) {
                 $product = Product::withTrashed()->find($productId);
                 $name = $product?->name ?? 'product #'.$productId;
 
