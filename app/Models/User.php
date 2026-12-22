@@ -73,7 +73,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role?->key === 'admin';
+        return (bool) $this->role?->is_admin_role;
     }
 
     public function isVendor(): bool

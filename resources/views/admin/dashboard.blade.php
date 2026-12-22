@@ -90,6 +90,17 @@
     </a>
   </div>
 
+  {{-- ===== Live operations widgets (Phase 16) ===== --}}
+  <div class="ad-widgets" id="ad-widgets">
+    @foreach ($widgets as $w)
+      <a class="ad-widget ad-widget-{{ $w['tone'] }}" href="{{ $w['url'] }}" id="{{ $w['key'] }}">
+        <span class="ad-widget-label">{{ $w['label'] }}</span>
+        <b class="ad-widget-value">{{ $w['value'] }}</b>
+        <span class="ad-widget-sub">{{ $w['sub'] }}</span>
+      </a>
+    @endforeach
+  </div>
+
   {{-- ===== Row 1: Category sales table + Recent orders ===== --}}
   <div class="ad-two-col" id="ad-sales">
     <section class="ad-panel">

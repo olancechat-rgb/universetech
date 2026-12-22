@@ -166,7 +166,7 @@ class TwoFactorController extends Controller
             return null;
         }
         $user = User::query()->find($id);
-        if (! $user || $user->role?->key !== 'admin' || ! $user->is_active) {
+        if (! $user || ! $user->role?->is_admin_role || ! $user->is_active) {
             return null;
         }
 

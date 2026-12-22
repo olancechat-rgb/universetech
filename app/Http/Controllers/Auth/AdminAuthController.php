@@ -31,7 +31,7 @@ class AdminAuthController extends Controller
                 ->withInput($request->only('email'));
         }
 
-        if ($user->role?->key !== 'admin') {
+        if (! $user->role?->is_admin_role) {
             ActivityLog::log('admin.login.role_mismatch', $user->id, [], $request->ip());
 
             return back()->withErrors(['email' => 'This account has no admin access.'])

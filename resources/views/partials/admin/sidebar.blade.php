@@ -18,6 +18,7 @@
         'pos' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/><path d="M7 9h4M7 12h7"/></svg>',
         'accounts' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4z"/><path d="M4 4v14a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg>',
         'hr' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a4 4 0 0 1 0 7"/></svg>',
+        'staff' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5a5.5 5.5 0 0 1 9 0"/></svg>',
         'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
         'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
         'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
@@ -39,6 +40,7 @@
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
     $contentActive = $r->routeIs('admin.pages*') || $r->routeIs('admin.posts*') || $r->routeIs('admin.banners*') || $r->routeIs('admin.popups*');
     $supportActive = $r->routeIs('admin.inbox*') || $r->routeIs('admin.tickets*');
+    $staffActive = $r->routeIs('admin.staff*') || $r->routeIs('admin.roles*');
 @endphp
 <aside class="ad-sidebar">
   <div class="ad-side-title">Main Navigation Menu</div>
@@ -225,6 +227,21 @@
     {!! $ic['reports'] !!}
     <span>Reports &amp; Analytics</span>
   </a>
+
+  {{-- Staff & Roles (Phase 16) — only for staff whose role can view or manage staff/roles --}}
+  @if ($u?->role?->hasPermission('staff.view') || $u?->role?->hasPermission('staff.manage'))
+  <div class="ad-group {{ $staffActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $staffActive ? 'active' : '' }}" type="button">
+      {!! $ic['staff'] !!}
+      <span>Staff &amp; Roles</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.staff.index') }}" class="{{ $r->routeIs('admin.staff*') ? 'active' : '' }}">Staff Members</a>
+      <a href="{{ route('admin.roles.index') }}" class="{{ $r->routeIs('admin.roles*') ? 'active' : '' }}">Roles &amp; Permissions</a>
+    </div>
+  </div>
+  @endif
 
   {{-- Settings --}}
   <a class="ad-direct {{ $r->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ route('admin.settings') }}">

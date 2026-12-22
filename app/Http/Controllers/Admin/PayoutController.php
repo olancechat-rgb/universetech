@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\VendorPayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,14 @@ class PayoutController extends Controller
         // Accounts (Phase 14) — Dr Vendor Payable, Cr Bank.
         app(\App\Services\Accounts\LedgerService::class)->auto('payout', ['payout' => $payout->refresh()]);
 
+        ActivityLog::log('payout.paid', auth('admin')->id(), [
+            'payout_id' => $payout->id,
+            'vendor_id' => $payout->vendor_id,
+            'amount' => (float) $payout->amount,
+            'method' => $payout->method,
+            'reference' => $validated['reference'],
+        ], $request->ip());
+
         return back()->with('success', 'Payout of '.\App\Support\Money::format((float) $payout->amount).' to '.$payout->vendor->shop_name.' marked paid.');
     }
 
@@ -74,6 +83,13 @@ class PayoutController extends Controller
             'processed_by' => auth('admin')->id(),
             'processed_at' => now(),
         ]);
+
+        ActivityLog::log('payout.rejected', auth('admin')->id(), [
+            'payout_id' => $payout->id,
+            'vendor_id' => $payout->vendor_id,
+            'amount' => (float) $payout->amount,
+            'note' => $validated['note'],
+        ], $request->ip());
 
         return back()->with('success', 'Payout rejected — the vendor sees your reason and the amount returns to their balance.');
     }

@@ -123,7 +123,7 @@
     <div class="db-profile ad-profile">
       <button class="db-profile-btn" type="button" aria-haspopup="true">
         <span class="ad-avatar">{{ $adminUser?->initials() ?? 'SA' }}</span>
-        <b>Super Admin</b>
+        <b>{{ $adminUser?->role?->name ?? 'Admin' }}</b>
         <span class="caret">▾</span>
       </button>
       <div class="db-menu-drop">

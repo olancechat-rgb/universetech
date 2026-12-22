@@ -1,0 +1,90 @@
+/* ============================================================
+   Universe Tech — Staff & Roles (Phase 16)
+   Admin staff accounts, custom admin roles & permission matrix
+   ============================================================ */
+
+.stf-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stf-muted { color: #69707c; }
+.stf-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stf-dim { opacity: .6; }
+.stf-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+
+/* ---------- summary cards ---------- */
+.stf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stf-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 12px 14px; }
+.stf-card .k { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #7b8490; }
+.stf-card .v { display: block; margin-top: 3px; font-size: 21px; font-weight: 800; color: #17355c; line-height: 1.2; }
+.stf-card .v.green { color: #1c7c3c; }
+.stf-card .v.red { color: #c0392b; }
+.stf-card .v.amber { color: #9a6400; }
+.stf-card .s { display: block; margin-top: 2px; font-size: 12px; color: #8a919d; }
+
+/* ---------- staff table cells ---------- */
+.stf-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stf-avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; background: linear-gradient(135deg, #17355c, #2f6db3); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+.stf-avatar.muted { background: #e5e9ef; color: #6b7280; }
+.stf-cell b { display: block; line-height: 1.25; font-size: 13.5px; }
+.stf-cell small { display: block; color: #7b8490; font-size: 12px; margin-top: 1px; }
+.stf-self-tag { display: inline-block; font-size: 10px; font-weight: 800; background: #e8f0fe; color: #1d4ed8; border-radius: 999px; padding: 1px 6px; margin-left: 5px; text-transform: uppercase; letter-spacing: .4px; vertical-align: 1px; }
+.stf-role-cell b { display: block; font-size: 13px; }
+.stf-role-cell small { display: block; color: #7b8490; font-size: 12px; margin-top: 1px; }
+.stf-key { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; background: #f3f5f8; border: 1px solid #e4e7ec; border-radius: 5px; padding: 1px 6px; color: #4b5563; }
+.stf-chip { display: inline-block; font-size: 11px; font-weight: 600; background: #eef2f7; color: #3c4654; border-radius: 999px; padding: 1px 7px; margin: 0 3px 3px 0; }
+.stf-row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.stf-row-actions form { display: inline; }
+.btn.stf-danger { color: #b42318; border-color: #f3c6c1; }
+.btn.stf-danger:hover { background: #fef3f2; color: #912018; }
+.btn[disabled].stf-off { opacity: .4; cursor: not-allowed; }
+
+/* ---------- generated password panel ---------- */
+.stf-pwd { background: #fff; border: 1px solid #b7e3c3; border-left: 4px solid #24a148; border-radius: 9px; padding: 14px 16px; margin-bottom: 16px; }
+.stf-pwd b { font-size: 14.5px; color: #171b21; }
+.stf-pwd p { margin: 4px 0 9px; color: #5f6874; font-size: 13px; }
+.stf-pwd-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.stf-pwd-row span { font-size: 12px; color: #5f6874; }
+.stf-pwd-row code { background: #f3f9f4; border: 1px dashed #9fd3ad; border-radius: 6px; padding: 6px 11px; font-size: 15px; font-weight: 800; letter-spacing: .6px; color: #14532d; }
+
+/* ---------- staff form ---------- */
+.stf-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 18px; }
+.stf-form .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.stf-form .field.full { grid-column: 1 / -1; }
+.stf-form .field > label { font-size: 12.5px; font-weight: 700; color: #374151; }
+.stf-form .field .hint { font-size: 11.5px; color: #7b8490; }
+.stf-form .req { color: #c0392b; }
+.stf-section-title { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; margin: 4px 0 10px; }
+.stf-radio { display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border: 1px solid #e4e7ec; border-radius: 8px; cursor: pointer; font-size: 13px; background: #fff; }
+.stf-radio + .stf-radio { margin-top: 8px; }
+.stf-radio input { margin-top: 3px; }
+.stf-radio b { display: block; font-size: 13px; color: #1f2937; }
+.stf-radio small { color: #6b7280; font-size: 12px; }
+.stf-radio.is-on { border-color: #24a148; background: #f3f9f4; }
+.stf-own-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.stf-own-fields.is-hidden { display: none; }
+.stf-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1f2937; padding: 7px 0; cursor: pointer; }
+.stf-note { background: #f8fafc; border: 1px solid #e4e7ec; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: #4b5563; line-height: 1.55; }
+.stf-note.info { background: #eff6ff; border-color: #c9dcfb; color: #1e3a8a; }
+.stf-note.warn { background: #fff8eb; border-color: #f3ddb0; color: #7a4d05; }
+.stf-form-foot { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+
+/* ---------- role form: permission matrix ---------- */
+.stf-perm-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stf-perm-group { border: 1px solid #e4e7ec; border-radius: 9px; overflow: hidden; background: #fff; }
+.stf-perm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: #f6f8fa; border-bottom: 1px solid #e9edf1; font-weight: 800; font-size: 12px; color: #17355c; letter-spacing: .4px; text-transform: uppercase; }
+.stf-perm-head label { display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }
+.stf-perm-count { font-size: 11px; font-weight: 700; color: #6b7280; background: #fff; border: 1px solid #e4e7ec; border-radius: 999px; padding: 1px 7px; letter-spacing: 0; }
+.stf-perm-body { padding: 6px 12px 10px; display: flex; flex-direction: column; gap: 1px; }
+.stf-perm-item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 4px; font-size: 12.5px; cursor: pointer; border-radius: 6px; margin: 0; }
+.stf-perm-item:hover { background: #f6f8fa; }
+.stf-perm-item input { margin-top: 2px; }
+.stf-perm-item b { display: block; font-weight: 600; color: #1f2937; font-size: 12.5px; line-height: 1.35; }
+.stf-perm-item code { font-size: 11px; color: #7b8490; }
+.stf-perm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.stf-perm-bar b { font-size: 13.5px; }
+.stf-perm-bar .stf-num-txt { font-size: 12.5px; color: #4b5563; font-weight: 700; }
+.stf-link-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.stf-link-btns button { all: unset; cursor: pointer; font-size: 12px; font-weight: 700; color: #1d4ed8; padding: 2px 6px; border-radius: 5px; }
+.stf-link-btns button:hover { background: #eef4fb; }
+
+@media (max-width: 900px) {
+  .stf-form, .stf-perm-groups, .stf-own-fields { grid-template-columns: 1fr; }
+}

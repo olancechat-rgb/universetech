@@ -20,7 +20,7 @@ class TwoFactorCommand extends Command
         $email = $this->argument('email');
 
         if ($email === null) {
-            $admins = User::query()->whereHas('role', fn ($q) => $q->where('key', 'admin'))->get(['id', 'name', 'email']);
+            $admins = User::query()->whereHas('role', fn ($q) => $q->where('is_admin_role', true))->orderBy('id')->get(['id', 'name', 'email']);
             $this->table(
                 ['id', 'name', 'email', 'enrolled', 'recovery codes', 'confirmed at'],
                 $admins->map(fn ($u) => [
@@ -36,7 +36,7 @@ class TwoFactorCommand extends Command
         }
 
         $user = User::query()->where('email', $email)->first();
-        if (! $user || $user->role?->key !== 'admin') {
+        if (! $user || ! $user->role?->is_admin_role) {
             $this->error("No admin account with email {$email}.");
 
             return self::FAILURE;

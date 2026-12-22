@@ -30,7 +30,13 @@ class EnsureGuardRole
 
         $user = $auth->user();
 
-        if ($user->role?->key !== $role) {
+        // Admin console: the built-in "admin" role AND every custom admin role
+        // (roles.is_admin_role = 1, Phase 16) pass this gate. Their routes are then
+        // limited by the admin.can:<permission> middleware.
+        $roleMatches = $user->role?->key === $role
+            || ($guard === 'admin' && $role === 'admin' && (bool) $user->role?->is_admin_role);
+
+        if (! $roleMatches) {
             $auth->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

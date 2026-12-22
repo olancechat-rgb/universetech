@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Services\OrderStatusService;
@@ -82,12 +83,20 @@ class OrderController extends Controller
             'note' => ['nullable', 'string', 'max:300'],
         ]);
 
+        $from = $order->status;
         $changed = $statuses->change($order, $validated['status'], $validated['note'] ?? null, 'admin', auth('admin')->id());
         $name = $statuses->badge($validated['status'])['name'];
 
         if (! $changed) {
             return back()->with('status', 'Order '.$order->order_no.' is already '.$name.'.');
         }
+
+        ActivityLog::log('orders.status.changed', auth('admin')->id(), [
+            'order_no' => $order->order_no,
+            'from' => $from,
+            'to' => $validated['status'],
+            'note' => $validated['note'] ?? null,
+        ], $request->ip());
 
         return back()->with('success', 'Order '.$order->order_no.' moved to '.$name.'.');
     }
@@ -104,6 +113,11 @@ class OrderController extends Controller
         }
 
         $statuses->change($order, 'cancelled', 'Cancelled by admin: '.$validated['reason'], 'admin', auth('admin')->id());
+
+        ActivityLog::log('orders.cancelled', auth('admin')->id(), [
+            'order_no' => $order->order_no,
+            'reason' => $validated['reason'],
+        ], $request->ip());
 
         return back()->with('success', 'Order '.$order->order_no.' cancelled — stock restored to the hub.');
     }

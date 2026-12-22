@@ -5,14 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\ContactMessage;
+use App\Models\LeaveRequest;
 use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Payroll;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\RmaRequest;
 use App\Models\ServiceRequest;
 use App\Models\Vendor;
 use App\Models\VendorPayout;
+use App\Models\WarehouseStock;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -182,6 +188,83 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // ---- Phase 16 — live operations widgets (six small cards) -----------
+        $month = \App\Support\Clock::now()->format('Y-m');
+
+        $posTodayQ = Order::query()
+            ->where('channel', Order::CHANNEL_POS)
+            ->where('placed_at', '>=', $today)
+            ->whereNotIn('status', ['cancelled', 'returned']);
+        $posTodayCount = (clone $posTodayQ)->count();
+        $posTodaySum = (float) (clone $posTodayQ)->sum('total');
+
+        $pendingPaymentsCount = Payment::query()->where('status', Payment::STATUS_AWAITING)->count();
+
+        $lowStockRows = fn () => WarehouseStock::query()->whereHas('product');
+        $lowStockCount = $lowStockRows()->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'low_stock_threshold')->count();
+        $outStockCount = $lowStockRows()->where('quantity', '<=', 0)->count();
+
+        $pendingLeaveCount = LeaveRequest::query()->where('status', 'pending')->count();
+
+        $payroll = Payroll::query()->where('month', $month)->withCount('items')->first();
+        $payrollNet = $payroll ? (float) $payroll->items()->sum('net_pay') : 0.0;
+
+        $awaitingTransferCount = VendorPayout::query()->where('status', VendorPayout::STATUS_APPROVED)->count();
+        $awaitingTransferSum = (float) VendorPayout::query()->where('status', VendorPayout::STATUS_APPROVED)->sum('amount');
+
+        $widgets = [
+            [
+                'key' => 'widget-pending-payments',
+                'label' => 'Pending Payment Verifications',
+                'value' => number_format($pendingPaymentsCount),
+                'sub' => 'Manual payments awaiting approval',
+                'url' => route('admin.transactions', ['status' => Payment::STATUS_AWAITING]),
+                'tone' => $pendingPaymentsCount > 0 ? 'amber' : 'slate',
+            ],
+            [
+                'key' => 'widget-low-stock',
+                'label' => 'Low Stock SKUs',
+                'value' => number_format($lowStockCount + $outStockCount),
+                'sub' => $lowStockCount.' low · '.$outStockCount.' out of stock',
+                'url' => route('admin.inventory.stock', ['warehouse' => 'all', 'low' => 1]),
+                'tone' => $outStockCount > 0 ? 'red' : ($lowStockCount > 0 ? 'amber' : 'slate'),
+            ],
+            [
+                'key' => 'widget-pos-today',
+                'label' => "Today's POS Sales",
+                'value' => Money::format($posTodaySum),
+                'sub' => number_format($posTodayCount).' '.Str::plural('sale', $posTodayCount).' at the counter',
+                'url' => route('admin.pos.sales'),
+                'tone' => $posTodayCount > 0 ? 'green' : 'slate',
+            ],
+            [
+                'key' => 'widget-pending-leaves',
+                'label' => 'Pending Leave Requests',
+                'value' => number_format($pendingLeaveCount),
+                'sub' => 'Waiting for approval',
+                'url' => route('admin.hr.leave', ['status' => 'pending']),
+                'tone' => $pendingLeaveCount > 0 ? 'amber' : 'slate',
+            ],
+            [
+                'key' => 'widget-payroll',
+                'label' => 'Payroll — '.Payroll::monthLabel($payroll?->month ?? $month),
+                'value' => $payroll ? Money::format($payrollNet) : 'Not created',
+                'sub' => $payroll
+                    ? ucfirst($payroll->status).' · '.$payroll->items_count.' '.Str::plural('employee', $payroll->items_count)
+                    : 'Start this month’s payroll',
+                'url' => $payroll ? route('admin.hr.payrolls.show', $payroll) : route('admin.hr.payrolls.create'),
+                'tone' => $payroll ? ($payroll->isPaid() ? 'green' : ($payroll->isFinalized() ? 'blue' : 'amber')) : 'slate',
+            ],
+            [
+                'key' => 'widget-awaiting-transfer',
+                'label' => 'Awaiting Transfer',
+                'value' => number_format($awaitingTransferCount),
+                'sub' => Money::format($awaitingTransferSum).' approved payouts to send',
+                'url' => route('admin.payouts', ['status' => VendorPayout::STATUS_APPROVED]),
+                'tone' => $awaitingTransferCount > 0 ? 'indigo' : 'slate',
+            ],
+        ];
+
         return view('admin.dashboard', [
             'revenueToday' => $revenue($today),
             'revenueWeek' => $revenue($weekAgo),
@@ -204,6 +287,7 @@ class DashboardController extends Controller
             'byDivision' => $byDivision,
             'divMax' => $divMax,
             'topVendors' => $topVendors,
+            'widgets' => $widgets,
         ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\PaymentGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,7 @@ class PaymentGatewayController extends Controller
         $validated = $request->validate($rules);
 
         $credentials = $paymentGateway->credentials ?? [];
+        $credentialsChanged = false;
         foreach ($fields as $field) {
             $key = $field['key'];
             $input = trim((string) ($validated['cred_'.$key] ?? ''));
@@ -61,12 +63,19 @@ class PaymentGatewayController extends Controller
                 // Secrets are never echoed back: blank input keeps the saved value.
                 if ($input !== '') {
                     $credentials[$key] = $input;
+                    $credentialsChanged = true;
                 }
             } else {
+                if (($credentials[$key] ?? '') !== $input) {
+                    $credentialsChanged = true;
+                }
                 $credentials[$key] = $input;
             }
         }
         $credentials = array_filter($credentials, fn ($v): bool => $v !== null && $v !== '');
+
+        $wasEnabled = (bool) $paymentGateway->is_enabled;
+        $wasMode = $paymentGateway->mode;
 
         $paymentGateway->fill([
             'name' => $validated['name'],
@@ -78,11 +87,21 @@ class PaymentGatewayController extends Controller
             'credentials' => $credentials === [] ? null : $credentials,
         ])->save();
 
+        // Audit log — never include credential values, only what changed.
+        ActivityLog::log('settings.gateway.updated', auth('admin')->id(), [
+            'code' => $paymentGateway->code,
+            'enabled' => (bool) $paymentGateway->is_enabled,
+            'enabled_changed' => $wasEnabled !== (bool) $paymentGateway->is_enabled,
+            'mode' => $paymentGateway->mode,
+            'mode_changed' => $wasMode !== $paymentGateway->mode,
+            'credentials_changed' => $credentialsChanged,
+        ], $request->ip());
+
         return redirect()->to(route('admin.settings.payments').'#gw-'.$paymentGateway->code)
             ->with('success', $paymentGateway->name.' saved.');
     }
 
-    public function test(PaymentGateway $paymentGateway): RedirectResponse
+    public function test(Request $request, PaymentGateway $paymentGateway): RedirectResponse
     {
         $driver = $paymentGateway->driver();
         $target = redirect()->to(route('admin.settings.payments').'#gw-'.$paymentGateway->code);
@@ -96,6 +115,11 @@ class PaymentGatewayController extends Controller
         } catch (\Throwable $e) {
             $result = ['ok' => false, 'message' => $e->getMessage()];
         }
+
+        ActivityLog::log('settings.gateway.tested', auth('admin')->id(), [
+            'code' => $paymentGateway->code,
+            'ok' => (bool) ($result['ok'] ?? false),
+        ], $request->ip());
 
         return $target->with('payment_test', [
             'code' => $paymentGateway->code,

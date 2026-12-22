@@ -38,6 +38,8 @@ use App\Http\Controllers\Admin\PostAdminController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RmaController;
 use App\Http\Controllers\Admin\SettingController;
@@ -365,6 +367,37 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::post('/payrolls/{payroll}/paid', [PayrollController::class, 'paid'])->whereNumber('payroll')->name('payrolls.paid');
             Route::post('/payrolls/{payroll}/voucher', [PayrollController::class, 'voucher'])->whereNumber('payroll')->name('payrolls.voucher');
             Route::post('/payrolls/{payroll}/destroy', [PayrollController::class, 'destroy'])->whereNumber('payroll')->name('payrolls.destroy');
+        });
+    });
+
+    // Phase 16 — Staff & Roles (admin console users + custom admin roles & permissions)
+    Route::prefix('staff')->name('admin.staff.')->group(function () {
+        Route::middleware('admin.can:staff.view,staff.manage')->group(function () {
+            Route::get('/', [StaffController::class, 'index'])->name('index');
+        });
+
+        Route::middleware('admin.can:staff.manage')->group(function () {
+            Route::get('/create', [StaffController::class, 'create'])->name('create');
+            Route::post('/', [StaffController::class, 'store'])->name('store');
+            Route::get('/{staff}/edit', [StaffController::class, 'edit'])->whereNumber('staff')->name('edit');
+            Route::post('/{staff}', [StaffController::class, 'update'])->whereNumber('staff')->name('update');
+            Route::post('/{staff}/toggle', [StaffController::class, 'toggle'])->whereNumber('staff')->name('toggle');
+            Route::post('/{staff}/password', [StaffController::class, 'resetPassword'])->whereNumber('staff')->name('password');
+            Route::delete('/{staff}', [StaffController::class, 'destroy'])->whereNumber('staff')->name('destroy');
+        });
+    });
+
+    Route::prefix('roles')->name('admin.roles.')->group(function () {
+        Route::middleware('admin.can:staff.view,staff.manage')->group(function () {
+            Route::get('/', [RoleController::class, 'index'])->name('index');
+            Route::get('/{role}/edit', [RoleController::class, 'edit'])->whereNumber('role')->name('edit');
+        });
+
+        Route::middleware('admin.can:staff.manage')->group(function () {
+            Route::get('/create', [RoleController::class, 'create'])->name('create');
+            Route::post('/', [RoleController::class, 'store'])->name('store');
+            Route::post('/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('update');
+            Route::delete('/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('destroy');
         });
     });
 

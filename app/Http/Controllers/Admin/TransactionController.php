@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Payment;
 use App\Models\PaymentGateway;
 use App\Services\Payments\PaymentService;
@@ -111,6 +112,16 @@ class TransactionController extends Controller
         $done = $payments->approveManual($payment, $validated['note'] ?? null, auth('admin')->id());
         $orderNo = $payment->order?->order_no ?? '—';
 
+        if ($done) {
+            ActivityLog::log('payments.manual_approved', auth('admin')->id(), [
+                'payment_id' => $payment->id,
+                'order_no' => $orderNo,
+                'amount' => (float) $payment->amount,
+                'method' => $payment->method,
+                'note' => $validated['note'] ?? null,
+            ], $request->ip());
+        }
+
         return back()->with($done ? 'success' : 'status', $done
             ? 'Payment #'.$payment->id.' marked as paid — order '.$orderNo.' is now paid.'
             : 'Payment #'.$payment->id.' was already paid.');
@@ -132,6 +143,13 @@ class TransactionController extends Controller
         }
 
         $payments->rejectManual($payment, $validated['note'], auth('admin')->id());
+
+        ActivityLog::log('payments.manual_rejected', auth('admin')->id(), [
+            'payment_id' => $payment->id,
+            'order_no' => $payment->order?->order_no,
+            'amount' => (float) $payment->amount,
+            'note' => $validated['note'],
+        ], $request->ip());
 
         return back()->with('success', 'Payment #'.$payment->id.' rejected — the customer can submit the payment again from the payment page.');
     }

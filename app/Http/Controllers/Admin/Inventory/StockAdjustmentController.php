@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Product;
 use App\Models\StockAdjustment;
 use App\Models\Warehouse;
@@ -97,6 +98,14 @@ class StockAdjustmentController extends Controller
         } catch (InventoryException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+
+        ActivityLog::log('inventory.adjustment.posted', auth('admin')->id(), [
+            'adjustment_no' => $adjustment->adjustment_no,
+            'type' => $adjustment->type,
+            'warehouse' => $warehouse->name,
+            'lines' => $adjustment->items->count(),
+            'reason' => $adjustment->reason,
+        ], $request->ip());
 
         return redirect()->route('admin.inventory.adjustments.show', $adjustment)
             ->with('success', 'Adjustment '.$adjustment->adjustment_no.' posted — '.$adjustment->items->count().' '.\Illuminate\Support\Str::plural('line', $adjustment->items->count()).' updated at '.$warehouse->name.'.');
