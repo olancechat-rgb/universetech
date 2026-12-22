@@ -57,6 +57,7 @@
       <div><span class="k">Status</span><span class="v">{{ $voucher->statusLabel() }}{{ $voucher->voided_at ? ' — '.$voucher->voided_at->format('d M Y') : '' }}</span></div>
       <div><span class="k">Reference</span><span class="v">{{ $voucher->reference ?: '—' }}</span></div>
       <div><span class="k">Source</span><span class="v">{{ $voucher->sourceLabel() }}</span></div>
+      <div><span class="k">Branch</span><span class="v">{{ $voucher->branch?->name ?? '—' }}{{ $voucher->branch ? ' ('.$voucher->branch->code.')' : '' }}</span></div>
       <div><span class="k">Prepared by</span><span class="v">{{ $voucher->creator->name ?? 'System' }}</span></div>
       <div><span class="k">Posted at</span><span class="v">{{ $voucher->posted_at ? \App\Support\Clock::display($voucher->posted_at, 'd M Y, h:i A') : '—' }}</span></div>
     </div>

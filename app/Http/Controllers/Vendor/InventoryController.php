@@ -6,12 +6,29 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductVendorStock;
 use App\Models\VendorStockMovement;
+use App\Models\WarehouseStock;
+use App\Services\Inventory\HubStockService;
+use App\Services\Inventory\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/**
+ * Vendor portal → Hub inventory.
+ *
+ * Phase 19: the vendor hub is a real warehouse row (type = hub). Stock lives in warehouse_stock and
+ * every change goes through InventoryService::apply() — which mirrors product_vendor_stock
+ * (+ vendor_stock_movements) so the online storefront, cart and vendor portal always agree.
+ */
 class InventoryController extends Controller
 {
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly HubStockService $hubs,
+    ) {
+    }
+
     public function index(Request $request): View
     {
         $vendor = auth('vendor')->user()->vendor;
@@ -65,25 +82,42 @@ class InventoryController extends Controller
         ]);
 
         $newQty = (int) $validated['quantity'];
-        $delta = $newQty - (int) $row->quantity;
+        $note = trim((string) ($validated['note'] ?? ''));
 
-        $row->fill([
-            'quantity' => $newQty,
-            'warranty_months' => $validated['warranty_months'] ?? $row->warranty_months,
-            'low_stock_threshold' => $validated['low_stock_threshold'] ?? $row->low_stock_threshold,
-            'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : $row->is_active,
-        ])->save();
+        DB::transaction(function () use ($vendor, $row, $validated, $newQty, $note): void {
+            $hub = $this->hubs->forVendor($vendor);
+            if (! $hub) {
+                throw new \RuntimeException('Hub warehouse not found.');
+            }
 
-        if ($delta !== 0) {
-            VendorStockMovement::query()->create([
-                'product_vendor_stock_id' => $row->id,
-                'type' => 'adjustment',
-                'quantity_change' => $delta,
-                'quantity_after' => $newQty,
-                'note' => $validated['note'] ?? ('Manual adjustment by '.$vendor->shop_name),
-                'user_id' => auth('vendor')->id(),
-            ]);
-        }
+            // warehouse_stock is the source of truth — adjust the hub ledger; the mirror follows.
+            $stockRow = $this->hubs->lockRow($hub, (int) $row->product_id, $row->variant_id);
+            $delta = $newQty - (int) $stockRow->quantity;
+
+            if ($delta !== 0) {
+                $this->inventory->apply($hub, (int) $row->product_id, $delta, $delta > 0 ? 'adjustment_in' : 'adjustment_out', [
+                    'variant_id' => $row->variant_id,
+                    'reference_type' => 'vendor_stock',
+                    'reference_id' => $row->id,
+                    'note' => $note !== '' ? $note : 'Manual adjustment by '.$vendor->shop_name,
+                    'user_id' => auth('vendor')->id(),
+                ]);
+            }
+
+            $threshold = max(0, (int) ($validated['low_stock_threshold'] ?? $row->low_stock_threshold));
+
+            $row->refresh()->fill([
+                'warranty_months' => $validated['warranty_months'] ?? $row->warranty_months,
+                'low_stock_threshold' => $threshold,
+                'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : $row->is_active,
+            ])->save();
+
+            WarehouseStock::query()
+                ->where('warehouse_id', $hub->id)
+                ->where('product_id', $row->product_id)
+                ->when($row->variant_id === null, fn ($q) => $q->whereNull('variant_id'), fn ($q) => $q->where('variant_id', $row->variant_id))
+                ->update(['low_stock_threshold' => $threshold]);
+        });
 
         return back()->with('success', $row->product?->name.' stock saved — now '.$newQty.' pcs.');
     }
@@ -108,25 +142,47 @@ class InventoryController extends Controller
                 ->with('error', $product->name.' is already in your inventory — edit the row instead.');
         }
 
-        $row = ProductVendorStock::query()->create([
-            'product_id' => $product->id,
-            'vendor_id' => $vendor->id,
-            'quantity' => (int) $validated['quantity'],
-            'warranty_months' => (int) $validated['warranty_months'],
-            'low_stock_threshold' => $validated['low_stock_threshold'] ?? 5,
-            'is_active' => true,
-        ]);
+        $qty = (int) $validated['quantity'];
+        $warranty = (int) $validated['warranty_months'];
+        $threshold = max(0, (int) ($validated['low_stock_threshold'] ?? 5));
 
-        if ((int) $validated['quantity'] > 0) {
-            VendorStockMovement::query()->create([
-                'product_vendor_stock_id' => $row->id,
-                'type' => 'initial',
-                'quantity_change' => (int) $validated['quantity'],
-                'quantity_after' => (int) $validated['quantity'],
-                'note' => 'Initial stock added by '.$vendor->shop_name,
-                'user_id' => auth('vendor')->id(),
-            ]);
-        }
+        DB::transaction(function () use ($vendor, $product, $qty, $warranty, $threshold): void {
+            $hub = $this->hubs->forVendor($vendor);
+            if (! $hub) {
+                throw new \RuntimeException('Hub warehouse not found.');
+            }
+
+            if ($qty > 0) {
+                $this->inventory->apply($hub, (int) $product->id, $qty, 'adjustment_in', [
+                    'variant_id' => null,
+                    'reference_type' => 'vendor_stock',
+                    'reference_id' => null,
+                    'note' => 'Initial stock added by '.$vendor->shop_name,
+                    'user_id' => auth('vendor')->id(),
+                    'mirror_movement_type' => 'initial',
+                ]);
+            } else {
+                // Zero opening stock: make sure both ledgers carry the row (quantity 0).
+                $stockRow = $this->hubs->lockRow($hub, (int) $product->id, null);
+                $stockRow->forceFill(['low_stock_threshold' => $threshold])->save();
+
+                ProductVendorStock::query()->createOrFirst(
+                    ['product_id' => $product->id, 'vendor_id' => $vendor->id, 'variant_id' => null],
+                    ['quantity' => 0, 'low_stock_threshold' => $threshold, 'warranty_months' => $warranty, 'is_active' => true]
+                );
+            }
+
+            $row = $vendor->stockRows()->where('product_id', $product->id)->first();
+            if ($row) {
+                $row->fill(['warranty_months' => $warranty, 'low_stock_threshold' => $threshold, 'is_active' => true])->save();
+            }
+
+            WarehouseStock::query()
+                ->where('warehouse_id', $hub->id)
+                ->where('product_id', $product->id)
+                ->whereNull('variant_id')
+                ->update(['low_stock_threshold' => $threshold]);
+        });
 
         return redirect()->route('vendor.inventory')
             ->with('success', $product->name.' added to your hub inventory.');

@@ -191,6 +191,7 @@ class PurchaseOrderController extends Controller
             ->when(! $po->supplier_id, fn ($q) => $q->where('is_active', true))
             ->orderBy('name')->get(['id', 'name', 'is_active']);
         $warehouses = Warehouse::query()
+            ->where('type', '!=', 'hub') // Phase 19 — purchase orders receive into company warehouses, not vendor hubs
             ->when(! $po->warehouse_id, fn ($q) => $q->where('is_active', true))
             ->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'code', 'is_active']);
 
@@ -209,7 +210,7 @@ class PurchaseOrderController extends Controller
     {
         return $request->validate([
             'supplier_id' => ['required', 'integer', 'exists:suppliers,id'],
-            'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
+            'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('type', '!=', 'hub')],
             'expected_at' => ['nullable', 'date'],
             'discount' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'transport_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],

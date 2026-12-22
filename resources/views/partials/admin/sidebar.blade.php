@@ -16,6 +16,7 @@
         'orders' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
         'inventory' => '<svg class="ad-ico ic-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/><path d="M9 10h.01M15 10h.01"/></svg>',
         'supplychain' => '<svg class="ad-ico ic-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>',
+        'branch' => '<svg class="ad-ico ic-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-5.5 5.2M12 12l5.5 5.2"/></svg>',
         'pos' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/><path d="M7 9h4M7 12h7"/></svg>',
         'accounts' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4z"/><path d="M4 4v14a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg>',
         'hr' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a4 4 0 0 1 0 7"/></svg>',
@@ -36,6 +37,8 @@
     $inventoryActive = $r->routeIs('admin.inventory*') && ! $r->routeIs('admin.inventory.purchase-orders*');
     $supplyActive = $r->routeIs('admin.supplychain*') || $r->routeIs('admin.inventory.purchase-orders*');
     $canSupplyChain = $u?->role?->hasPermission('supplychain.view') || $u?->role?->hasPermission('supplychain.manage');
+    $branchActive = $r->routeIs('admin.branches*');
+    $canBranch = $u?->role?->hasPermission('branch.view') || $u?->role?->hasPermission('branch.manage');
     $posActive = $r->routeIs('admin.pos*');
     $accountsActive = $r->routeIs('admin.accounts*');
     $hrActive = $r->routeIs('admin.hr*');
@@ -113,6 +116,25 @@
       <a href="{{ route('admin.supplychain.payments') }}" class="{{ $r->routeIs('admin.supplychain.payments*') ? 'active' : '' }}">Supplier Payments</a>
       <a href="{{ route('admin.supplychain.reports.ledger') }}" class="{{ $r->routeIs('admin.supplychain.reports*') ? 'active' : '' }}">Supplier Ledger &amp; Ageing</a>
       <a href="{{ route('admin.inventory.purchase-orders') }}" class="{{ $r->routeIs('admin.inventory.purchase-orders*') ? 'active' : '' }}">Purchase Orders</a>
+    </div>
+  </div>
+  @endif
+
+  {{-- Branch & Hub Network (Phase 19) — directory, dashboard, stock matrix, expenses, sales, P&L --}}
+  @if ($canBranch)
+  <div class="ad-group {{ $branchActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $branchActive ? 'active' : '' }}" type="button">
+      {!! $ic['branch'] !!}
+      <span>Branch &amp; Hub Network</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.branches.dashboard') }}" class="{{ $r->routeIs('admin.branches.dashboard') ? 'active' : '' }}">Branch Dashboard</a>
+      <a href="{{ route('admin.branches.index') }}" class="{{ $r->routeIs('admin.branches.index') || $r->routeIs('admin.branches.create') || $r->routeIs('admin.branches.edit') ? 'active' : '' }}">Branches &amp; Hubs</a>
+      <a href="{{ route('admin.branches.stock') }}" class="{{ $r->routeIs('admin.branches.stock') ? 'active' : '' }}">Branch Stock Matrix</a>
+      <a href="{{ route('admin.branches.expenses') }}" class="{{ $r->routeIs('admin.branches.expenses*') ? 'active' : '' }}">Branch Expenses</a>
+      <a href="{{ route('admin.branches.reports.sales') }}" class="{{ $r->routeIs('admin.branches.reports.sales') ? 'active' : '' }}">Branch Sales</a>
+      <a href="{{ route('admin.branches.reports.pl') }}" class="{{ $r->routeIs('admin.branches.reports.pl') ? 'active' : '' }}">Branch Profit &amp; Loss</a>
     </div>
   </div>
   @endif

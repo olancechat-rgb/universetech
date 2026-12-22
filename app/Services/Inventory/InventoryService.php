@@ -23,11 +23,16 @@ use Illuminate\Support\Str;
  * a guard against negative stock (unless inventory.allow_negative_stock is on), moving-average
  * cost on inbound lines with a unit cost, and one inventory_movements ledger row per change.
  *
- * Online (web) orders keep using the vendor hub stock (product_vendor_stock) — untouched here,
- * except a stock transfer to a vendor hub which tops it up and writes a vendor_stock_movements row.
+ * Online (web) orders keep using the vendor hub stock — from Phase 19 every vendor hub is a real
+ * warehouse row (type = hub, vendor_id set): hub stock lives in warehouse_stock and is mirrored into
+ * product_vendor_stock on every change (HubStockService).
  */
 class InventoryService
 {
+    public function __construct(private readonly HubStockService $hubs)
+    {
+    }
+
     public function allowNegative(): bool
     {
         return (string) \App\Models\Setting::get('inventory.allow_negative_stock', '0') === '1';
@@ -97,6 +102,12 @@ class InventoryService
 
             $row->save();
 
+            // Phase 19 — a vendor hub is a warehouse row too: mirror the change into product_vendor_stock
+            // (+ vendor_stock_movements) so the online storefront and the vendor portal stay in step.
+            if ($warehouse->type === 'hub' && $warehouse->vendor_id) {
+                $this->hubs->mirrorFromWarehouse($warehouse, $row, $qtyChange, $type, $opts);
+            }
+
             return InventoryMovement::query()->create([
                 'warehouse_id' => $warehouse->id,
                 'product_id' => $productId,
@@ -126,10 +137,12 @@ class InventoryService
         return $this->apply($warehouse, $productId, abs($qty), $type, $opts);
     }
 
-    /** Total stock breakdown for a product: warehouses vs vendor hubs. */
+    /** Total stock breakdown for a product: own warehouses vs vendor hubs. */
     public function totalStock(Product $product): array
     {
-        $warehouse = (int) WarehouseStock::query()->where('product_id', $product->id)->sum('quantity');
+        $warehouse = (int) WarehouseStock::query()->where('product_id', $product->id)
+            ->whereHas('warehouse', fn ($q) => $q->where('type', '!=', 'hub'))
+            ->sum('quantity');
         $hub = (int) ProductVendorStock::query()->where('product_id', $product->id)->sum('quantity');
 
         return ['warehouse' => $warehouse, 'hub' => $hub, 'total' => $warehouse + $hub];
@@ -595,40 +608,18 @@ class InventoryService
         return $row;
     }
 
-    /** Top up a vendor hub's stock row from a warehouse transfer + hub movement row. */
+    /** Top up a vendor hub's stock (hub warehouse ledger + product_vendor_stock mirror) from a warehouse transfer. */
     private function receiveToVendorHub(Vendor $vendor, int $productId, ?int $variantId, int $qty, StockTransfer $t, Warehouse $from, ?int $actorId): void
     {
-        $query = ProductVendorStock::query()->where('product_id', $productId)->where('vendor_id', $vendor->id);
-        if ($variantId === null) {
-            $query->whereNull('variant_id');
-        } else {
-            $query->where('variant_id', $variantId);
+        $hub = $this->hubs->forVendor($vendor);
+        if (! $hub) {
+            return;
         }
 
-        $stock = $query->lockForUpdate()->first();
-
-        if (! $stock) {
-            $product = Product::withTrashed()->find($productId);
-            $stock = ProductVendorStock::query()->createOrFirst(
-                ['product_id' => $productId, 'vendor_id' => $vendor->id, 'variant_id' => $variantId],
-                [
-                    'quantity' => 0,
-                    'low_stock_threshold' => $this->defaultThreshold(),
-                    'warranty_months' => $product?->warranty_months ?? 12,
-                    'is_active' => true,
-                ]
-            );
-            $stock = ProductVendorStock::query()->whereKey($stock->id)->lockForUpdate()->firstOrFail();
-        }
-
-        $stock->quantity = (int) $stock->quantity + $qty;
-        $stock->save();
-
-        VendorStockMovement::query()->create([
-            'product_vendor_stock_id' => $stock->id,
-            'type' => 'transfer_in',
-            'quantity_change' => $qty,
-            'quantity_after' => (int) $stock->quantity,
+        $this->apply($hub, $productId, $qty, 'transfer_in', [
+            'variant_id' => $variantId,
+            'reference_type' => 'stock_transfer',
+            'reference_id' => $t->id,
             'note' => 'Stock transfer '.$t->transfer_no.' from '.$from->name,
             'user_id' => $actorId,
         ]);

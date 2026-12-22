@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\ActivityLog;
 use App\Models\Voucher;
+use App\Models\Warehouse;
 use App\Services\Accounts\AccountsException;
 use App\Services\Accounts\LedgerService;
 use App\Support\Clock;
@@ -28,14 +29,18 @@ class VoucherController extends Controller
         $q = trim((string) $request->query('q'));
         $from = $this->dateOr($request->query('from'), null);
         $to = $this->dateOr($request->query('to'), null);
+        $branchId = (int) $request->query('branch', 0);
 
-        $query = Voucher::query()->withCount('lines')->with('creator:id,name');
+        $query = Voucher::query()->withCount('lines')->with(['creator:id,name', 'branch:id,name,code']);
 
         if ($type !== '' && array_key_exists($type, $types)) {
             $query->where('type', $type);
         }
         if (in_array($status, [Voucher::STATUS_POSTED, Voucher::STATUS_VOID], true)) {
             $query->where('status', $status);
+        }
+        if ($branchId > 0) {
+            $query->where('branch_id', $branchId);
         }
         if ($from !== null) {
             $query->where('date', '>=', $from);
@@ -61,6 +66,8 @@ class VoucherController extends Controller
             'search' => $q,
             'from' => $from ?? '',
             'to' => $to ?? '',
+            'branchId' => $branchId,
+            'branches' => Warehouse::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'code']),
         ]);
     }
 
@@ -78,6 +85,7 @@ class VoucherController extends Controller
             'type' => $type,
             'today' => Clock::now()->format('Y-m-d'),
             'presetAccount' => (int) $request->query('account', 0),
+            'branches' => Warehouse::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'code', 'type']),
         ]);
     }
 
@@ -89,6 +97,7 @@ class VoucherController extends Controller
             'type' => ['required', Rule::in($types)],
             'date' => ['required', 'date'],
             'reference' => ['nullable', 'string', 'max:80'],
+            'branch_id' => ['nullable', 'integer', 'exists:warehouses,id'],
             'narration' => ['required', 'string', 'max:300'],
             'lines' => ['required', 'array', 'min:2'],
             'lines.*.account_id' => ['nullable', 'integer'],
@@ -127,7 +136,8 @@ class VoucherController extends Controller
                 $data['reference'] ?? null,
                 null,
                 auth('admin')->id(),
-                'manual'
+                'manual',
+                ! empty($data['branch_id']) ? (int) $data['branch_id'] : null
             );
         } catch (AccountsException $e) {
             return back()->withInput()->with('error', $e->getMessage());
@@ -140,7 +150,7 @@ class VoucherController extends Controller
 
     public function show(Voucher $voucher): View
     {
-        $voucher->load(['lines.account', 'creator:id,name', 'voidOf:id,voucher_no,date', 'reversal:id,voucher_no,void_of_id']);
+        $voucher->load(['lines.account', 'creator:id,name', 'branch:id,name,code', 'voidOf:id,voucher_no,date', 'reversal:id,voucher_no,void_of_id']);
 
         return view('admin.accounts.vouchers.show', [
             'voucher' => $voucher,

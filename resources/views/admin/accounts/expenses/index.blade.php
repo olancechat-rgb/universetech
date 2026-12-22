@@ -56,6 +56,14 @@
                 @endforeach
               </select>
             </label>
+            <label>Branch / Hub <span class="acc-muted">(optional — feeds branch P&amp;L)</span>
+              <select class="select" name="branch_id" style="margin-top:4px;">
+                <option value="">— Company-wide (no branch) —</option>
+                @foreach ($branches as $br)
+                  <option value="{{ $br->id }}" @selected((int) old('branch_id') === $br->id)>{{ $br->name }} ({{ $br->code }})</option>
+                @endforeach
+              </select>
+            </label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <label>Reference
                 <input class="input" type="text" name="reference" maxlength="80" value="{{ old('reference') }}" placeholder="Receipt / bill no" style="margin-top:4px;">
@@ -84,6 +92,12 @@
             <option value="{{ $acc->id }}" @selected($accountId === $acc->id)>{{ $acc->code }} — {{ $acc->name }}</option>
           @endforeach
         </select>
+        <select class="select" name="branch" style="max-width:170px;">
+          <option value="">Any branch / hub</option>
+          @foreach ($branches as $br)
+            <option value="{{ $br->id }}" @selected($branchId === $br->id)>{{ $br->name }}</option>
+          @endforeach
+        </select>
         <input class="input" type="date" name="from" value="{{ $from }}" style="max-width:150px;">
         <input class="input" type="date" name="to" value="{{ $to }}" style="max-width:150px;">
         <button class="btn btn-sm" type="submit">Apply</button>
@@ -96,6 +110,7 @@
               <th>Voucher</th>
               <th>Expense</th>
               <th>Paid from</th>
+              <th>Branch</th>
               <th class="acc-num">Amount</th>
             </tr>
           </thead>
@@ -116,10 +131,11 @@
                   <span class="acc-sub">{{ \Illuminate\Support\Str::limit($voucher->narration, 60) }}@if ($voucher->reference) · Ref: {{ $voucher->reference }}@endif</span>
                 </td>
                 <td>{{ $creditLine->account->name ?? '—' }}</td>
+                <td>{{ $voucher->branch?->name ?? '—' }}</td>
                 <td class="acc-num"><b>{{ \App\Support\Money::format((float) $voucher->total_amount) }}</b></td>
               </tr>
             @empty
-              <tr><td colspan="5" class="acc-empty">No expenses in this period — record one with the form.</td></tr>
+              <tr><td colspan="6" class="acc-empty">No expenses in this period — record one with the form.</td></tr>
             @endforelse
           </tbody>
         </table>

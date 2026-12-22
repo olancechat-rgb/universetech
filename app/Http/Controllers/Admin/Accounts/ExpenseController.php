@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\ActivityLog;
 use App\Models\Voucher;
+use App\Models\Warehouse;
 use App\Services\Accounts\AccountsException;
 use App\Services\Accounts\LedgerService;
 use App\Support\Clock;
@@ -28,6 +29,7 @@ class ExpenseController extends Controller
             [$from, $to] = [$to, $from];
         }
         $accountId = (int) $request->query('account', 0);
+        $branchId = (int) $request->query('branch', 0);
 
         $query = Voucher::query()
             ->where('type', 'payment')
@@ -39,8 +41,11 @@ class ExpenseController extends Controller
                     }
                 });
             })
-            ->with(['lines.account', 'creator:id,name']);
+            ->with(['lines.account', 'creator:id,name', 'branch:id,name,code']);
 
+        if ($branchId > 0) {
+            $query->where('branch_id', $branchId);
+        }
         if ($from !== '') {
             $query->where('date', '>=', $from);
         }
@@ -65,6 +70,8 @@ class ExpenseController extends Controller
             'from' => $from,
             'to' => $to,
             'accountId' => $accountId,
+            'branchId' => $branchId,
+            'branches' => Warehouse::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'code']),
             'monthTotal' => $month['total_expense'],
             'rangeTotal' => $range['total_expense'],
             'today' => Clock::now()->format('Y-m-d'),
@@ -78,6 +85,7 @@ class ExpenseController extends Controller
             'account_id' => ['required', 'integer', Rule::exists('accounts', 'id')->where('type', Account::TYPE_EXPENSE)->where('is_active', 1)],
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999'],
             'paid_from' => ['required', 'integer', Rule::exists('accounts', 'id')->where('is_active', 1)],
+            'branch_id' => ['nullable', 'integer', 'exists:warehouses,id'],
             'reference' => ['nullable', 'string', 'max:80'],
             'note' => ['nullable', 'string', 'max:250'],
         ], [
@@ -113,7 +121,8 @@ class ExpenseController extends Controller
                 $data['reference'] ?? null,
                 null,
                 auth('admin')->id(),
-                'expense'
+                'expense',
+                ! empty($data['branch_id']) ? (int) $data['branch_id'] : null
             );
         } catch (AccountsException $e) {
             return back()->withInput()->with('error', $e->getMessage());

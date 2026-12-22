@@ -58,6 +58,14 @@
           <label>Narration *
             <input class="input" type="text" name="narration" required maxlength="300" value="{{ old('narration') }}" placeholder="What is this voucher for?" style="margin-top:4px;">
           </label>
+          <label>Branch / Hub
+            <select class="select" name="branch_id" style="margin-top:4px;">
+              <option value="">— Company-wide (no branch) —</option>
+              @foreach ($branches as $br)
+                <option value="{{ $br->id }}" @selected((int) old('branch_id', (int) request()->query('branch', 0)) === $br->id)>{{ $br->name }} ({{ $br->code }})</option>
+              @endforeach
+            </select>
+          </label>
         </div>
       </div>
     </section>

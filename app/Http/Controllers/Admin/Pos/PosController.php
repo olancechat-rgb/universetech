@@ -49,7 +49,7 @@ class PosController extends Controller
         $shift = $this->openShiftFor($user->id);
 
         if (! $shift) {
-            $warehouses = Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
+            $warehouses = Warehouse::query()->where('is_active', true)->where('type', '!=', 'hub')->orderByDesc('is_default')->orderBy('name')->get();
             $configured = (int) Setting::get('pos_default_warehouse_id', 0);
             $defaultWarehouseId = $warehouses->firstWhere('id', $configured)?->id
                 ?? Warehouse::defaultWarehouse()?->id

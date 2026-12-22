@@ -48,7 +48,7 @@ class WarehouseController extends Controller
             'warehouse' => new Warehouse(['type' => 'branch', 'is_active' => true, 'is_default' => false]),
             'managers' => $this->managers(),
             'divisions' => self::DIVISIONS,
-            'types' => Warehouse::TYPES,
+            'types' => Warehouse::OWN_TYPES,
         ]);
     }
 
@@ -66,18 +66,28 @@ class WarehouseController extends Controller
         return redirect()->route('admin.inventory.warehouses')->with('success', 'Warehouse '.$warehouse->name.' ('.$warehouse->code.') created.');
     }
 
-    public function edit(Warehouse $warehouse): View
+    public function edit(Warehouse $warehouse): View|RedirectResponse
     {
+        // Phase 19 — vendor hubs are managed from Branch & Hub Network (they carry a vendor link).
+        if ($warehouse->isHub()) {
+            return redirect()->route('admin.branches.edit', $warehouse);
+        }
+
         return view('admin.inventory.warehouse-form', [
             'warehouse' => $warehouse,
             'managers' => $this->managers(),
             'divisions' => self::DIVISIONS,
-            'types' => Warehouse::TYPES,
+            'types' => Warehouse::OWN_TYPES,
         ]);
     }
 
     public function update(Request $request, Warehouse $warehouse): RedirectResponse
     {
+        if ($warehouse->isHub()) {
+            return redirect()->route('admin.branches.edit', $warehouse)
+                ->with('error', 'Vendor hubs are edited from Branches & Hubs — the hub keeps its vendor link there.');
+        }
+
         $validated = $this->validated($request, $warehouse->id);
 
         if ($warehouse->is_default && ! $validated['is_default']) {
@@ -128,7 +138,7 @@ class WarehouseController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'code' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9][A-Z0-9\-_]*$/', Rule::unique('warehouses', 'code')->ignore($ignoreId)],
-            'type' => ['required', 'string', Rule::in(array_keys(Warehouse::TYPES))],
+            'type' => ['required', 'string', Rule::in(array_keys(Warehouse::OWN_TYPES))],
             'division' => ['nullable', 'string', 'max:60'],
             'city' => ['nullable', 'string', 'max:80'],
             'area' => ['nullable', 'string', 'max:100'],

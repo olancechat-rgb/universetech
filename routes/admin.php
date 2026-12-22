@@ -6,6 +6,11 @@ use App\Http\Controllers\Admin\Accounts\ReportController as AccountReportControl
 use App\Http\Controllers\Admin\Accounts\VoucherController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\Branch\BranchController;
+use App\Http\Controllers\Admin\Branch\DashboardController as BranchDashboardController;
+use App\Http\Controllers\Admin\Branch\ExpenseController as BranchExpenseController;
+use App\Http\Controllers\Admin\Branch\ReportController as BranchReportController;
+use App\Http\Controllers\Admin\Branch\StockController as BranchStockController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -287,6 +292,27 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
 
             Route::post('/payments', [SupplyChainPaymentController::class, 'store'])->name('payments.store');
             Route::post('/payments/{payment}/void', [SupplyChainPaymentController::class, 'void'])->whereNumber('payment')->name('payments.void');
+        });
+    });
+
+    // Phase 19 — Branch & Hub Network (directory, dashboard, stock matrix, branch expenses, branch sales, branch P&L)
+    Route::prefix('branches')->name('admin.branches.')->group(function () {
+        Route::middleware('admin.can:branch.view')->group(function () {
+            Route::get('/', [BranchController::class, 'index'])->name('index');
+            Route::get('/dashboard', [BranchDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/stock', [BranchStockController::class, 'index'])->name('stock');
+            Route::get('/expenses', [BranchExpenseController::class, 'index'])->name('expenses');
+            Route::get('/reports/sales', [BranchReportController::class, 'sales'])->name('reports.sales');
+            Route::get('/reports/profit-loss', [BranchReportController::class, 'profitLoss'])->name('reports.pl');
+        });
+
+        Route::middleware('admin.can:branch.manage')->group(function () {
+            Route::get('/create', [BranchController::class, 'create'])->name('create');
+            Route::get('/{warehouse}/edit', [BranchController::class, 'edit'])->whereNumber('warehouse')->name('edit');
+            Route::post('/expenses', [BranchExpenseController::class, 'store'])->name('expenses.store');
+            Route::post('/', [BranchController::class, 'store'])->name('store');
+            Route::post('/{warehouse}/toggle', [BranchController::class, 'toggle'])->whereNumber('warehouse')->name('toggle');
+            Route::post('/{warehouse}', [BranchController::class, 'update'])->whereNumber('warehouse')->name('update');
         });
     });
 

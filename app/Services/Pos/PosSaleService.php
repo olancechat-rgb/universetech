@@ -59,6 +59,9 @@ class PosSaleService
         if (! $warehouse || ! $warehouse->is_active) {
             throw new PosException('Pick an active warehouse to open the shift.');
         }
+        if ($warehouse->isHub()) {
+            throw new PosException('POS shifts open on a branch, showroom or central warehouse — a vendor hub sells online only.');
+        }
 
         $opening = round((float) $openingCash, 2);
         if ($opening < 0) {
@@ -223,14 +226,19 @@ class PosSaleService
                 throw new PosException('The shift warehouse no longer exists.');
             }
 
-            // Stock pre-check before any write (clear, product-named message).
-            if (! $negativeAllowed) {
-                foreach ($rows as $r) {
-                    $stock = (int) (WarehouseStock::query()
-                        ->where('warehouse_id', $warehouse->id)
-                        ->where('product_id', $r['product']->id)
-                        ->whereNull('variant_id')
-                        ->value('quantity') ?? 0);
+            // Stock pre-check before any write (clear, product-named message) + cost snapshot rows
+            // (avg_cost at the moment of the sale — Phase 19 COGS snapshot).
+            $stockRows = [];
+            foreach ($rows as $r) {
+                $ws = WarehouseStock::query()
+                    ->where('warehouse_id', $warehouse->id)
+                    ->where('product_id', $r['product']->id)
+                    ->whereNull('variant_id')
+                    ->first(['id', 'quantity', 'avg_cost']);
+                $stockRows[$r['product']->id] = $ws;
+
+                if (! $negativeAllowed) {
+                    $stock = (int) ($ws->quantity ?? 0);
                     if ($stock < $r['qty']) {
                         throw new PosException(sprintf(
                             'Not enough stock of %s at %s — available %d, needed %d.',
@@ -272,8 +280,11 @@ class PosSaleService
             $order->update(['order_no' => sprintf('UT-%s-%05d', now()->format('Y'), $order->id)]);
 
             // ---- Items + warehouse stock out (sale_pos ledger) ----
+            $costTotal = 0.0;
             foreach ($rows as $r) {
                 $product = $r['product'];
+                $avgCost = $stockRows[$product->id]?->avg_cost;
+                $unitCost = $avgCost !== null ? round((float) $avgCost, 2) : null;
 
                 OrderItem::query()->create([
                     'order_id' => $order->id,
@@ -284,11 +295,14 @@ class PosSaleService
                     'name' => $product->name,
                     'model_number' => $product->model_number,
                     'unit_price' => $r['price'],
+                    'unit_cost' => $unitCost,
                     'quantity' => $r['qty'],
                     'line_total' => $r['line_total'],
                     'commission_amount' => 0,
                     'warranty_months' => (int) ($product->warranty_months ?? 0),
                 ]);
+
+                $costTotal += $r['qty'] * (float) ($unitCost ?? 0);
 
                 $this->inventory->decrease($warehouse, $product->id, $r['qty'], 'sale_pos', [
                     'reference_type' => 'order',
@@ -298,6 +312,9 @@ class PosSaleService
                     'allow_negative' => $negativeAllowed,
                 ]);
             }
+
+            // COGS snapshot (Phase 19) — qty × moving-average cost at the time of the sale.
+            $order->forceFill(['cost_amount' => round($costTotal, 2)])->save();
 
             // ---- One paid payment row per tender ----
             foreach ($tenders as $t) {

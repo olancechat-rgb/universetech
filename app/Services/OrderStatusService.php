@@ -6,11 +6,11 @@ use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
-use App\Models\ProductVendorStock;
 use App\Models\Shipment;
-use App\Models\VendorStockMovement;
 use App\Models\VendorWalletTransaction;
 use App\Notifications\OrderStatusChanged;
+use App\Services\Inventory\HubStockService;
+use App\Services\Inventory\InventoryService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -44,6 +44,12 @@ class OrderStatusService
 
     /** Per-request memo of the cached status list (the database cache store hits the DB on every read). */
     private static ?array $memo = null;
+
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly HubStockService $hubs,
+    ) {
+    }
 
     /** @return array<int, array<string, mixed>> every status (ordered), cached as plain arrays */
     public function all(): array
@@ -259,21 +265,21 @@ class OrderStatusService
         $who = in_array($actorType, ['admin', 'customer', 'vendor', 'system'], true) ? $actorType : 'system';
 
         foreach ($order->items()->get() as $item) {
-            $vendorId = $item->vendor_id ?? $order->vendor_id;
-            $stock = ProductVendorStock::query()
-                ->where('product_id', $item->product_id)
-                ->where('vendor_id', $vendorId)
-                ->lockForUpdate()
-                ->first();
-            if (! $stock) {
+            $vendorId = (int) ($item->vendor_id ?? $order->vendor_id);
+            if ($vendorId <= 0) {
                 continue;
             }
-            $stock->forceFill(['quantity' => $stock->quantity + $item->quantity])->saveQuietly();
-            VendorStockMovement::query()->create([
-                'product_vendor_stock_id' => $stock->id,
-                'type' => 'return',
-                'quantity_change' => $item->quantity,
-                'quantity_after' => $stock->quantity,
+
+            // Phase 19 — back into the vendor's hub warehouse (mirrors product_vendor_stock + vendor movement).
+            $hub = $this->hubs->forVendor($vendorId);
+            if (! $hub) {
+                continue;
+            }
+
+            $this->inventory->increase($hub, (int) $item->product_id, (int) $item->quantity, 'return_in', [
+                'variant_id' => $item->variant_id,
+                'reference_type' => 'order',
+                'reference_id' => $order->id,
                 'note' => 'Order '.$order->order_no.' cancelled by '.$who,
                 'user_id' => $actorType === 'vendor' ? null : $actorId,
             ]);

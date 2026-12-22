@@ -61,6 +61,7 @@ class LedgerService
         ?string $referenceKey = null,
         ?int $actorId = null,
         string $source = 'manual',
+        ?int $branchId = null,
     ): Voucher {
         if (! array_key_exists($type, (array) config('accounts.types'))) {
             throw new AccountsException('Unknown voucher type "'.$type.'".');
@@ -146,7 +147,7 @@ class LedgerService
             ));
         }
 
-        return DB::transaction(function () use ($clean, $type, $date, $narration, $reference, $referenceKey, $actorId, $source, $totalDebit): Voucher {
+        return DB::transaction(function () use ($clean, $type, $date, $narration, $reference, $referenceKey, $actorId, $source, $totalDebit, $branchId): Voucher {
             if ($referenceKey !== null) {
                 $existing = Voucher::query()->where('reference_key', $referenceKey)->first();
                 if ($existing) {
@@ -164,6 +165,7 @@ class LedgerService
                 'status' => Voucher::STATUS_POSTED,
                 'reference_key' => $referenceKey,
                 'source' => $source,
+                'branch_id' => $branchId !== null && $branchId > 0 ? $branchId : null,
                 'created_by' => $actorId,
                 'posted_at' => now(),
             ]);
@@ -197,7 +199,8 @@ class LedgerService
 
             return $this->post(
                 $built['lines'], $built['type'], $built['date'], $built['narration'],
-                $built['reference'] ?? null, $built['key'] ?? null, null, 'auto'
+                $built['reference'] ?? null, $built['key'] ?? null, null, 'auto',
+                isset($built['branch']) ? (int) $built['branch'] : null
             );
         } catch (\Throwable $e) {
             Log::warning('Accounts auto-post failed ['.$event.']: '.$e->getMessage());
@@ -207,7 +210,7 @@ class LedgerService
     }
 
     /**
-     * @return array{lines: array<int, array<string, mixed>>, type: string, date: string, narration: string, reference: ?string, key: ?string}|null
+     * @return array{lines: array<int, array<string, mixed>>, type: string, date: string, narration: string, reference: ?string, key: ?string, branch?: ?int}|null
      */
     private function buildAuto(string $event, array $payload): ?array
     {
@@ -245,6 +248,7 @@ class LedgerService
                     'narration' => 'POS sale '.$order->order_no.' — '.$order->customer_name,
                     'reference' => $order->order_no,
                     'key' => 'pos_sale:'.$order->id,
+                    'branch' => $order->warehouse_id ? (int) $order->warehouse_id : null,
                 ];
             }
 
@@ -272,6 +276,7 @@ class LedgerService
                     'narration' => Str::limit('POS return '.$return->return_no.($order ? ' — '.$order->order_no : '').($return->reason ? ' — '.$return->reason : ''), 290, ''),
                     'reference' => $return->return_no,
                     'key' => 'pos_return:'.$return->id,
+                    'branch' => $order && $order->warehouse_id ? (int) $order->warehouse_id : ($return->warehouse_id ? (int) $return->warehouse_id : null),
                 ];
             }
 
@@ -308,6 +313,7 @@ class LedgerService
                     'narration' => 'Payment received — '.$order->order_no.' ('.PaymentGateway::label($payment->gateway_code ?: $payment->method).')',
                     'reference' => $order->order_no,
                     'key' => $key,
+                    'branch' => $order->warehouse_id ? (int) $order->warehouse_id : null,
                 ];
             }
 
@@ -349,6 +355,7 @@ class LedgerService
                     'narration' => 'Sale delivered — '.$order->order_no.' · '.$order->customer_name,
                     'reference' => $order->order_no,
                     'key' => 'order_sale:'.$order->id,
+                    'branch' => $order->warehouse_id ? (int) $order->warehouse_id : null,
                 ];
             }
 
@@ -382,6 +389,7 @@ class LedgerService
                     'narration' => 'Refund — '.$order->order_no.' ('.PaymentGateway::label($payment->gateway_code ?: $payment->method).')',
                     'reference' => $order->order_no,
                     'key' => 'refund:'.$payment->id,
+                    'branch' => $order->warehouse_id ? (int) $order->warehouse_id : null,
                 ];
             }
 
@@ -434,6 +442,7 @@ class LedgerService
                     'narration' => 'Purchase received — '.$po->po_no.($po->supplier ? ' · '.$po->supplier->name : ''),
                     'reference' => $po->po_no,
                     'key' => $this->uniqueKey('purchase:'.$po->id),
+                    'branch' => $po->warehouse_id ? (int) $po->warehouse_id : null,
                 ];
             }
 
@@ -580,7 +589,8 @@ class LedgerService
                 $lock->voucher_no,
                 'void:'.$lock->id,
                 $actorId,
-                'void'
+                'void',
+                $lock->branch_id ? (int) $lock->branch_id : null
             );
             $reversal->forceFill(['void_of_id' => $lock->id])->save();
 

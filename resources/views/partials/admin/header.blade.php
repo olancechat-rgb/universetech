@@ -108,6 +108,22 @@
             'drop' => $scDrop,
         ]]);
     }
+    // Phase 19 — Branch & Hub Network menu (directory, dashboard, stock matrix, expenses, sales, P&L)
+    if ($adminUser?->role?->hasPermission('branch.view') || $adminUser?->role?->hasPermission('branch.manage')) {
+        $brDrop = [
+            ['Branch Dashboard', route('admin.branches.dashboard'), $r->routeIs('admin.branches.dashboard')],
+            ['Branches & Hubs', route('admin.branches.index'), $r->routeIs('admin.branches.index') || $r->routeIs('admin.branches.create') || $r->routeIs('admin.branches.edit')],
+            ['Branch Stock Matrix', route('admin.branches.stock'), $r->routeIs('admin.branches.stock')],
+            ['Branch Expenses', route('admin.branches.expenses'), $r->routeIs('admin.branches.expenses*')],
+            ['Branch Sales', route('admin.branches.reports.sales'), $r->routeIs('admin.branches.reports.sales')],
+            ['Branch Profit & Loss', route('admin.branches.reports.pl'), $r->routeIs('admin.branches.reports.pl')],
+        ];
+        array_splice($adMenus, max(0, count($adMenus) - 1), 0, [[
+            'label' => 'Branches',
+            'active' => $r->routeIs('admin.branches*'),
+            'drop' => $brDrop,
+        ]]);
+    }
     $storeHost = parse_url(url('/'), PHP_URL_HOST) ?: 'universetech.com.bd';
 @endphp
 <header class="ad-topbar">

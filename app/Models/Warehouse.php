@@ -15,6 +15,14 @@ class Warehouse extends Model
         'central' => 'Central Warehouse',
         'branch' => 'Branch',
         'showroom' => 'Showroom',
+        'hub' => 'Vendor Hub',
+    ];
+
+    /** Company-owned stock locations (everything except vendor hubs). */
+    public const OWN_TYPES = [
+        'central' => 'Central Warehouse',
+        'branch' => 'Branch',
+        'showroom' => 'Showroom',
     ];
 
     protected $fillable = [
@@ -53,6 +61,22 @@ class Warehouse extends Model
     public function typeLabel(): string
     {
         return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
+    }
+
+    /** A vendor hub is a warehouse row (type hub) bound to one vendor (Phase 19). */
+    public function isHub(): bool
+    {
+        return $this->type === 'hub';
+    }
+
+    public function scopeHubs($query)
+    {
+        return $query->where('type', 'hub');
+    }
+
+    public function scopeOwn($query)
+    {
+        return $query->where('type', '!=', 'hub');
     }
 
     /** The warehouse flagged is_default (first active one as fallback). */

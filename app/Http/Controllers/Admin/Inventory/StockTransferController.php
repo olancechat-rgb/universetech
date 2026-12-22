@@ -52,7 +52,8 @@ class StockTransferController extends Controller
 
     public function create(Request $request): View
     {
-        $warehouses = Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
+        // Phase 19 — vendor hubs have their own "transfer to hub" destination (to_vendor_id); company warehouses only here.
+        $warehouses = Warehouse::query()->where('is_active', true)->where('type', '!=', 'hub')->orderByDesc('is_default')->orderBy('name')->get();
         $default = $warehouses->firstWhere('is_default', true) ?? $warehouses->first();
         $fromId = (int) $request->query('from', $default?->id);
         $vendors = Vendor::query()->approved()->orderBy('shop_name')->get(['id', 'shop_name', 'city', 'area']);

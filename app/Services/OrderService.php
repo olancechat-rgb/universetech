@@ -7,9 +7,9 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
 use App\Models\PaymentGateway;
-use App\Models\ProductVendorStock;
 use App\Models\Vendor;
-use App\Models\VendorStockMovement;
+use App\Services\Inventory\HubStockService;
+use App\Services\Inventory\InventoryService;
 use App\Services\Payments\PaymentService;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +18,8 @@ class OrderService
     public function __construct(
         private readonly CartService $carts,
         private readonly PaymentService $payments,
+        private readonly InventoryService $inventory,
+        private readonly HubStockService $hubs,
     ) {
     }
 
@@ -42,19 +44,17 @@ class OrderService
             $commissionPct = (float) \App\Models\Setting::get('vendor_commission_percent', 7.5);
 
             // ---- Re-validate stock under lock (prices are re-read from the catalog) ----
+            // Phase 19 — hub stock lives in the hub's warehouse_stock row (the vendor hub is a warehouse).
             $rows = [];
             foreach ($items as $item) {
                 /** @var \App\Models\CartItem $item */
-                $stock = ProductVendorStock::query()
-                    ->where('product_id', $item->product_id)
-                    ->where('vendor_id', $item->vendor_id)
-                    ->lockForUpdate()
-                    ->first();
+                $hub = $this->hubs->forVendor((int) $item->vendor_id);
+                $stock = $hub ? $this->hubs->lockRow($hub, (int) $item->product_id, null) : null;
 
                 $price = (float) $item->product->price;
 
-                if (! $stock || $stock->quantity < $item->quantity) {
-                    $available = $stock?->quantity ?? 0;
+                if (! $stock || (int) $stock->quantity < $item->quantity) {
+                    $available = (int) ($stock?->quantity ?? 0);
                     throw new \InvalidArgumentException(
                         $item->product->name.': only '.$available.' pcs left at the selected hub. Please adjust your cart.'
                     );
@@ -63,6 +63,8 @@ class OrderService
                 $rows[] = [
                     'item' => $item,
                     'stock' => $stock,
+                    'hub' => $hub,
+                    'unitCost' => $stock->avg_cost !== null ? round((float) $stock->avg_cost, 2) : null,
                     'price' => $price,
                     'lineTotal' => $price * $item->quantity,
                 ];
@@ -90,12 +92,20 @@ class OrderService
             // ---- Assigned hub: the vendor fulfilling the most line items ----
             $hubId = collect($rows)->countBy(fn ($r) => $r['item']->vendor_id)->sortDesc()->keys()->first();
             $hub = Vendor::query()->find($hubId);
+            $mainHub = $rows[array_key_first($rows)]['hub'] ?? null;
+            foreach ($rows as $row) {
+                if ((int) $row['item']->vendor_id === (int) $hubId) {
+                    $mainHub = $row['hub'];
+                    break;
+                }
+            }
 
             // ---- Order ----
             $order = Order::query()->create([
                 'order_no' => 'TMP-'.uniqid(),
                 'user_id' => $cart->user_id,
                 'vendor_id' => $hubId,
+                'warehouse_id' => $mainHub?->id, // Phase 19 — the fulfilling hub's warehouse = the branch this order counts to
                 'status' => Order::STATUS_PENDING,
                 'payment_method' => $method,
                 'payment_status' => Order::PAYMENT_UNPAID,
@@ -118,7 +128,8 @@ class OrderService
 
             $order->update(['order_no' => sprintf('UT-%s-%05d', now()->format('Y'), $order->id)]);
 
-            // ---- Items + stock ----
+            // ---- Items + stock (hub warehouse ledger → mirrored into product_vendor_stock) ----
+            $costTotal = 0.0;
             foreach ($rows as $r) {
                 /** @var \App\Models\CartItem $item */
                 $item = $r['item'];
@@ -132,6 +143,7 @@ class OrderService
                     'name' => $item->product->name,
                     'model_number' => $item->product->model_number,
                     'unit_price' => $r['price'],
+                    'unit_cost' => $r['unitCost'],
                     'quantity' => $item->quantity,
                     'line_total' => $r['lineTotal'],
                     'commission_amount' => $commission,
@@ -139,21 +151,20 @@ class OrderService
                     'attributes' => $item->attributes,
                 ]);
 
-                $r['stock']->forceFill(['quantity' => $r['stock']->quantity - $item->quantity])->saveQuietly();
+                $costTotal += $item->quantity * (float) ($r['unitCost'] ?? 0);
 
-                VendorStockMovement::query()->create([
-                    'product_vendor_stock_id' => $r['stock']->id,
-                    'type' => 'sale',
-                    'quantity_change' => -$item->quantity,
-                    'quantity_after' => $r['stock']->quantity,
+                $this->inventory->decrease($r['hub'], (int) $item->product_id, (int) $item->quantity, 'sale_online', [
+                    'reference_type' => 'order',
+                    'reference_id' => $order->id,
                     'note' => 'Order '.$order->order_no,
                     'user_id' => $cart->user_id,
                 ]);
             }
 
-            // Roll the per-item commissions up to the order (platform cut)
+            // Roll the per-item commissions up to the order (platform cut) + COGS snapshot (Phase 19)
             $order->forceFill([
                 'commission_amount' => OrderItem::query()->where('order_id', $order->id)->sum('commission_amount'),
+                'cost_amount' => round($costTotal, 2),
             ])->save();
 
             // ---- Payment record (pending; manual / gateway flows continue on /pay/{orderNo}) ----

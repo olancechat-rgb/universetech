@@ -19,7 +19,7 @@ class Voucher extends Model
 
     protected $fillable = [
         'voucher_no', 'type', 'date', 'reference', 'narration', 'total_amount', 'status', 'reference_key',
-        'source', 'void_of_id', 'created_by', 'posted_at', 'voided_at',
+        'source', 'void_of_id', 'branch_id', 'created_by', 'posted_at', 'voided_at',
     ];
 
     protected function casts(): array
@@ -48,6 +48,12 @@ class Voucher extends Model
     public function voidOf(): BelongsTo
     {
         return $this->belongsTo(self::class, 'void_of_id');
+    }
+
+    /** Branch / hub this voucher is tagged to (Phase 19) — null = company-wide. */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class, 'branch_id');
     }
 
     /** The reversal voucher that voided this one (if any). */

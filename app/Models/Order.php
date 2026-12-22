@@ -38,7 +38,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_no', 'user_id', 'vendor_id', 'status', 'payment_method', 'payment_status',
-        'subtotal', 'discount', 'delivery_fee', 'total', 'coupon_code', 'commission_amount',
+        'subtotal', 'discount', 'delivery_fee', 'total', 'coupon_code', 'commission_amount', 'cost_amount',
         'customer_name', 'customer_phone', 'customer_email',
         'ship_division', 'ship_city', 'ship_area', 'ship_address', 'ship_landmark', 'note',
         'placed_at', 'placed_by', 'ip_address',
@@ -53,6 +53,7 @@ class Order extends Model
             'delivery_fee' => 'decimal:2',
             'total' => 'decimal:2',
             'commission_amount' => 'decimal:2',
+            'cost_amount' => 'decimal:2',
             'placed_at' => 'datetime',
         ];
     }
