@@ -6,6 +6,7 @@
     $pendingVendors = \App\Models\Vendor::whereIn('status', ['pending', 'under_review'])->count();
     $openRmas = \App\Models\RmaRequest::whereIn('status', ['requested', 'approved'])->count();
     $pendingPayouts = \App\Models\VendorPayout::where('status', 'requested')->count();
+    $pendingLeaves = \Illuminate\Support\Facades\Schema::hasTable('leave_requests') ? \App\Models\LeaveRequest::where('status', 'pending')->count() : 0;
     $unreadMessages = \App\Models\ContactMessage::where('is_read', false)->count();
     $openTickets = \App\Models\ServiceRequest::whereIn('status', ['new', 'in_progress'])->count();
     $awaitingPayments = \App\Models\Payment::where('status', 'awaiting_verification')->count();
@@ -16,6 +17,7 @@
         'inventory' => '<svg class="ad-ico ic-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/><path d="M9 10h.01M15 10h.01"/></svg>',
         'pos' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/><path d="M7 9h4M7 12h7"/></svg>',
         'accounts' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4z"/><path d="M4 4v14a2 2 0 0 1 2-2h13"/><path d="M9 8h6M9 12h4"/></svg>',
+        'hr' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a4 4 0 0 1 0 7"/></svg>',
         'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
         'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
         'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
@@ -31,6 +33,7 @@
     $inventoryActive = $r->routeIs('admin.inventory*');
     $posActive = $r->routeIs('admin.pos*');
     $accountsActive = $r->routeIs('admin.accounts*');
+    $hrActive = $r->routeIs('admin.hr*');
     $productsActive = $r->routeIs('admin.products*') || $r->routeIs('admin.categories*') || $r->routeIs('admin.attributes*');
     $reviewsActive = $r->routeIs('admin.reviews*');
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
@@ -120,6 +123,25 @@
       <a href="{{ route('admin.accounts.reports.pl') }}" class="{{ $r->routeIs('admin.accounts.reports.pl*') ? 'active' : '' }}">Profit &amp; Loss</a>
       <a href="{{ route('admin.accounts.reports.bs') }}" class="{{ $r->routeIs('admin.accounts.reports.bs*') ? 'active' : '' }}">Balance Sheet</a>
       <a href="{{ route('admin.accounts.reports.daybook') }}" class="{{ $r->routeIs('admin.accounts.reports.daybook*') ? 'active' : '' }}">Day Book</a>
+    </div>
+  </div>
+
+  {{-- HR Department (Phase 15) --}}
+  <div class="ad-group {{ $hrActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $hrActive ? 'active' : '' }}" type="button">
+      {!! $ic['hr'] !!}
+      <span>HR Department</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.hr.employees') }}" class="{{ $r->routeIs('admin.hr.employees*') ? 'active' : '' }}">Employees</a>
+      <a href="{{ route('admin.hr.departments') }}" class="{{ $r->routeIs('admin.hr.departments*') ? 'active' : '' }}">Departments &amp; Designations</a>
+      <a href="{{ route('admin.hr.attendance') }}" class="{{ $r->routeIs('admin.hr.attendance') ? 'active' : '' }}">Attendance Register</a>
+      <a href="{{ route('admin.hr.attendance.matrix') }}" class="{{ $r->routeIs('admin.hr.attendance.matrix*') ? 'active' : '' }}">Attendance Matrix</a>
+      <a href="{{ route('admin.hr.leave') }}" class="{{ $r->routeIs('admin.hr.leave') ? 'active' : '' }}">Leave Requests @if ($pendingLeaves > 0)<span class="ad-badge">{{ $pendingLeaves }}</span>@endif</a>
+      <a href="{{ route('admin.hr.leave-types') }}" class="{{ $r->routeIs('admin.hr.leave-types*') ? 'active' : '' }}">Leave Types</a>
+      <a href="{{ route('admin.hr.salary-components') }}" class="{{ $r->routeIs('admin.hr.salary-components*') ? 'active' : '' }}">Salary Components</a>
+      <a href="{{ route('admin.hr.payrolls') }}" class="{{ $r->routeIs('admin.hr.payrolls*') || $r->routeIs('admin.hr.payslips*') ? 'active' : '' }}">Payroll</a>
     </div>
   </div>
 

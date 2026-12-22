@@ -33,6 +33,6 @@
       <span class="page-item disabled"><a class="page-link" href="#" aria-label="Next page">Next ›</a></span>
     @endif
 
-    <span class="page-info">Page {{ $paginator->currentPage() }} of {{ $paginator->lastPage() }} · {{ number_format($paginator->total()) }} products</span>
+    <span class="page-info">Page {{ $paginator->currentPage() }} of {{ $paginator->lastPage() }} · {{ number_format($paginator->total()) }} {{ $noun ?? 'products' }}</span>
   </nav>
 @endif

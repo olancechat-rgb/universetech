@@ -56,6 +56,7 @@ class SettingController extends Controller
         ['key' => 'accounts_commission_income', 'label' => 'Vendor Commission Income', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Platform commission kept from vendor sales (available for manual vouchers).', 'options' => []],
         ['key' => 'accounts_inventory', 'label' => 'Inventory (Stock)', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Debited when purchase order goods are received.', 'options' => []],
         ['key' => 'accounts_payable', 'label' => 'Accounts Payable', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Supplier dues — credited when purchase goods are received on credit.', 'options' => []],
+        ['key' => 'accounts_salary_expense', 'label' => 'Salary Expense', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Payroll vouchers (HR → Payroll → Post voucher) debit this account.', 'options' => []],
     ];
 
     /** Editable settings with dynamic options (POS default warehouse list, accounts mapping codes). */

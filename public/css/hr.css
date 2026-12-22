@@ -1,0 +1,135 @@
+/* ============================================================
+   Universe Tech — HR Department (Phase 15)
+   Employees, attendance register & matrix, leave, salary components, payroll, payslip
+   ============================================================ */
+
+.hr-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hr-muted { color: #69707c; }
+.hr-sub { display: block; font-size: 12px; color: #8a919d; }
+.hr-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hr-neg { color: #c0392b; }
+.hr-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+.hr-empty { text-align: center; padding: 34px 16px; color: #69707c; }
+.hr-dim { opacity: .62; }
+
+/* ---------- avatar ---------- */
+.hr-avatar { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; background: linear-gradient(135deg, #17355c, #2f6db3); color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .4px; overflow: hidden; text-transform: uppercase; }
+.hr-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hr-avatar.sm { width: 28px; height: 28px; font-size: 10.5px; }
+.hr-avatar.lg { width: 76px; height: 76px; font-size: 24px; }
+.hr-emp-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hr-emp-cell b { display: block; line-height: 1.25; }
+.hr-emp-cell .hr-sub { margin-top: 1px; }
+
+/* ---------- tabs ---------- */
+.hr-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.hr-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #d7dee8; border-radius: 999px; background: #fff; color: #3c4654; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.hr-tab:hover { border-color: #9fb3cc; color: #17355c; }
+.hr-tab.active { background: #17355c; border-color: #17355c; color: #fff; }
+.hr-tab .n { font-size: 11.5px; opacity: .8; font-variant-numeric: tabular-nums; }
+
+/* ---------- summary cards ---------- */
+.hr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.hr-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 12px 14px; }
+.hr-card .k { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #7b8490; }
+.hr-card .v { display: block; margin-top: 3px; font-size: 21px; font-weight: 800; color: #17355c; line-height: 1.2; }
+.hr-card .v.green { color: #1c7c3c; }
+.hr-card .v.red { color: #c0392b; }
+.hr-card .v.amber { color: #9a6400; }
+.hr-card .s { display: block; margin-top: 2px; font-size: 12px; color: #8a919d; }
+
+/* ---------- two-column layout ---------- */
+.hr-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+.hr-stack { display: grid; gap: 16px; }
+
+/* ---------- info list (employee show / payslip meta) ---------- */
+.hr-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; }
+.hr-info .item { min-width: 0; }
+.hr-info .k { display: block; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #8a919d; }
+.hr-info .v { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; color: #1f2937; word-break: break-word; }
+
+/* ---------- legend ---------- */
+.hr-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: #55606e; margin: 0 0 10px; }
+.hr-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.hr-legend .sw { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 20px; border-radius: 5px; font-size: 10.5px; font-weight: 800; }
+
+/* tone colours shared by legend swatches + matrix cells */
+.t-present { background: #e2f4e9; color: #17703a; }
+.t-absent { background: #fde8e6; color: #b03a2e; }
+.t-late { background: #fff2d9; color: #8a5a00; }
+.t-half { background: #e4eefc; color: #1d4f91; }
+.t-leave { background: #efe7fb; color: #5b2a91; }
+.t-holiday { background: #eceff3; color: #4a5563; }
+.t-weekend { background: #f5f6f8; color: #98a1ad; }
+
+/* ---------- attendance register ---------- */
+.hr-reg-table td { vertical-align: middle; }
+.hr-reg-table .select { min-width: 108px; }
+.hr-reg-table .hr-in { width: 96px; }
+.hr-reg-table .hr-note { width: 100%; min-width: 130px; }
+.hr-reg-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+/* ---------- attendance matrix ---------- */
+.hr-matrix-wrap { overflow: auto; max-height: 74vh; border: 1px solid #e3e8ef; border-radius: 10px; background: #fff; }
+.hr-matrix { border-collapse: separate; border-spacing: 0; font-size: 11.5px; min-width: 100%; }
+.hr-matrix th, .hr-matrix td { border-bottom: 1px solid #eef1f5; border-right: 1px solid #f2f4f8; padding: 0; text-align: center; }
+.hr-matrix thead th { position: sticky; top: 0; z-index: 3; background: #f7f9fb; color: #55606e; font-weight: 800; padding: 4px 2px; font-size: 10.5px; line-height: 1.2; }
+.hr-matrix thead th.hr-wk { background: #eef1f5; color: #7b8490; }
+.hr-matrix thead th .dow { display: block; font-weight: 600; font-size: 9.5px; color: #98a1ad; text-transform: uppercase; }
+.hr-matrix th.hr-m-name, .hr-matrix td.hr-m-name { position: sticky; left: 0; z-index: 2; background: #fff; text-align: left; padding: 5px 10px; min-width: 200px; max-width: 230px; border-right: 2px solid #e3e8ef; }
+.hr-matrix thead th.hr-m-name { z-index: 4; background: #f7f9fb; }
+.hr-matrix th.hr-m-tot, .hr-matrix td.hr-m-tot { background: #fbfcfd; min-width: 32px; font-variant-numeric: tabular-nums; font-weight: 700; color: #17355c; padding: 3px 4px; border-left: 1px solid #e3e8ef; }
+.hr-matrix thead th.hr-m-sep { border-left: 2px solid #d7dee8; }
+.hr-mcell { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; border-radius: 5px; font-weight: 800; font-size: 10.5px; margin: 2px 0; }
+.hr-mcell.overlay { outline: 1px dashed currentColor; outline-offset: -2px; }
+.hr-mblank { color: #c7ced8; }
+
+/* ---------- payroll worksheet ---------- */
+.hr-totbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.hr-tot { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 10px 12px; }
+.hr-tot .k { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #7b8490; }
+.hr-tot .v { display: block; margin-top: 2px; font-size: 16.5px; font-weight: 800; color: #17355c; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hr-tot .v.green { color: #1c7c3c; }
+.hr-tot .v.red { color: #c0392b; }
+.hr-tot.primary { background: #17355c; border-color: #17355c; }
+.hr-tot.primary .k { color: #a9bcd6; }
+.hr-tot.primary .v { color: #fff; }
+
+.hr-pay-table { width: 100%; border-collapse: collapse; }
+.hr-pay-table th { text-align: left; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: #6b7480; padding: 8px 6px; border-bottom: 1px solid #e3e8ef; white-space: nowrap; }
+.hr-pay-table th.r, .hr-pay-table td.r { text-align: right; }
+.hr-pay-table td { padding: 7px 6px; border-bottom: 1px solid #f0f3f7; font-size: 13px; vertical-align: middle; }
+.hr-pay-table tr.paid td { background: #f6fbf7; }
+.hr-pay-table tfoot td { font-weight: 800; color: #17355c; border-top: 2px solid #17355c; border-bottom: none; padding-top: 10px; font-size: 13px; }
+.hr-pay-inp { width: 86px; text-align: right; font-variant-numeric: tabular-nums; padding: 5px 7px; }
+.hr-pay-note { width: 100%; min-width: 110px; padding: 5px 7px; }
+.hr-pay-amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hr-pay-amt b { color: #17355c; }
+.hr-pay-amt small { display: block; font-size: 11px; color: #8a919d; }
+.hr-pay-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+/* ---------- timeline blocks on employee profile ---------- */
+.hr-list { list-style: none; margin: 0; padding: 0; }
+.hr-list li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eef1f5; font-size: 13px; }
+.hr-list li:last-child { border-bottom: 0; }
+.hr-list .l { min-width: 0; }
+.hr-list .r { text-align: right; white-space: nowrap; color: #55606e; }
+
+/* ---------- inline add/edit rows (departments, leave types, components) ---------- */
+.hr-inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.hr-inline-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #55606e; }
+.hr-edit-row { display: none; }
+.hr-edit-row.open { display: table-row; }
+.hr-edit-row td { background: #f7f9fb; }
+.hr-edit-row form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.hr-edit-row label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: #55606e; }
+.hr-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3c4654; }
+.hr-check input { width: 15px; height: 15px; }
+
+@media (max-width: 980px) {
+  .hr-grid { grid-template-columns: 1fr; }
+  .hr-info { grid-template-columns: 1fr; }
+}
+@media print {
+  .ad-topbar, .ad-sidebar, .no-print { display: none !important; }
+}

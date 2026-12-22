@@ -26,6 +26,7 @@ return [
         'delivery_income' => ['accounts_delivery_income', '4100', 'Delivery Income'],
         'commission_income' => ['accounts_commission_income', '4200', 'Vendor Commission Income'],
         'cogs' => ['accounts_cogs', '5000', 'Cost of Goods Sold'],
+        'salary_expense' => ['accounts_salary_expense', '6010', 'Salary Expense'],
     ],
 
     // voucher type => [label, voucher_no prefix, pill class]

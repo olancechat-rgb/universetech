@@ -10,6 +10,12 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Hr\AttendanceController;
+use App\Http\Controllers\Admin\Hr\DepartmentController;
+use App\Http\Controllers\Admin\Hr\EmployeeController;
+use App\Http\Controllers\Admin\Hr\LeaveController;
+use App\Http\Controllers\Admin\Hr\PayrollController;
+use App\Http\Controllers\Admin\Hr\SalaryComponentController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\Inventory\MovementController;
 use App\Http\Controllers\Admin\Inventory\PurchaseOrderController;
@@ -295,6 +301,70 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::post('/vouchers/{voucher}/void', [VoucherController::class, 'void'])->whereNumber('voucher')->name('vouchers.void');
 
             Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        });
+    });
+
+    // Phase 15 — HR Department (employees, attendance, leave, salary components, payroll)
+    Route::prefix('hr')->name('admin.hr.')->group(function () {
+        Route::middleware('admin.can:hr.view')->group(function () {
+            Route::get('/', fn () => redirect()->route('admin.hr.employees'))->name('index');
+
+            Route::get('/employees', [EmployeeController::class, 'index'])->name('employees');
+            Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+            Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->whereNumber('employee')->name('employees.show');
+            Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->whereNumber('employee')->name('employees.edit');
+
+            Route::get('/departments', [DepartmentController::class, 'index'])->name('departments');
+
+            Route::get('/attendance', [AttendanceController::class, 'register'])->name('attendance');
+            Route::get('/attendance/matrix', [AttendanceController::class, 'matrix'])->name('attendance.matrix');
+
+            Route::get('/leave', [LeaveController::class, 'index'])->name('leave');
+            Route::get('/leave-types', [LeaveController::class, 'leaveTypes'])->name('leave-types');
+
+            Route::get('/salary-components', [SalaryComponentController::class, 'index'])->name('salary-components');
+
+            Route::get('/payrolls', [PayrollController::class, 'index'])->name('payrolls');
+            Route::get('/payrolls/create', [PayrollController::class, 'create'])->name('payrolls.create');
+            Route::get('/payrolls/{payroll}', [PayrollController::class, 'show'])->whereNumber('payroll')->name('payrolls.show');
+            Route::get('/payslips/{payrollItem}', [PayrollController::class, 'payslip'])->whereNumber('payrollItem')->name('payslips.show');
+        });
+
+        Route::middleware('admin.can:hr.manage')->group(function () {
+            Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
+            Route::post('/employees/{employee}', [EmployeeController::class, 'update'])->whereNumber('employee')->name('employees.update');
+            Route::post('/employees/{employee}/toggle', [EmployeeController::class, 'toggle'])->whereNumber('employee')->name('employees.toggle');
+
+            Route::post('/departments', [DepartmentController::class, 'storeDepartment'])->name('departments.store');
+            Route::post('/departments/{department}', [DepartmentController::class, 'updateDepartment'])->whereNumber('department')->name('departments.update');
+            Route::post('/departments/{department}/toggle', [DepartmentController::class, 'toggleDepartment'])->whereNumber('department')->name('departments.toggle');
+
+            Route::post('/designations', [DepartmentController::class, 'storeDesignation'])->name('designations.store');
+            Route::post('/designations/{designation}', [DepartmentController::class, 'updateDesignation'])->whereNumber('designation')->name('designations.update');
+            Route::post('/designations/{designation}/toggle', [DepartmentController::class, 'toggleDesignation'])->whereNumber('designation')->name('designations.toggle');
+
+            Route::post('/attendance', [AttendanceController::class, 'saveDaily'])->name('attendance.save');
+
+            Route::post('/leave', [LeaveController::class, 'store'])->name('leave.store');
+            Route::post('/leave/{leaveRequest}/approve', [LeaveController::class, 'approve'])->whereNumber('leaveRequest')->name('leave.approve');
+            Route::post('/leave/{leaveRequest}/reject', [LeaveController::class, 'reject'])->whereNumber('leaveRequest')->name('leave.reject');
+            Route::post('/leave/{leaveRequest}/cancel', [LeaveController::class, 'cancel'])->whereNumber('leaveRequest')->name('leave.cancel');
+
+            Route::post('/leave-types', [LeaveController::class, 'storeLeaveType'])->name('leave-types.store');
+            Route::post('/leave-types/{leaveType}', [LeaveController::class, 'updateLeaveType'])->whereNumber('leaveType')->name('leave-types.update');
+            Route::post('/leave-types/{leaveType}/toggle', [LeaveController::class, 'toggleLeaveType'])->whereNumber('leaveType')->name('leave-types.toggle');
+
+            Route::post('/salary-components', [SalaryComponentController::class, 'store'])->name('salary-components.store');
+            Route::post('/salary-components/{salaryComponent}', [SalaryComponentController::class, 'update'])->whereNumber('salaryComponent')->name('salary-components.update');
+            Route::post('/salary-components/{salaryComponent}/toggle', [SalaryComponentController::class, 'toggle'])->whereNumber('salaryComponent')->name('salary-components.toggle');
+
+            Route::post('/payrolls', [PayrollController::class, 'store'])->name('payrolls.store');
+            Route::post('/payrolls/{payroll}/save', [PayrollController::class, 'save'])->whereNumber('payroll')->name('payrolls.save');
+            Route::post('/payrolls/{payroll}/recalculate', [PayrollController::class, 'recalculate'])->whereNumber('payroll')->name('payrolls.recalculate');
+            Route::post('/payrolls/{payroll}/finalize', [PayrollController::class, 'finalize'])->whereNumber('payroll')->name('payrolls.finalize');
+            Route::post('/payrolls/{payroll}/paid', [PayrollController::class, 'paid'])->whereNumber('payroll')->name('payrolls.paid');
+            Route::post('/payrolls/{payroll}/voucher', [PayrollController::class, 'voucher'])->whereNumber('payroll')->name('payrolls.voucher');
+            Route::post('/payrolls/{payroll}/destroy', [PayrollController::class, 'destroy'])->whereNumber('payroll')->name('payrolls.destroy');
         });
     });
 

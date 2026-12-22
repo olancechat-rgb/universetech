@@ -6,6 +6,8 @@ use App\Models\Account;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentGateway;
+use App\Models\Payroll;
+use App\Models\PayrollItem;
 use App\Models\PurchaseOrder;
 use App\Models\Setting;
 use App\Models\VendorPayout;
@@ -431,6 +433,54 @@ class LedgerService
                     'narration' => 'Purchase received — '.$po->po_no.($po->supplier ? ' · '.$po->supplier->name : ''),
                     'reference' => $po->po_no,
                     'key' => $this->uniqueKey('purchase:'.$po->id),
+                ];
+            }
+
+            /* ---------------------------------------------------------- payroll paid (HR, Phase 15): Dr Salary Expense, Cr Cash / Bank */
+            case 'payroll': {
+                $payroll = $payload['payroll'] ?? null;
+                if (! $payroll instanceof Payroll) {
+                    return null;
+                }
+                $items = PayrollItem::query()->where('payroll_id', $payroll->id)->whereNotNull('paid_at')->get();
+                if ($items->isEmpty()) {
+                    return null;
+                }
+                $cash = 0.0;
+                $bank = 0.0;
+                foreach ($items as $item) {
+                    $net = round((float) $item->net_pay, 2);
+                    if ($net <= 0) {
+                        continue;
+                    }
+                    if ($item->payment_method === 'cash') {
+                        $cash += $net;
+                    } else {
+                        $bank += $net; // bank transfer + bKash go through the bank account
+                    }
+                }
+                $cash = round($cash, 2);
+                $bank = round($bank, 2);
+                $total = round($cash + $bank, 2);
+                if ($total <= 0) {
+                    return null;
+                }
+
+                $lines = [$this->ln($this->accountFor('salary_expense'), $total, 0, 'Salary — '.Payroll::monthLabel((string) $payroll->month))];
+                if ($cash > 0) {
+                    $lines[] = $this->ln($this->accountFor('cash'), 0, $cash, 'Salary paid in cash');
+                }
+                if ($bank > 0) {
+                    $lines[] = $this->ln($this->accountFor('bank'), 0, $bank, 'Salary paid by bank / bKash');
+                }
+
+                return [
+                    'lines' => $lines,
+                    'type' => 'payment',
+                    'date' => $today,
+                    'narration' => 'Salary payroll — '.$payroll->title.' ('.Payroll::monthLabel((string) $payroll->month).')',
+                    'reference' => $payroll->month,
+                    'key' => 'payroll:'.$payroll->id,
                 ];
             }
         }
