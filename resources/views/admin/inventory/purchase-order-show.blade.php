@@ -44,6 +44,7 @@
   <div class="inv-facts" style="margin-bottom:16px;">
     <div class="inv-fact"><span class="k">Order total</span><span class="v">{{ \App\Support\ProductCard::money($po->total) }}</span></div>
     <div class="inv-fact"><span class="k">Received</span><span class="v">{{ number_format($received) }} / {{ number_format($ordered) }} <span style="font-size:12px;font-weight:600;color:#7b8490;">units</span></span></div>
+    <div class="inv-fact"><span class="k">Billed</span><span class="v">{{ \App\Support\ProductCard::money($billedTotal) }} <span style="font-size:12px;font-weight:600;color:#7b8490;">of {{ \App\Support\ProductCard::money($receivedValue) }} received</span></span></div>
     <div class="inv-fact"><span class="k">Paid</span><span class="v">{{ \App\Support\ProductCard::money($po->paid_amount) }}</span></div>
     <div class="inv-fact"><span class="k">Balance due</span><span class="v" style="{{ $po->balanceDue() > 0 ? 'color:#b42318;' : 'color:#15803d;' }}">{{ \App\Support\ProductCard::money($po->balanceDue()) }}</span></div>
   </div>
@@ -138,6 +139,93 @@
         </section>
       @endif
 
+      @if ($received > 0 || $bills->isNotEmpty())
+        @php $dueBill = $bills->first(fn ($b) => $b->dueAmount() > 0.004); @endphp
+        <section class="db-panel" id="supplier-billing">
+          <div class="db-panel-head">
+            <h2>Supplier Bill &amp; Payments</h2>
+            <div class="inv-head-actions">
+              @if ($dueBill)
+                <a class="btn btn-ghost btn-sm" href="{{ route('admin.supplychain.payments.create', ['supplier_id' => $po->supplier_id, 'bill_id' => $dueBill->id]) }}">Record Payment</a>
+              @endif
+              @if ($unbilled > 0.004)
+                <a class="btn btn-orange btn-sm" href="{{ route('admin.supplychain.bills.create', ['po' => $po->id]) }}">+ Create Bill — {{ \App\Support\ProductCard::money($unbilled) }}</a>
+              @endif
+            </div>
+          </div>
+          <div class="db-panel-body">
+            <div class="inv-chips" style="margin-bottom:12px;">
+              <span class="inv-chip">Received value <b>{{ \App\Support\ProductCard::money($receivedValue) }}</b></span>
+              <span class="inv-chip">Billed <b>{{ \App\Support\ProductCard::money($billedTotal) }}</b></span>
+              <span class="inv-chip out">Unbilled <b>{{ \App\Support\ProductCard::money($unbilled) }}</b></span>
+              <span class="inv-chip">Paid to supplier <b>{{ \App\Support\ProductCard::money($po->paid_amount) }}</b></span>
+            </div>
+            @if ($bills->isEmpty())
+              <div class="inv-note-box">{{ $received > 0 ? 'No supplier bill recorded yet. Bill the value of the goods already received so it shows up in the supplier ledger, due list and ageing report.' : 'Nothing has been received yet — a bill can only be made for goods received against this purchase order.' }}</div>
+            @else
+              <div class="db-table-wrap">
+                <table class="db-table">
+                  <thead>
+                    <tr>
+                      <th>Bill</th>
+                      <th>Bill date</th>
+                      <th>Due date</th>
+                      <th class="num">Amount</th>
+                      <th class="num">Paid</th>
+                      <th class="num">Due</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach ($bills as $bill)
+                      <tr>
+                        <td><a href="{{ route('admin.supplychain.bills', ['q' => $bill->bill_no]) }}"><b class="inv-mono">{{ $bill->bill_no }}</b></a></td>
+                        <td>{{ $bill->bill_date?->format('d M Y') }}</td>
+                        <td>{{ $bill->due_date?->format('d M Y') ?? '—' }}</td>
+                        <td class="num">{{ \App\Support\ProductCard::money($bill->amount) }}</td>
+                        <td class="num">{{ \App\Support\ProductCard::money($bill->paid_amount) }}</td>
+                        <td class="num"><b style="{{ $bill->dueAmount() > 0 ? 'color:#b42318;' : 'color:#15803d;' }}">{{ \App\Support\ProductCard::money($bill->dueAmount()) }}</b></td>
+                        <td><span class="pill {{ $bill->statusClass() }}">{{ $bill->statusLabel() }}</span></td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
+            @endif
+            @if ($payments->isNotEmpty())
+              <div class="db-table-wrap" style="margin-top:12px;">
+                <table class="db-table">
+                  <thead>
+                    <tr>
+                      <th>Payment</th>
+                      <th>Date</th>
+                      <th>Bill</th>
+                      <th>Method</th>
+                      <th class="num">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach ($payments as $payment)
+                      <tr>
+                        <td><span class="inv-mono">{{ $payment->payment_no }}</span></td>
+                        <td>{{ $payment->date?->format('d M Y') }}</td>
+                        <td>{{ $payment->bill?->bill_no ?? '—' }}</td>
+                        <td>{{ $payment->methodLabel() }}</td>
+                        <td class="num">{{ \App\Support\ProductCard::money($payment->amount) }}</td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
+            @endif
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;">
+              <span class="inv-hint">Received goods post <b>Dr Inventory / Cr Accounts Payable (supplier)</b>. Recording the bill adds it to the supplier's due list; payments go through Supply Chain → Supplier Payments and post <b>Dr Accounts Payable / Cr Cash-Bank</b>.</span>
+              <a class="btn btn-ghost btn-sm" href="{{ route('admin.supplychain.suppliers.show', ['supplier' => $po->supplier_id, 'tab' => 'ledger']) }}">Open Supplier Ledger</a>
+            </div>
+          </div>
+        </section>
+      @endif
+
       @if ($movements->isNotEmpty())
         <section class="db-panel">
           <div class="db-panel-head">
@@ -206,7 +294,7 @@
             <li><span class="k">Paid</span><span class="v">{{ \App\Support\ProductCard::money($po->paid_amount) }}</span></li>
             <li><span class="k">Balance due</span><span class="v" style="{{ $po->balanceDue() > 0 ? 'color:#b42318;font-weight:700;' : 'color:#15803d;font-weight:700;' }}">{{ \App\Support\ProductCard::money($po->balanceDue()) }}</span></li>
           </ul>
-          <a class="btn btn-ghost btn-sm btn-block" href="{{ route('admin.inventory.suppliers.edit', $po->supplier_id) }}" style="margin-top:10px;">Supplier Profile</a>
+          <a class="btn btn-ghost btn-sm btn-block" href="{{ route('admin.supplychain.suppliers.show', $po->supplier_id) }}" style="margin-top:10px;">Supplier 360 →</a>
         </div>
       </section>
     </div>

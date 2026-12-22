@@ -93,6 +93,21 @@
             'drop' => $lcDrop,
         ]]);
     }
+    // Phase 18 — Supply Chain menu (supplier 360: directory, bills, payments, ledger & ageing, purchase orders)
+    if ($adminUser?->role?->hasPermission('supplychain.view') || $adminUser?->role?->hasPermission('supplychain.manage')) {
+        $scDrop = [
+            ['Supplier Directory', route('admin.supplychain.suppliers'), $r->routeIs('admin.supplychain.suppliers*')],
+            ['Supplier Bills', route('admin.supplychain.bills'), $r->routeIs('admin.supplychain.bills*')],
+            ['Supplier Payments', route('admin.supplychain.payments'), $r->routeIs('admin.supplychain.payments*')],
+            ['Supplier Ledger & Ageing', route('admin.supplychain.reports.ledger'), $r->routeIs('admin.supplychain.reports*')],
+            ['Purchase Orders', route('admin.inventory.purchase-orders'), $r->routeIs('admin.inventory.purchase-orders*')],
+        ];
+        array_splice($adMenus, max(0, count($adMenus) - 1), 0, [[
+            'label' => 'Supply Chain',
+            'active' => $r->routeIs('admin.supplychain*') || $r->routeIs('admin.inventory.purchase-orders*'),
+            'drop' => $scDrop,
+        ]]);
+    }
     $storeHost = parse_url(url('/'), PHP_URL_HOST) ?: 'universetech.com.bd';
 @endphp
 <header class="ad-topbar">

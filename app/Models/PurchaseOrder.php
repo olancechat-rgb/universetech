@@ -60,6 +60,18 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderItem::class);
     }
 
+    /** Supplier bills raised against this purchase order (Phase 18). */
+    public function bills(): HasMany
+    {
+        return $this->hasMany(SupplierBill::class);
+    }
+
+    /** Supplier payments allocated to bills of this purchase order (Phase 18). */
+    public function supplierPayments(): HasMany
+    {
+        return $this->hasMany(SupplierPayment::class);
+    }
+
     public function statusLabel(): string
     {
         return self::STATUSES[$this->status][0] ?? ucfirst(str_replace('_', ' ', (string) $this->status));

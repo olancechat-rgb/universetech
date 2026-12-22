@@ -117,6 +117,8 @@ class Voucher extends Model
             'auto' => 'Auto',
             'expense' => 'Expense',
             'void' => 'Reversal',
+            'supplier_bill' => 'Supplier Bill',
+            'supplier_payment' => 'Supplier Payment',
             default => 'Manual',
         };
     }

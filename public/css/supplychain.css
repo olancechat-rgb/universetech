@@ -1,0 +1,62 @@
+/* Phase 18 — Supply Chain (Supplier 360: directory, bills, payments, ledger, ageing) */
+.sc-head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.sc-fact { background: #f8f9fb; border: 1px solid #e4e8ee; border-radius: 9px; padding: 10px 12px; }
+.sc-fact .k { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #7b8490; }
+.sc-fact .v { display: block; font-size: 16px; font-weight: 800; color: #171b21; margin-top: 2px; word-break: break-word; }
+.sc-fact .v.red { color: #b42318; }
+.sc-fact .v.green { color: #15803d; }
+.sc-fact .v.blue { color: #17355c; }
+.sc-fact .s { display: block; font-size: 11.5px; color: #7b8490; margin-top: 2px; }
+.sc-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.sc-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #d7dee8; border-radius: 999px; background: #fff; color: #3c4654; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.sc-tab:hover { border-color: #9fb3cc; color: #17355c; }
+.sc-tab.active { background: #17355c; border-color: #17355c; color: #fff; }
+.sc-tab .n { font-weight: 800; opacity: .8; }
+.sc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.sc-muted { color: #7b8490; }
+.sc-sub { display: block; font-size: 11.5px; color: #7b8490; margin-top: 1px; }
+.sc-dim { opacity: .55; }
+.sc-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+.sc-actions form { display: inline; }
+.sc-inline-form { display: inline; }
+.sc-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sc-due { color: #b42318; font-weight: 700; }
+.sc-ok { color: #15803d; font-weight: 700; }
+.sc-plus { color: #b45309; font-weight: 700; }
+.sc-panel-head-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sc-table-wrap { overflow-x: auto; }
+.sc-table { width: 100%; border-collapse: collapse; }
+.sc-table th { text-align: left; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: #6b7480; padding: 8px 8px; border-bottom: 2px solid #d7dee8; white-space: nowrap; }
+.sc-table th.r, .sc-table td.r { text-align: right; }
+.sc-table td { padding: 8px 8px; border-bottom: 1px solid #eef1f5; font-size: 13px; vertical-align: top; }
+.sc-table tr.total-row td { font-weight: 800; color: #17355c; border-top: 2px solid #17355c; border-bottom: none; font-size: 13.5px; padding-top: 10px; background: #f7f9fb; }
+.sc-table tr.opening-row td { background: #f2f6fb; font-weight: 700; color: #17355c; }
+.sc-table tr.closing-row td { font-weight: 800; color: #17355c; border-top: 2px solid #17355c; background: #f7f9fb; }
+.sc-table tr.void-row td { color: #98a1ad; text-decoration: line-through; }
+.sc-table tr.void-row td:first-child { text-decoration: none; }
+.sc-table tr.sub-row td { background: #f7f9fb; font-weight: 700; color: #3c4654; }
+.sc-form-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+.sc-form-grid.even { grid-template-columns: 1fr 1fr; }
+.sc-stack { display: grid; gap: 12px; }
+.sc-hint { font-size: 12px; color: #7b8490; line-height: 1.5; }
+.sc-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: #2b3440; }
+.sc-check input { width: 16px; height: 16px; }
+.sc-empty { text-align: center; padding: 30px 16px; color: #69707c; }
+.sc-note { padding: 10px 14px 0; margin: 0; font-size: 12px; color: #7b8490; line-height: 1.55; }
+.sc-rule-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: #4b5563; line-height: 1.75; }
+.sc-lbl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.sc-lbl-row label { font-size: 12px; color: #4b5563; display: grid; gap: 4px; }
+/* product picker (supplier price list) */
+.sc-picker { position: relative; }
+.sc-results { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #d5dae1; border-radius: 9px; box-shadow: 0 12px 28px rgba(16, 24, 40, .14); max-height: 300px; overflow-y: auto; }
+.sc-result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; cursor: pointer; font: inherit; border-bottom: 1px solid #eef1f5; }
+.sc-result:hover, .sc-result:focus { background: #f2f7fc; outline: none; }
+.sc-result-name { font-weight: 700; color: #171b21; font-size: 13px; }
+.sc-result-meta { font-size: 11.5px; color: #7b8490; margin-top: 1px; }
+.sc-result-price { font-size: 12px; color: #334155; white-space: nowrap; }
+.sc-result-empty { padding: 12px; font-size: 12.5px; color: #7b8490; }
+.sc-picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px dashed #cbd5e1; background: #f8fafc; border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+.sc-picked b { color: #171b21; }
+.sc-picked button { border: 1px solid #e4c4c0; background: #fff5f4; color: #b42318; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+@media (max-width: 900px) { .sc-form-grid, .sc-form-grid.even { grid-template-columns: 1fr; } }

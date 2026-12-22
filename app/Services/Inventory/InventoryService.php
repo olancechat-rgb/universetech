@@ -196,7 +196,8 @@ class InventoryService
                 'discount' => $totals['discount'],
                 'transport_cost' => $totals['transport_cost'],
                 'total' => $totals['total'],
-                'paid_amount' => $totals['paid_amount'],
+                // paid_amount is maintained by Supply Chain payments (SupplierLedgerService::syncPurchaseOrderPaid) —
+                // editing a draft PO never touches it.
                 'note' => $data['note'] ?? null,
             ])->save();
 
@@ -300,12 +301,29 @@ class InventoryService
             $po->status = $allReceived ? PurchaseOrder::STATUS_RECEIVED : PurchaseOrder::STATUS_PARTIAL;
             $po->save();
 
-            // Accounts (Phase 14) — Dr Inventory, Cr Accounts Payable (Cash when the PO is already fully paid).
+            // Supply Chain (Phase 18) — remember what this supplier charges for the product
+            // (price list: last purchase price + date; first price fills the agreed purchase price).
+            foreach ($plan as $entry) {
+                /** @var \App\Models\PurchaseOrderItem $item */
+                $item = $entry['item'];
+                $sp = \App\Models\SupplierProduct::query()->firstOrNew([
+                    'supplier_id' => $po->supplier_id,
+                    'product_id' => $item->product_id,
+                ]);
+                if (! $sp->exists || $sp->purchase_price === null) {
+                    $sp->purchase_price = $item->unit_cost;
+                }
+                $sp->last_purchase_price = $item->unit_cost;
+                $sp->last_purchased_at = Clock::today()->format('Y-m-d');
+                $sp->save();
+            }
+
+            // Accounts (Phase 14) — Dr Inventory, Cr Accounts Payable (supplier). Payments to the supplier
+            // are posted separately by Supply Chain (Phase 18): Dr Accounts Payable (supplier) / Cr Cash-Bank.
             if ($receivedValue > 0) {
                 app(\App\Services\Accounts\LedgerService::class)->auto('purchase', [
                     'po' => $po,
                     'value' => $receivedValue,
-                    'paid' => (float) $po->total > 0 && (float) $po->paid_amount >= (float) $po->total,
                 ]);
             }
 

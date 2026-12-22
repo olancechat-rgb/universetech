@@ -130,10 +130,7 @@
                 <input class="input" type="number" name="transport_cost" min="0" step="0.01" value="{{ old('transport_cost', $po->transport_cost ?? 0) }}" data-inv-transport style="margin-top:4px;">
               </label>
             </div>
-            <label>Paid amount ({{ \App\Support\Money::symbol() }})
-              <input class="input" type="number" name="paid_amount" min="0" step="0.01" value="{{ old('paid_amount', $po->paid_amount ?? 0) }}" style="margin-top:4px;">
-              <span class="inv-hint">Advance / partial payment already made to the supplier — the rest shows as balance due.</span>
-            </label>
+            <div class="inv-note-box" style="font-size:12.5px;">Payments to the supplier are recorded in <b>Supply Chain → Supplier Payments</b>. After goods are received, record the supplier bill from this PO's page — paid &amp; due then update automatically in the supplier ledger.</div>
             <label>Note
               <textarea class="textarea" name="note" rows="3" maxlength="1000" placeholder="Optional note for this order" style="margin-top:4px;">{{ old('note', $po->note) }}</textarea>
             </label>

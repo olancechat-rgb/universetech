@@ -27,7 +27,6 @@ use App\Http\Controllers\Admin\Inventory\PurchaseOrderController;
 use App\Http\Controllers\Admin\Inventory\StockAdjustmentController;
 use App\Http\Controllers\Admin\Inventory\StockController;
 use App\Http\Controllers\Admin\Inventory\StockTransferController;
-use App\Http\Controllers\Admin\Inventory\SupplierController;
 use App\Http\Controllers\Admin\Inventory\WarehouseController;
 use App\Http\Controllers\Admin\MerchantController;
 use App\Http\Controllers\Admin\OrderController;
@@ -45,6 +44,10 @@ use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\SupplyChain\BillController as SupplyChainBillController;
+use App\Http\Controllers\Admin\SupplyChain\PaymentController as SupplyChainPaymentController;
+use App\Http\Controllers\Admin\SupplyChain\ReportController as SupplyChainReportController;
+use App\Http\Controllers\Admin\SupplyChain\SupplierController as SupplyChainSupplierController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RmaController;
 use App\Http\Controllers\Admin\SettingController;
@@ -225,10 +228,6 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->whereNumber('purchaseOrder')->name('purchase-orders.show');
             Route::get('/purchase-orders/{purchaseOrder}/edit', [PurchaseOrderController::class, 'edit'])->whereNumber('purchaseOrder')->name('purchase-orders.edit');
 
-            Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers');
-            Route::get('/suppliers/create', [SupplierController::class, 'create'])->name('suppliers.create');
-            Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->whereNumber('supplier')->name('suppliers.edit');
-
             Route::get('/movements', [MovementController::class, 'index'])->name('movements');
         });
 
@@ -249,10 +248,45 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::post('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->whereNumber('purchaseOrder')->name('purchase-orders.update');
             Route::post('/purchase-orders/{purchaseOrder}/status', [PurchaseOrderController::class, 'changeStatus'])->whereNumber('purchaseOrder')->name('purchase-orders.status');
             Route::post('/purchase-orders/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive'])->whereNumber('purchaseOrder')->name('purchase-orders.receive');
+        });
+    });
 
-            Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
-            Route::post('/suppliers/{supplier}', [SupplierController::class, 'update'])->whereNumber('supplier')->name('suppliers.update');
-            Route::post('/suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])->whereNumber('supplier')->name('suppliers.toggle');
+    // Legacy supplier URLs (Phase 12) → Supply Chain directory (Phase 18)
+    Route::prefix('inventory')->name('admin.inventory.')->middleware('admin.can:supplychain.view')->group(function () {
+        Route::get('/suppliers', fn () => redirect()->route('admin.supplychain.suppliers'))->name('suppliers');
+        Route::get('/suppliers/create', fn () => redirect()->route('admin.supplychain.suppliers.create'))->name('suppliers.create');
+        Route::get('/suppliers/{supplier}/edit', fn ($supplier) => redirect()->route('admin.supplychain.suppliers.edit', (int) $supplier))->whereNumber('supplier')->name('suppliers.edit');
+    });
+
+    // Phase 18 — Supply Chain: Supplier 360 (directory, price list, bills, payments, ledger & ageing)
+    Route::prefix('supply-chain')->name('admin.supplychain.')->group(function () {
+        Route::middleware('admin.can:supplychain.view')->group(function () {
+            Route::get('/suppliers', [SupplyChainSupplierController::class, 'index'])->name('suppliers');
+            Route::get('/suppliers/create', [SupplyChainSupplierController::class, 'create'])->name('suppliers.create');
+            Route::get('/suppliers/{supplier}', [SupplyChainSupplierController::class, 'show'])->whereNumber('supplier')->name('suppliers.show');
+            Route::get('/suppliers/{supplier}/edit', [SupplyChainSupplierController::class, 'edit'])->whereNumber('supplier')->name('suppliers.edit');
+
+            Route::get('/bills', [SupplyChainBillController::class, 'index'])->name('bills');
+            Route::get('/bills/create', [SupplyChainBillController::class, 'create'])->name('bills.create');
+
+            Route::get('/payments', [SupplyChainPaymentController::class, 'index'])->name('payments');
+            Route::get('/payments/create', [SupplyChainPaymentController::class, 'create'])->name('payments.create');
+
+            Route::get('/reports/ledger', [SupplyChainReportController::class, 'ledger'])->name('reports.ledger');
+        });
+
+        Route::middleware('admin.can:supplychain.manage')->group(function () {
+            Route::post('/suppliers', [SupplyChainSupplierController::class, 'store'])->name('suppliers.store');
+            Route::post('/suppliers/{supplier}', [SupplyChainSupplierController::class, 'update'])->whereNumber('supplier')->name('suppliers.update');
+            Route::post('/suppliers/{supplier}/toggle', [SupplyChainSupplierController::class, 'toggle'])->whereNumber('supplier')->name('suppliers.toggle');
+            Route::post('/suppliers/{supplier}/products', [SupplyChainSupplierController::class, 'storeProduct'])->whereNumber('supplier')->name('suppliers.products.store');
+            Route::post('/suppliers/{supplier}/products/{supplierProduct}/remove', [SupplyChainSupplierController::class, 'destroyProduct'])->whereNumber('supplier')->whereNumber('supplierProduct')->name('suppliers.products.destroy');
+
+            Route::post('/bills', [SupplyChainBillController::class, 'store'])->name('bills.store');
+            Route::post('/bills/{bill}/delete', [SupplyChainBillController::class, 'destroy'])->whereNumber('bill')->name('bills.destroy');
+
+            Route::post('/payments', [SupplyChainPaymentController::class, 'store'])->name('payments.store');
+            Route::post('/payments/{payment}/void', [SupplyChainPaymentController::class, 'void'])->whereNumber('payment')->name('payments.void');
         });
     });
 

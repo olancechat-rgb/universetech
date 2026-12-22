@@ -410,7 +410,7 @@ class LedgerService
                 ];
             }
 
-            /* ---------------------------------------------------------- purchase received: Dr Inventory, Cr AP (or Cash) */
+            /* ---------------------------------------------------------- purchase received: Dr Inventory, Cr AP (supplier) */
             case 'purchase': {
                 $po = $payload['po'] ?? null;
                 if (! $po instanceof PurchaseOrder) {
@@ -420,13 +420,14 @@ class LedgerService
                 if ($value <= 0) {
                     return null;
                 }
-                $paidWithCash = ! empty($payload['paid']);
                 $po->loadMissing('supplier');
 
+                // Phase 18: goods received always credit Accounts Payable (supplier party).
+                // Payments to the supplier are posted separately by Supply Chain (Dr AP / Cr Cash-Bank).
                 return [
                     'lines' => [
                         $this->ln($this->accountFor('inventory'), $value, 0, 'Goods received — '.$po->po_no, 'supplier', $po->supplier_id),
-                        $this->ln($this->accountFor($paidWithCash ? 'cash' : 'payable'), 0, $value, ($paidWithCash ? 'Paid — ' : 'Payable — ').$po->po_no, 'supplier', $po->supplier_id),
+                        $this->ln($this->accountFor('payable'), 0, $value, 'Payable — '.$po->po_no, 'supplier', $po->supplier_id),
                     ],
                     'type' => 'journal',
                     'date' => $today,

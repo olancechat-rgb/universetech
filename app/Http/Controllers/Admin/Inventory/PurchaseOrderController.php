@@ -7,9 +7,12 @@ use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
+use App\Models\SupplierBill;
+use App\Models\SupplierPayment;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryException;
 use App\Services\Inventory\InventoryService;
+use App\Services\SupplyChain\SupplierLedgerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,8 +24,10 @@ use Illuminate\View\View;
  */
 class PurchaseOrderController extends Controller
 {
-    public function __construct(private readonly InventoryService $inventory)
-    {
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly SupplierLedgerService $supplierLedger,
+    ) {
     }
 
     public function index(Request $request): View
@@ -88,9 +93,30 @@ class PurchaseOrderController extends Controller
             ->orderBy('id')
             ->get();
 
+        // Supply Chain (Phase 18) — supplier bills + payments raised against this PO.
+        $bills = SupplierBill::query()
+            ->where('purchase_order_id', $purchaseOrder->id)
+            ->orderBy('bill_date')
+            ->orderBy('id')
+            ->get();
+        $payments = SupplierPayment::query()
+            ->where('purchase_order_id', $purchaseOrder->id)
+            ->whereNull('voided_at')
+            ->with('bill:id,bill_no')
+            ->orderBy('date')
+            ->orderBy('id')
+            ->get();
+        $receivedValue = $this->supplierLedger->receivedValue($purchaseOrder);
+        $billedTotal = round((float) $bills->sum('amount'), 2);
+
         return view('admin.inventory.purchase-order-show', [
             'po' => $purchaseOrder,
             'movements' => $movements,
+            'bills' => $bills,
+            'payments' => $payments,
+            'receivedValue' => $receivedValue,
+            'billedTotal' => $billedTotal,
+            'unbilled' => round(max(0.0, $receivedValue - $billedTotal), 2),
         ]);
     }
 
@@ -187,7 +213,6 @@ class PurchaseOrderController extends Controller
             'expected_at' => ['nullable', 'date'],
             'discount' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'transport_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
-            'paid_amount' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'note' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],

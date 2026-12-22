@@ -54,7 +54,9 @@ return [
         'order_sale' => 'Online order delivered — Dr Accounts Receivable, Cr Sales Revenue + Delivery Income; Dr COGS, Cr Vendor Payable (vendor share)',
         'refund' => 'Refund of a paid online order — Dr Sales Return (or AR if not yet delivered), Cr Cash / Bank',
         'payout' => 'Vendor payout paid — Dr Vendor Payable, Cr Bank',
-        'purchase' => 'Purchase order goods received — Dr Inventory, Cr Accounts Payable (or Cash when the PO is fully paid)',
+        'purchase' => 'Purchase order goods received — Dr Inventory, Cr Accounts Payable (supplier)',
+        'supplier_bill' => 'Direct supplier bill (no purchase order) — Dr Inventory, Cr Accounts Payable (supplier)',
+        'supplier_payment' => 'Supplier payment — Dr Accounts Payable (supplier), Cr Cash / Bank (Phase 18)',
         'payroll' => 'Payroll paid — Dr Salary Expense, Cr Cash / Bank (Phase 15)',
     ],
 ];
