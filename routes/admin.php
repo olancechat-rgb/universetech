@@ -7,6 +7,13 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\Inventory\MovementController;
+use App\Http\Controllers\Admin\Inventory\PurchaseOrderController;
+use App\Http\Controllers\Admin\Inventory\StockAdjustmentController;
+use App\Http\Controllers\Admin\Inventory\StockController;
+use App\Http\Controllers\Admin\Inventory\StockTransferController;
+use App\Http\Controllers\Admin\Inventory\SupplierController;
+use App\Http\Controllers\Admin\Inventory\WarehouseController;
 use App\Http\Controllers\Admin\MerchantController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderStatusController;
@@ -173,6 +180,60 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::post('/popups/{popup}', [PopupController::class, 'update'])->name('admin.popups.update');
         Route::post('/popups/{popup}/toggle', [PopupController::class, 'toggle'])->name('admin.popups.toggle');
         Route::delete('/popups/{popup}', [PopupController::class, 'destroy'])->name('admin.popups.destroy');
+    });
+
+    // Phase 12 — Warehouse & Inventory Management
+    Route::prefix('inventory')->name('admin.inventory.')->group(function () {
+        Route::middleware('admin.can:inventory.view')->group(function () {
+            Route::get('/warehouses', [WarehouseController::class, 'index'])->name('warehouses');
+            Route::get('/warehouses/create', [WarehouseController::class, 'create'])->name('warehouses.create');
+            Route::get('/warehouses/{warehouse}/edit', [WarehouseController::class, 'edit'])->whereNumber('warehouse')->name('warehouses.edit');
+
+            Route::get('/stock', [StockController::class, 'index'])->name('stock');
+            Route::get('/products/search', [StockController::class, 'searchProducts'])->name('products.search');
+
+            Route::get('/adjustments', [StockAdjustmentController::class, 'index'])->name('adjustments');
+            Route::get('/adjustments/create', [StockAdjustmentController::class, 'create'])->name('adjustments.create');
+            Route::get('/adjustments/{adjustment}', [StockAdjustmentController::class, 'show'])->whereNumber('adjustment')->name('adjustments.show');
+
+            Route::get('/transfers', [StockTransferController::class, 'index'])->name('transfers');
+            Route::get('/transfers/create', [StockTransferController::class, 'create'])->name('transfers.create');
+            Route::get('/transfers/{transfer}', [StockTransferController::class, 'show'])->whereNumber('transfer')->name('transfers.show');
+
+            Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders');
+            Route::get('/purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
+            Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->whereNumber('purchaseOrder')->name('purchase-orders.show');
+            Route::get('/purchase-orders/{purchaseOrder}/edit', [PurchaseOrderController::class, 'edit'])->whereNumber('purchaseOrder')->name('purchase-orders.edit');
+
+            Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers');
+            Route::get('/suppliers/create', [SupplierController::class, 'create'])->name('suppliers.create');
+            Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->whereNumber('supplier')->name('suppliers.edit');
+
+            Route::get('/movements', [MovementController::class, 'index'])->name('movements');
+        });
+
+        Route::middleware('admin.can:inventory.manage')->group(function () {
+            Route::post('/warehouses', [WarehouseController::class, 'store'])->name('warehouses.store');
+            Route::post('/warehouses/{warehouse}', [WarehouseController::class, 'update'])->whereNumber('warehouse')->name('warehouses.update');
+            Route::post('/warehouses/{warehouse}/toggle', [WarehouseController::class, 'toggle'])->whereNumber('warehouse')->name('warehouses.toggle');
+            Route::post('/warehouses/{warehouse}/default', [WarehouseController::class, 'makeDefault'])->whereNumber('warehouse')->name('warehouses.default');
+
+            Route::post('/adjustments', [StockAdjustmentController::class, 'store'])->name('adjustments.store');
+
+            Route::post('/transfers', [StockTransferController::class, 'store'])->name('transfers.store');
+            Route::post('/transfers/{transfer}/dispatch', [StockTransferController::class, 'dispatch'])->whereNumber('transfer')->name('transfers.dispatch');
+            Route::post('/transfers/{transfer}/complete', [StockTransferController::class, 'complete'])->whereNumber('transfer')->name('transfers.complete');
+            Route::post('/transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->whereNumber('transfer')->name('transfers.cancel');
+
+            Route::post('/purchase-orders', [PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+            Route::post('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->whereNumber('purchaseOrder')->name('purchase-orders.update');
+            Route::post('/purchase-orders/{purchaseOrder}/status', [PurchaseOrderController::class, 'changeStatus'])->whereNumber('purchaseOrder')->name('purchase-orders.status');
+            Route::post('/purchase-orders/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive'])->whereNumber('purchaseOrder')->name('purchase-orders.receive');
+
+            Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+            Route::post('/suppliers/{supplier}', [SupplierController::class, 'update'])->whereNumber('supplier')->name('suppliers.update');
+            Route::post('/suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])->whereNumber('supplier')->name('suppliers.toggle');
+        });
     });
 
     Route::middleware('admin.can:reports.view')->group(function () {

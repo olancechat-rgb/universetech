@@ -81,6 +81,17 @@ class Product extends Model
         return $this->hasMany(ProductVendorStock::class)->where('is_active', true);
     }
 
+    public function warehouseStocks(): HasMany
+    {
+        return $this->hasMany(WarehouseStock::class);
+    }
+
+    /** Display SKU — "UT-00036" (derived from the product id). */
+    public function sku(): string
+    {
+        return 'UT-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
     /** Values offered on this product (flat). */
     public function attributeValues(): BelongsToMany
     {

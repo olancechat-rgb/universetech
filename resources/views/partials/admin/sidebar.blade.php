@@ -13,6 +13,7 @@
     $ic = [
         'grid' => '<svg class="ad-ico ic-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
         'orders' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+        'inventory' => '<svg class="ad-ico ic-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/><path d="M9 10h.01M15 10h.01"/></svg>',
         'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
         'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
         'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
@@ -25,6 +26,7 @@
 
     $onDashboard = $r->routeIs('admin.dashboard');
     $ordersActive = $r->routeIs('admin.orders*') || $r->routeIs('admin.transactions*') || $r->routeIs('admin.rmas*') || $r->routeIs('admin.coupons*') || $r->routeIs('admin.order-statuses*');
+    $inventoryActive = $r->routeIs('admin.inventory*');
     $productsActive = $r->routeIs('admin.products*') || $r->routeIs('admin.categories*') || $r->routeIs('admin.attributes*');
     $reviewsActive = $r->routeIs('admin.reviews*');
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
@@ -62,6 +64,24 @@
       <a href="{{ route('admin.rmas') }}" class="{{ $r->routeIs('admin.rmas*') ? 'active' : '' }}">RMA / Returns @if ($openRmas > 0)<span class="ad-badge">{{ $openRmas }}</span>@endif</a>
       <a href="{{ route('admin.coupons') }}" class="{{ $r->routeIs('admin.coupons*') ? 'active' : '' }}">Coupons</a>
       <a href="{{ route('admin.order-statuses') }}" class="{{ $r->routeIs('admin.order-statuses*') ? 'active' : '' }}">Order Statuses</a>
+    </div>
+  </div>
+
+  {{-- Inventory (Phase 12) --}}
+  <div class="ad-group {{ $inventoryActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $inventoryActive ? 'active' : '' }}" type="button">
+      {!! $ic['inventory'] !!}
+      <span>Inventory</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.inventory.stock') }}" class="{{ $r->routeIs('admin.inventory.stock') ? 'active' : '' }}">Stock Overview</a>
+      <a href="{{ route('admin.inventory.warehouses') }}" class="{{ $r->routeIs('admin.inventory.warehouses*') ? 'active' : '' }}">Warehouses</a>
+      <a href="{{ route('admin.inventory.transfers') }}" class="{{ $r->routeIs('admin.inventory.transfers*') ? 'active' : '' }}">Stock Transfers</a>
+      <a href="{{ route('admin.inventory.adjustments') }}" class="{{ $r->routeIs('admin.inventory.adjustments*') ? 'active' : '' }}">Stock Adjustments</a>
+      <a href="{{ route('admin.inventory.purchase-orders') }}" class="{{ $r->routeIs('admin.inventory.purchase-orders*') ? 'active' : '' }}">Purchase Orders</a>
+      <a href="{{ route('admin.inventory.suppliers') }}" class="{{ $r->routeIs('admin.inventory.suppliers*') ? 'active' : '' }}">Suppliers</a>
+      <a href="{{ route('admin.inventory.movements') }}" class="{{ $r->routeIs('admin.inventory.movements*') ? 'active' : '' }}">Movements</a>
     </div>
   </div>
 
