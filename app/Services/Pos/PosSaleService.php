@@ -333,6 +333,9 @@ class PosSaleService
                 'other_sales' => round((float) $lock->other_sales + $other, 2),
             ])->save();
 
+            // Accounts (Phase 14) — Dr Cash / Bank, Cr Sales Revenue (idempotent, never breaks the sale).
+            app(\App\Services\Accounts\LedgerService::class)->auto('pos_sale', ['order' => $order]);
+
             return [
                 'order' => $order->refresh(),
                 'change' => $change,
@@ -463,6 +466,9 @@ class PosSaleService
             if ($shift) {
                 $shift->forceFill(['refunds_total' => round((float) $shift->refunds_total + $refund, 2)])->save();
             }
+
+            // Accounts (Phase 14) — Dr Sales Return & Refunds, Cr Cash.
+            app(\App\Services\Accounts\LedgerService::class)->auto('pos_return', ['return' => $return, 'order' => $lock]);
 
             return ['return' => $return, 'refund' => $refund];
         });

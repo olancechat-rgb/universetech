@@ -241,6 +241,8 @@ class OrderStatusService
             // Hook 2 — completed + counts as sale: collect COD, close the shipment, credit the hub wallet.
             if ($status['state_group'] === 'completed' && $status['counts_as_sale']) {
                 $this->settleCompletedSale($order);
+                // Accounts (Phase 14) — DR Accounts Receivable → Sales Revenue + Delivery Income; DR COGS → CR Vendor Payable.
+                app(\App\Services\Accounts\LedgerService::class)->auto('order_sale', ['order' => $order]);
             }
         });
 

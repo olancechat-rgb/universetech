@@ -52,6 +52,9 @@ class PayoutController extends Controller
             'note' => 'Paid via '.($payout->method === 'bank' ? 'bank transfer' : 'mobile wallet').'.',
         ]);
 
+        // Accounts (Phase 14) — Dr Vendor Payable, Cr Bank.
+        app(\App\Services\Accounts\LedgerService::class)->auto('payout', ['payout' => $payout->refresh()]);
+
         return back()->with('success', 'Payout of '.\App\Support\Money::format((float) $payout->amount).' to '.$payout->vendor->shop_name.' marked paid.');
     }
 

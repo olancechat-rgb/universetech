@@ -273,6 +273,8 @@ class InventoryService
                 throw new InventoryException('Enter a received quantity for at least one line.');
             }
 
+            $receivedValue = 0.0;
+
             foreach ($plan as $entry) {
                 /** @var \App\Models\PurchaseOrderItem $item */
                 $item = $entry['item'];
@@ -287,6 +289,8 @@ class InventoryService
                     'user_id' => $actorId,
                 ]);
 
+                $receivedValue = round($receivedValue + $qty * (float) $item->unit_cost, 2);
+
                 $item->quantity_received = (int) $item->quantity_received + $qty;
                 $item->save();
             }
@@ -295,6 +299,15 @@ class InventoryService
             $allReceived = $po->items->every(fn ($i): bool => (int) $i->quantity_received >= (int) $i->quantity_ordered);
             $po->status = $allReceived ? PurchaseOrder::STATUS_RECEIVED : PurchaseOrder::STATUS_PARTIAL;
             $po->save();
+
+            // Accounts (Phase 14) — Dr Inventory, Cr Accounts Payable (Cash when the PO is already fully paid).
+            if ($receivedValue > 0) {
+                app(\App\Services\Accounts\LedgerService::class)->auto('purchase', [
+                    'po' => $po,
+                    'value' => $receivedValue,
+                    'paid' => (float) $po->total > 0 && (float) $po->paid_amount >= (float) $po->total,
+                ]);
+            }
 
             return $po;
         });

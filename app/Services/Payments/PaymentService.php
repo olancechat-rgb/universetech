@@ -279,6 +279,12 @@ class PaymentService
             $autoConfirm = (string) Setting::get('payments.auto_confirm_on_paid', '0') === '1';
         });
 
+        // Accounts (Phase 14) — Dr Cash (COD) / Bank, Cr Accounts Receivable. Idempotent per order.
+        $paidOrder = Order::query()->find($payment->order_id);
+        if ($paidOrder) {
+            app(\App\Services\Accounts\LedgerService::class)->auto('order_paid', ['payment' => $payment, 'order' => $paidOrder]);
+        }
+
         if ($autoConfirm) {
             $order = Order::query()->find($payment->order_id);
             if ($order && $order->status === Order::STATUS_PENDING) {
@@ -361,6 +367,17 @@ class PaymentService
                 $order->payment_status = Order::PAYMENT_REFUNDED;
                 $order->save();
             }
+        }
+
+        // Accounts (Phase 14) — DR Sales Return (or AR if not yet delivered), Cr Cash / Bank.
+        // POS refunds are skipped here: PosSaleService posts one pos_return voucher for the whole refund.
+        $refundOrder = Order::query()->find($payment->order_id);
+        if ($refundOrder) {
+            app(\App\Services\Accounts\LedgerService::class)->auto('refund', [
+                'payment' => $payment,
+                'order' => $refundOrder,
+                'amount' => $amount ?? (float) $payment->amount,
+            ]);
         }
 
         return true;

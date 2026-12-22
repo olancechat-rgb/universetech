@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\Accounts\AccountController;
+use App\Http\Controllers\Admin\Accounts\ExpenseController;
+use App\Http\Controllers\Admin\Accounts\ReportController as AccountReportController;
+use App\Http\Controllers\Admin\Accounts\VoucherController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -259,6 +263,39 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
 
         Route::get('/shifts', [PosShiftController::class, 'index'])->name('shifts');
         Route::get('/shifts/{shift}', [PosShiftController::class, 'show'])->whereNumber('shift')->name('shifts.show');
+    });
+
+    // Phase 14 — Accounts Department (double-entry)
+    Route::prefix('accounts')->name('admin.accounts.')->group(function () {
+        Route::middleware('admin.can:accounts.view')->group(function () {
+            Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
+            Route::get('/accounts/create', [AccountController::class, 'create'])->name('accounts.create');
+            Route::get('/accounts/{account}/edit', [AccountController::class, 'edit'])->whereNumber('account')->name('accounts.edit');
+
+            Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers');
+            Route::get('/vouchers/create', [VoucherController::class, 'create'])->name('vouchers.create');
+            Route::get('/vouchers/{voucher}', [VoucherController::class, 'show'])->whereNumber('voucher')->name('vouchers.show');
+
+            Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses');
+
+            Route::get('/cash-bank', [AccountReportController::class, 'cashBank'])->name('cash-bank');
+            Route::get('/reports/ledger', [AccountReportController::class, 'ledger'])->name('reports.ledger');
+            Route::get('/reports/trial-balance', [AccountReportController::class, 'trial'])->name('reports.trial');
+            Route::get('/reports/profit-loss', [AccountReportController::class, 'profitLoss'])->name('reports.pl');
+            Route::get('/reports/balance-sheet', [AccountReportController::class, 'balanceSheet'])->name('reports.bs');
+            Route::get('/reports/day-book', [AccountReportController::class, 'dayBook'])->name('reports.daybook');
+        });
+
+        Route::middleware('admin.can:accounts.manage')->group(function () {
+            Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+            Route::post('/accounts/{account}', [AccountController::class, 'update'])->whereNumber('account')->name('accounts.update');
+            Route::post('/accounts/{account}/toggle', [AccountController::class, 'toggle'])->whereNumber('account')->name('accounts.toggle');
+
+            Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+            Route::post('/vouchers/{voucher}/void', [VoucherController::class, 'void'])->whereNumber('voucher')->name('vouchers.void');
+
+            Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        });
     });
 
     Route::middleware('admin.can:reports.view')->group(function () {

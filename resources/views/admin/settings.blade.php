@@ -36,6 +36,8 @@
                 General &amp; Timezone
               @elseif ($group === 'pos')
                 POS Terminal
+              @elseif ($group === 'accounts')
+                Accounts Mapping
               @else
                 {{ ucfirst($group) }}
               @endif

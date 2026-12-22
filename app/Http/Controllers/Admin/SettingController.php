@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\Setting;
 use App\Support\Clock;
 use Illuminate\Http\RedirectResponse;
@@ -42,9 +43,22 @@ class SettingController extends Controller
         ['key' => 'pos_discount_max_percent', 'label' => 'Max Discount (%)', 'type' => 'number', 'group' => 'pos', 'hint' => 'Highest discount a cashier may give on a POS sale (fixed or %). 0 = no discount allowed.', 'min' => 0, 'max' => 100, 'step' => 0.1],
         ['key' => 'pos_auto_print', 'label' => 'Auto-print Receipt', 'type' => 'bool', 'group' => 'pos', 'hint' => 'Open the browser print dialog automatically after a sale completes.'],
         ['key' => 'pos_allow_negative_stock', 'label' => 'Allow Negative Stock on POS Sale', 'type' => 'bool', 'group' => 'pos', 'hint' => 'Off: a POS sale is blocked when the warehouse does not have enough stock.'],
+
+        ['key' => 'accounts_auto_post', 'label' => 'Auto-post Vouchers', 'type' => 'bool', 'group' => 'accounts', 'hint' => 'On: POS sales, online orders, refunds, vendor payouts and purchase receipts post vouchers automatically.'],
+        ['key' => 'accounts_cash', 'label' => 'Cash Account', 'type' => 'select', 'group' => 'accounts', 'hint' => 'POS cash sales, COD collections, cash expenses and POS refunds.', 'options' => []],
+        ['key' => 'accounts_bank', 'label' => 'Bank Account', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Card / bKash / bank tenders, gateway payments and vendor payouts.', 'options' => []],
+        ['key' => 'accounts_receivable', 'label' => 'Accounts Receivable', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Online order dues — debited when an order is delivered, credited when payment is received.', 'options' => []],
+        ['key' => 'accounts_sales', 'label' => 'Sales Revenue', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Credited with goods sold (POS sales and delivered online orders).', 'options' => []],
+        ['key' => 'accounts_sales_return', 'label' => 'Sales Return & Refunds', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Contra-income — debited for POS returns and online refunds.', 'options' => []],
+        ['key' => 'accounts_delivery_income', 'label' => 'Delivery Income', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Credited with delivery charges on delivered online orders.', 'options' => []],
+        ['key' => 'accounts_cogs', 'label' => 'Cost of Goods Sold', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Vendor share of delivered online orders.', 'options' => []],
+        ['key' => 'accounts_vendor_payable', 'label' => 'Vendor Payable', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Vendor share awaiting payout — credited on delivery, debited when a payout is paid.', 'options' => []],
+        ['key' => 'accounts_commission_income', 'label' => 'Vendor Commission Income', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Platform commission kept from vendor sales (available for manual vouchers).', 'options' => []],
+        ['key' => 'accounts_inventory', 'label' => 'Inventory (Stock)', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Debited when purchase order goods are received.', 'options' => []],
+        ['key' => 'accounts_payable', 'label' => 'Accounts Payable', 'type' => 'select', 'group' => 'accounts', 'hint' => 'Supplier dues — credited when purchase goods are received on credit.', 'options' => []],
     ];
 
-    /** Editable settings with dynamic options (POS default warehouse list). */
+    /** Editable settings with dynamic options (POS default warehouse list, accounts mapping codes). */
     private function settingsMeta(): array
     {
         $warehouses = \App\Models\Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'code']);
@@ -53,9 +67,21 @@ class SettingController extends Controller
             $options[(string) $w->id] = $w->name.' ('.$w->code.')';
         }
 
-        return array_map(function (array $s) use ($options): array {
+        $accountOptions = [];
+        foreach (Account::query()->orderBy('code')->get() as $account) {
+            $accountOptions[(string) $account->code] = $account->code.' — '.$account->name.($account->is_active ? '' : ' (inactive)');
+        }
+        $accountKeys = [];
+        foreach ((array) config('accounts.roles') as $meta) {
+            $accountKeys[] = (string) $meta[0];
+        }
+
+        return array_map(function (array $s) use ($options, $accountOptions, $accountKeys): array {
             if ($s['key'] === 'pos_default_warehouse_id') {
                 $s['options'] = $options;
+            }
+            if (in_array($s['key'], $accountKeys, true)) {
+                $s['options'] = $accountOptions;
             }
 
             return $s;
