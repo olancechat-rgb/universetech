@@ -193,7 +193,7 @@
         <hr>
         <form method="POST" action="{{ route('admin.logout') }}">
           @csrf
-          <button type="submit" style="all:unset;cursor:pointer;width:100%;display:block;font-size:inherit;">Sign Out</button>
+          <button type="submit">Sign Out</button>
         </form>
       </div>
     </div>

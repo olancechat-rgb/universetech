@@ -115,6 +115,8 @@
   text-decoration: none;
 }
 .db-menu-drop a:hover, .db-menu-drop button:hover { background: #f4f5f7; color: #d5541a; }
+.db-menu-drop form { margin: 0; }
+.db-menu-drop button { cursor: pointer; font-family: inherit; line-height: 1.35; }
 .db-menu-drop hr { border: 0; border-top: 1px solid #e4e7ec; margin: 5px 0; }
 
 /* ---------- 4. Content area ---------- */
