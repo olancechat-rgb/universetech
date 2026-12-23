@@ -74,6 +74,28 @@
 .br-pl-table td.profit.neg { color: #b42318; }
 .br-pl-table td.profit.pos { color: #15803d; }
 
+/* ---------- Phase 20: stock requests + notification centre ---------- */
+.sr-qty-input { width: 92px; text-align: right; padding: 6px 8px; font-size: 13px; display: inline-block; }
+.sr-review-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; border-top: 1px solid #eef1f5; padding-top: 12px; }
+.sr-review-hint { flex-basis: 100%; font-size: 11.5px; color: #7b8490; }
+.sr-reject-btn { color: #b42318; border-color: #f0c4bf; }
+.sr-reject-btn:hover { background: #fce8e6; color: #b42318; }
+
+.nt-list { display: grid; }
+.nt-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #eef1f5; }
+.nt-item:last-child { border-bottom: 0; }
+.nt-dot { width: 9px; height: 9px; border-radius: 50%; background: #d7dde5; flex: none; margin-top: 6px; }
+.nt-item.unread .nt-dot { background: #e8722e; }
+.nt-item.unread { background: #fffaf5; }
+.nt-main { flex: 1; min-width: 0; }
+.nt-title { font-size: 13.5px; font-weight: 800; color: #171b21; }
+.nt-item:not(.unread) .nt-title { font-weight: 600; color: #3c4654; }
+.nt-msg { font-size: 13px; color: #4b5563; margin-top: 2px; line-height: 1.45; }
+.nt-meta { font-size: 11.5px; color: #7b8490; margin-top: 3px; }
+.nt-actions { display: flex; gap: 6px; flex: none; align-items: center; }
+.nt-actions form { display: inline; }
+.nt-empty { text-align: center; padding: 34px 16px; color: #69707c; font-size: 13.5px; }
+
 @media (max-width: 980px) {
   .br-grid-2, .br-grid-2.wide-left, .br-form-grid { grid-template-columns: 1fr; }
 }

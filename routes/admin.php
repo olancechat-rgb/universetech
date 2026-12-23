@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Branch\DashboardController as BranchDashboardCont
 use App\Http\Controllers\Admin\Branch\ExpenseController as BranchExpenseController;
 use App\Http\Controllers\Admin\Branch\ReportController as BranchReportController;
 use App\Http\Controllers\Admin\Branch\StockController as BranchStockController;
+use App\Http\Controllers\Admin\Branch\StockRequestController as BranchStockRequestController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Admin\Inventory\StockController;
 use App\Http\Controllers\Admin\Inventory\StockTransferController;
 use App\Http\Controllers\Admin\Inventory\WarehouseController;
 use App\Http\Controllers\Admin\MerchantController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAdminController;
@@ -73,6 +75,12 @@ Route::post('/two-factor/cancel', [TwoFactorController::class, 'cancel'])->name(
 
 Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+    // Phase 20 — admin notification centre (own notifications; header bell links here)
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('admin.notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('admin.notifications.readAll');
+    Route::get('/notifications/{id}', [NotificationController::class, 'open'])->whereUuid('id')->name('admin.notifications.open');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id')->name('admin.notifications.read');
 
     Route::middleware('admin.can:orders.manage')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('admin.orders');
@@ -292,6 +300,28 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
 
             Route::post('/payments', [SupplyChainPaymentController::class, 'store'])->name('payments.store');
             Route::post('/payments/{payment}/void', [SupplyChainPaymentController::class, 'void'])->whereNumber('payment')->name('payments.void');
+        });
+    });
+
+    // Phase 20 — Inter-Branch Stock Requests (pending → approved → dispatched → received | rejected | cancelled)
+    Route::prefix('branches/requests')->name('admin.branches.requests.')->group(function () {
+        Route::middleware('admin.can:branch.view,branch.manage,branch.request')->group(function () {
+            Route::get('/', [BranchStockRequestController::class, 'index'])->name('index');
+            Route::get('/{stockRequest}', [BranchStockRequestController::class, 'show'])->whereNumber('stockRequest')->name('show');
+        });
+
+        Route::middleware('admin.can:branch.request,branch.manage')->group(function () {
+            Route::get('/products/search', [StockController::class, 'searchProducts'])->name('products.search');
+            Route::get('/create', [BranchStockRequestController::class, 'create'])->name('create');
+            Route::post('/', [BranchStockRequestController::class, 'store'])->name('store');
+            Route::post('/{stockRequest}/cancel', [BranchStockRequestController::class, 'cancel'])->whereNumber('stockRequest')->name('cancel');
+            Route::post('/{stockRequest}/receive', [BranchStockRequestController::class, 'receive'])->whereNumber('stockRequest')->name('receive');
+        });
+
+        Route::middleware('admin.can:branch.manage')->group(function () {
+            Route::post('/{stockRequest}/approve', [BranchStockRequestController::class, 'approve'])->whereNumber('stockRequest')->name('approve');
+            Route::post('/{stockRequest}/reject', [BranchStockRequestController::class, 'reject'])->whereNumber('stockRequest')->name('reject');
+            Route::post('/{stockRequest}/dispatch', [BranchStockRequestController::class, 'dispatch'])->whereNumber('stockRequest')->name('dispatch');
         });
     });
 

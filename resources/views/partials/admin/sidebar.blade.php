@@ -39,6 +39,8 @@
     $canSupplyChain = $u?->role?->hasPermission('supplychain.view') || $u?->role?->hasPermission('supplychain.manage');
     $branchActive = $r->routeIs('admin.branches*');
     $canBranch = $u?->role?->hasPermission('branch.view') || $u?->role?->hasPermission('branch.manage');
+    $canBranchRequests = $canBranch || $u?->role?->hasPermission('branch.request');
+    $pendingStockRequests = $canBranchRequests ? \App\Models\StockRequest::query()->where('status', 'pending')->count() : 0;
     $posActive = $r->routeIs('admin.pos*');
     $accountsActive = $r->routeIs('admin.accounts*');
     $hrActive = $r->routeIs('admin.hr*');
@@ -120,8 +122,8 @@
   </div>
   @endif
 
-  {{-- Branch & Hub Network (Phase 19) — directory, dashboard, stock matrix, expenses, sales, P&L --}}
-  @if ($canBranch)
+  {{-- Branch & Hub Network (Phase 19) — directory, dashboard, stock matrix, expenses, sales, P&L — + Stock Requests (Phase 20) --}}
+  @if ($canBranchRequests)
   <div class="ad-group {{ $branchActive ? 'open active' : '' }}">
     <button class="ad-group-btn {{ $branchActive ? 'active' : '' }}" type="button">
       {!! $ic['branch'] !!}
@@ -129,12 +131,17 @@
       <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
     </button>
     <div class="ad-sub">
-      <a href="{{ route('admin.branches.dashboard') }}" class="{{ $r->routeIs('admin.branches.dashboard') ? 'active' : '' }}">Branch Dashboard</a>
-      <a href="{{ route('admin.branches.index') }}" class="{{ $r->routeIs('admin.branches.index') || $r->routeIs('admin.branches.create') || $r->routeIs('admin.branches.edit') ? 'active' : '' }}">Branches &amp; Hubs</a>
-      <a href="{{ route('admin.branches.stock') }}" class="{{ $r->routeIs('admin.branches.stock') ? 'active' : '' }}">Branch Stock Matrix</a>
-      <a href="{{ route('admin.branches.expenses') }}" class="{{ $r->routeIs('admin.branches.expenses*') ? 'active' : '' }}">Branch Expenses</a>
-      <a href="{{ route('admin.branches.reports.sales') }}" class="{{ $r->routeIs('admin.branches.reports.sales') ? 'active' : '' }}">Branch Sales</a>
-      <a href="{{ route('admin.branches.reports.pl') }}" class="{{ $r->routeIs('admin.branches.reports.pl') ? 'active' : '' }}">Branch Profit &amp; Loss</a>
+      @if ($canBranch)
+        <a href="{{ route('admin.branches.dashboard') }}" class="{{ $r->routeIs('admin.branches.dashboard') ? 'active' : '' }}">Branch Dashboard</a>
+        <a href="{{ route('admin.branches.index') }}" class="{{ $r->routeIs('admin.branches.index') || $r->routeIs('admin.branches.create') || $r->routeIs('admin.branches.edit') ? 'active' : '' }}">Branches &amp; Hubs</a>
+        <a href="{{ route('admin.branches.stock') }}" class="{{ $r->routeIs('admin.branches.stock') ? 'active' : '' }}">Branch Stock Matrix</a>
+      @endif
+      <a href="{{ route('admin.branches.requests.index') }}" class="{{ $r->routeIs('admin.branches.requests*') ? 'active' : '' }}">Stock Requests @if ($pendingStockRequests > 0)<span class="ad-badge">{{ $pendingStockRequests }}</span>@endif</a>
+      @if ($canBranch)
+        <a href="{{ route('admin.branches.expenses') }}" class="{{ $r->routeIs('admin.branches.expenses*') ? 'active' : '' }}">Branch Expenses</a>
+        <a href="{{ route('admin.branches.reports.sales') }}" class="{{ $r->routeIs('admin.branches.reports.sales') ? 'active' : '' }}">Branch Sales</a>
+        <a href="{{ route('admin.branches.reports.pl') }}" class="{{ $r->routeIs('admin.branches.reports.pl') ? 'active' : '' }}">Branch Profit &amp; Loss</a>
+      @endif
     </div>
   </div>
   @endif

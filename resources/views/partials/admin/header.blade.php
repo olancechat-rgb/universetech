@@ -108,15 +108,20 @@
             'drop' => $scDrop,
         ]]);
     }
-    // Phase 19 — Branch & Hub Network menu (directory, dashboard, stock matrix, expenses, sales, P&L)
-    if ($adminUser?->role?->hasPermission('branch.view') || $adminUser?->role?->hasPermission('branch.manage')) {
-        $brDrop = [
+    // Phase 19 — Branch & Hub Network menu (directory, dashboard, stock matrix, expenses, sales, P&L) + Phase 20 stock requests
+    $canBranchView = $adminUser?->role?->hasPermission('branch.view') || $adminUser?->role?->hasPermission('branch.manage');
+    $canBranchRequest = $adminUser?->role?->hasPermission('branch.request');
+    if ($canBranchView || $canBranchRequest) {
+        $brDrop = $canBranchView ? [
             ['Branch Dashboard', route('admin.branches.dashboard'), $r->routeIs('admin.branches.dashboard')],
             ['Branches & Hubs', route('admin.branches.index'), $r->routeIs('admin.branches.index') || $r->routeIs('admin.branches.create') || $r->routeIs('admin.branches.edit')],
             ['Branch Stock Matrix', route('admin.branches.stock'), $r->routeIs('admin.branches.stock')],
+            ['Stock Requests', route('admin.branches.requests.index'), $r->routeIs('admin.branches.requests*')],
             ['Branch Expenses', route('admin.branches.expenses'), $r->routeIs('admin.branches.expenses*')],
             ['Branch Sales', route('admin.branches.reports.sales'), $r->routeIs('admin.branches.reports.sales')],
             ['Branch Profit & Loss', route('admin.branches.reports.pl'), $r->routeIs('admin.branches.reports.pl')],
+        ] : [
+            ['Stock Requests', route('admin.branches.requests.index'), $r->routeIs('admin.branches.requests*')],
         ];
         array_splice($adMenus, max(0, count($adMenus) - 1), 0, [[
             'label' => 'Branches',
@@ -125,6 +130,8 @@
         ]]);
     }
     $storeHost = parse_url(url('/'), PHP_URL_HOST) ?: 'universetech.com.bd';
+    // Phase 20 — unread notifications badge (header bell)
+    $adUnread = $adminUser ? $adminUser->unreadNotifications()->count() : 0;
 @endphp
 <header class="ad-topbar">
   <button class="db-menu" type="button" aria-label="Toggle menu">
@@ -166,6 +173,11 @@
     <a class="ad-site-badge" href="{{ url('/') }}" target="_blank" rel="noopener" title="Open storefront in a new tab">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
       {{ $storeHost }}
+    </a>
+
+    <a class="ad-bell" href="{{ route('admin.notifications.index') }}" title="Notifications" aria-label="Notifications{{ $adUnread > 0 ? ' — '.$adUnread.' unread' : '' }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      @if ($adUnread > 0)<span class="ad-bell-badge">{{ $adUnread > 99 ? '99+' : $adUnread }}</span>@endif
     </a>
 
     <div class="db-profile ad-profile">

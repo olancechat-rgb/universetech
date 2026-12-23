@@ -95,6 +95,21 @@ body.admin-shell.dash-body {
 .ad-site-badge:hover { background: #1e9143; }
 .ad-site-badge svg { flex: none; }
 
+/* Phase 20 — notification bell (own notifications, unread badge) */
+.ad-bell {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 7px; flex: none;
+  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22);
+  color: #fff; text-decoration: none;
+}
+.ad-bell:hover { background: rgba(255,255,255,.16); }
+.ad-bell-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: #e8722e; color: #fff; font-size: 10.5px; font-weight: 800;
+  border: 2px solid #14304d; line-height: 1;
+}
+
 /* profile dropdown reuses .db-profile / .db-menu-drop behaviour from dashboard.js */
 .ad-profile .db-profile-btn {
   display: inline-flex; align-items: center; gap: 8px;
