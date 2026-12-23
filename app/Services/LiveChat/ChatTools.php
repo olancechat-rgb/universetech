@@ -65,6 +65,7 @@ class ChatTools
                         $like = '%'.$token.'%';
                         $w->where('name', 'like', $like)
                             ->orWhere('model_number', 'like', $like)
+                            ->orWhere('serial_number', 'like', $like)
                             ->orWhere('short_description', 'like', $like);
                     });
                 }
@@ -87,7 +88,7 @@ class ChatTools
                 ->where(function ($w) use ($tokens) {
                     foreach ($tokens as $token) {
                         $like = '%'.$token.'%';
-                        $w->orWhere('name', 'like', $like)->orWhere('model_number', 'like', $like);
+                        $w->orWhere('name', 'like', $like)->orWhere('model_number', 'like', $like)->orWhere('serial_number', 'like', $like);
                     }
                 })
                 ->withSum(['vendorStocks as stock_total' => function ($q) {

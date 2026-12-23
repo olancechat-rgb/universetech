@@ -5,6 +5,8 @@
 <style>
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .form-grid .full { grid-column: 1 / -1; }
+    .id-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: end; }
+    @media (max-width: 1350px) { .id-row { grid-template-columns: repeat(2, 1fr); } }
     .spec-table input { margin-bottom: 6px; }
 </style>
 @endpush
@@ -31,9 +33,10 @@
           <div class="db-panel-head"><h2>Product Info</h2></div>
           <div class="db-panel-body form-grid">
             <label class="full">Name *<input class="input" type="text" name="name" required maxlength="180" value="{{ old('name', $product->name) }}" style="margin-top:4px;"></label>
-            <div class="full" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+            <div class="full id-row">
               <label>Slug {{ $product->exists ? '(immutable)' : '' }}<input class="input" type="text" name="slug" maxlength="180" value="{{ old('slug', $product->slug) }}" placeholder="auto-generated from name" {{ $product->exists ? 'readonly' : '' }} style="margin-top:4px;"></label>
               <label>Model number<input class="input" type="text" name="model_number" maxlength="80" value="{{ old('model_number', $product->model_number) }}" style="margin-top:4px;"></label>
+              <label>Serial number<input class="input" type="text" name="serial_number" maxlength="100" value="{{ old('serial_number', $product->serial_number) }}" placeholder="e.g. SN-000123" style="margin-top:4px;"></label>
               <label>Barcode / SKU (POS)<input class="input" type="text" name="barcode" maxlength="60" value="{{ old('barcode', $product->barcode) }}" placeholder="e.g. 8940001234567" style="margin-top:4px;"></label>
             </div>
             <label class="full">Short description (card + listing)<textarea class="textarea" name="short_description" rows="2" maxlength="300" style="margin-top:4px;">{{ old('short_description', $product->short_description) }}</textarea></label>

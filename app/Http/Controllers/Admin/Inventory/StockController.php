@@ -52,6 +52,7 @@ class StockController extends Controller
                 $p->where(function ($x) use ($q) {
                     $x->where('name', 'like', '%'.$q.'%')
                         ->orWhere('model_number', 'like', '%'.$q.'%')
+                        ->orWhere('serial_number', 'like', '%'.$q.'%')
                         ->orWhere('barcode', 'like', '%'.$q.'%');
                     if (preg_match('/^(?:UT-)?0*(\d+)$/i', $q, $m)) {
                         $x->orWhere('products.id', (int) $m[1]);
@@ -120,6 +121,7 @@ class StockController extends Controller
         $query->where(function ($x) use ($q) {
             $x->where('name', 'like', '%'.$q.'%')
                 ->orWhere('model_number', 'like', '%'.$q.'%')
+                ->orWhere('serial_number', 'like', '%'.$q.'%')
                 ->orWhere('barcode', 'like', '%'.$q.'%');
             if (preg_match('/^(?:UT-)?0*(\d+)$/i', $q, $m)) {
                 $x->orWhere('products.id', (int) $m[1]);

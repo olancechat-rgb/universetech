@@ -192,7 +192,7 @@
       <div class="pd-info">
         <div class="pd-brand">{{ $product->brand?->name ?? 'Universe Tech' }} · {{ $product->category->name }}</div>
         <h1 class="pd-name">{{ $product->name }}</h1>
-        <div class="pd-model">Model: <b>{{ $product->model_number ?? '—' }}</b> &nbsp;·&nbsp; SKU: <b>UT-{{ str_pad((string) $product->id, 5, '0', STR_PAD_LEFT) }}</b></div>
+        <div class="pd-model">Model: <b>{{ $product->model_number ?? '—' }}</b>@if ($product->serial_number) &nbsp;·&nbsp; Serial: <b>{{ $product->serial_number }}</b>@endif &nbsp;·&nbsp; SKU: <b>UT-{{ str_pad((string) $product->id, 5, '0', STR_PAD_LEFT) }}</b></div>
 
         <div class="pd-rating">
           @include('partials.public.stars', ['rating' => $rating, 'size' => 16])
@@ -329,6 +329,7 @@
                 </thead>
                 <tbody>
                   <tr><td>Model</td><td>{{ $product->model_number ?? '—' }}</td></tr>
+                  @if ($product->serial_number)<tr><td>Serial number</td><td>{{ $product->serial_number }}</td></tr>@endif
                   @foreach ($specsByGroup as $group => $rows)
                     @foreach ($rows as $row)
                       <tr><td>{{ $row['label'] }}</td><td>{{ $row['value'] }}</td></tr>

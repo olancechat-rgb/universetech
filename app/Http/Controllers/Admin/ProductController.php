@@ -23,6 +23,7 @@ class ProductController extends Controller
         if ($search !== '') {
             $query->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')
                 ->orWhere('model_number', 'like', '%'.$search.'%')
+                ->orWhere('serial_number', 'like', '%'.$search.'%')
                 ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', '%'.$search.'%')));
         }
         $category = $request->query('category');
@@ -109,6 +110,7 @@ class ProductController extends Controller
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'brand_id' => ['required', 'integer', 'exists:brands,id'],
             'model_number' => ['nullable', 'string', 'max:60'],
+            'serial_number' => ['nullable', 'string', 'max:100'],
             'barcode' => ['nullable', 'string', 'max:60'],
             'short_description' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:5000'],

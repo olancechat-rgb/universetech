@@ -35,7 +35,7 @@
                   @else
                   <img data-ph="{{ $product->name }}" data-tone="{{ \App\Support\ProductCard::tone($product) }}" data-mode="{{ \App\Support\ProductCard::mode($product) }}" data-w="44" data-h="44" alt="" style="border-radius:6px;border:1px solid #eef0f3;flex:none;">
                   @endif
-                  <span><b>{{ \Illuminate\Support\Str::limit($product->name, 34) }}</b><br><span style="font-size:12px;color:#69707c;">{{ $product->model_number ?: $product->slug }}</span></span>
+                  <span><b>{{ \Illuminate\Support\Str::limit($product->name, 34) }}</b><br><span style="font-size:12px;color:#69707c;">{{ $product->model_number ?: $product->slug }} @if ($product->serial_number) · SN: {{ $product->serial_number }}@endif</span></span>
                 </a>
               </td>
               <td>{{ $product->category?->name }}</td>
