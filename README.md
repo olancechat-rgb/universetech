@@ -21,6 +21,7 @@ Live site: <https://universetech.com.bd>
 | **Accounts** | Chart of accounts, journal/payment/receipt/contra vouchers, expenses, cash & bank book, ledger, trial balance, P&L, balance sheet, day book |
 | **Messaging & marketing** | Live chat + AI assistant, chat knowledge base, SMS & mail centre (templates, logs, SMTP/SMS gateways), couriers (Pathao, Steadfast, RedX) |
 | **Staff & roles** | Staff accounts, custom roles, grouped permission matrix, 2FA (email/SMS OTP + authenticator app) for admin login |
+| **Auth & mail** | Email OTP login for admin, customer and vendor, panel-aware password reset, welcome/order mails through one SMTP mailbox, branded 404/403/419/429/500/503 pages |
 
 ## Tech stack
 
@@ -93,7 +94,9 @@ The Laravel scheduler runs every minute through a cron task for the subscription
 * * * * * /usr/sbin/runuser -u universetech.com.bd_0zcth1urvbj -- /bin/bash -c 'cd /var/www/vhosts/universetech.com.bd/httpdocs && /opt/plesk/php/8.4/bin/php artisan schedule:run >> /dev/null 2>&1'
 ```
 
-Outgoing mail is sent synchronously over SMTP (no queue worker needed).
+Outgoing mail (login OTP codes, password resets, welcome and order emails) is sent synchronously over
+SMTP through `support@universetech.com.bd` (no queue worker needed). Verification codes are only
+emailed — there is no demo OTP display.
 
 See [`DEPLOY.md`](DEPLOY.md) for the full server runbook (permissions, database backup, mail, SSL, admin access).
 

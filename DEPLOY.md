@@ -100,13 +100,15 @@ MAIL_MAILER=smtp
 MAIL_SCHEME=smtps
 MAIL_HOST=mail.universetech.com.bd
 MAIL_PORT=465
-MAIL_USERNAME=admin@universetech.com.bd
-MAIL_FROM_ADDRESS="admin@universetech.com.bd"
-OTP_DEMO_MODE=false
+MAIL_USERNAME=support@universetech.com.bd
+MAIL_FROM_ADDRESS="support@universetech.com.bd"
+MAIL_FROM_NAME="Universe Tech"
 ```
 
 Secrets (`APP_KEY`, `DB_PASSWORD`, `MAIL_PASSWORD`) live only in the server's `.env`.
-`OTP_DEMO_MODE=false` means login OTP codes are **emailed for real** (never shown on screen).
+All automatic mail (login OTP, password reset, welcome, order updates, …) is sent through the
+`support@universetech.com.bd` mailbox. There is **no demo OTP mode**: verification codes are
+only ever delivered by email/SMS, never shown on screen.
 
 Generate the key with `php artisan key:generate --force` as the subscription user
 (`runuser -u universetech.com.bd_0zcth1urvbj -- /opt/plesk/php/8.4/bin/php artisan key:generate --force`).
@@ -129,22 +131,41 @@ gunzip -c /root/backup-YYYY-MM-DD.sql.gz | mysql --default-character-set=utf8mb4
 
 ## 6. Mail (OTP, password reset, order emails)
 
-Real SMTP delivery is configured in **Admin → SMS & Mail → Mail Settings** (saved in the
-`settings` table, password encrypted with `APP_KEY`):
+Every automatic email leaves through the **`support@universetech.com.bd`** mailbox via SMTP
+(same server, SPF + DKIM + DMARC pass). Real SMTP delivery is configured in
+**Admin → SMS & Mail → Mail Settings** (saved in the `settings` table, password encrypted with `APP_KEY`):
 
 | Setting | Value |
 | --- | --- |
 | Enable real SMTP | Yes |
 | Host / Port / Encryption | `mail.universetech.com.bd` / `465` / `SSL` |
-| Username | `admin@universetech.com.bd` |
-| From address | `admin@universetech.com.bd` |
+| Username | `support@universetech.com.bd` |
+| From address | `support@universetech.com.bd` |
 | From name | `Universe Tech` |
 
-The mailbox `admin@universetech.com.bd` was created in Plesk (mail service on the same server,
-SPF + DKIM + DMARC pass). Read it at <https://webmail.universetech.com.bd> (or any mail client
-using `mail.universetech.com.bd`, IMAP 993 / SMTP 465).
+The `.env` `MAIL_*` block is kept in sync with the same values as a fallback
+(`config/mail.php` defaults). What is sent through it:
 
-Every outgoing message is logged in **Admin → SMS & Mail → Mail Logs**.
+* **Login verification codes** — admin, customer and vendor sign-in all require a 6-digit
+  email code (the admin screen additionally supports SMS or an authenticator app).
+* **Password reset** — `Forgot password` on the customer, vendor and admin login screens
+  (links are panel-aware and land back on the right login page) + a “password was changed” confirmation.
+* **Welcome mails** — customer registration, vendor application received, vendor approved / rejected.
+* **Order lifecycle** — order placed, status changes, payment received.
+
+Both mailboxes (`support@universetech.com.bd`, `admin@universetech.com.bd`) were created in Plesk
+(mail service on the same server). Read them at <https://webmail.universetech.com.bd> (or any
+mail client using `mail.universetech.com.bd`, IMAP 993 / SMTP 465).
+
+Every outgoing message is logged in **Admin → SMS & Mail → Mail Logs** (status, mailer, error).
+The mail templates (OTP, reset, welcome, vendor, order…) are editable under
+**Admin → SMS & Mail → Mail Templates**.
+
+## 6b. Error pages
+
+Branded, self-contained error screens live in `resources/views/errors/` for
+404 (wrong URL, unknown product/category/page), 403, 419 (expired form), 429 (too many requests),
+500 and 503. They never expose debug output (production runs with `APP_DEBUG=false`).
 
 ## 7. SSL / HTTPS
 
@@ -170,10 +191,12 @@ Mail and notifications are sent synchronously (no queue worker is required).
 
 * URL: <https://universetech.com.bd/admin/login>
 * Email: `admin@universetech.com.bd`
-* Step 2 is the login verification: choose **email code** (sent to the mailbox above) or
-  enrol an authenticator app (Google Authenticator / Authy) right on the verification screen
-  and save the recovery codes shown after confirmation.
+* Step 2 is the login verification: choose **email code** (sent from `support@universetech.com.bd`
+  to the admin mailbox) or enrol an authenticator app (Google Authenticator / Authy) right on the
+  verification screen and save the recovery codes shown after confirmation.
 * Change the admin password in **Admin → Staff & Roles → Staff** (Reset password).
+* Customer (`/login`) and vendor (`/vendor/login`) sign-in also ask for an email code after the
+  password; the **Forgot password?** link on every login screen sends a panel-aware reset link.
 
 ## 10. What is *not* in git
 
