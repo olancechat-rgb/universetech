@@ -283,6 +283,13 @@ class PaymentService
         $paidOrder = Order::query()->find($payment->order_id);
         if ($paidOrder) {
             app(\App\Services\Accounts\LedgerService::class)->auto('order_paid', ['payment' => $payment, 'order' => $paidOrder]);
+
+            // Phase 22C — "payment received" SMS + email through the Mail & SMS centre.
+            try {
+                app(\App\Services\Messaging\NotificationService::class)->paymentReceived($paidOrder, $payment);
+            } catch (\Throwable $e) {
+                Log::warning('Payment received notification failed: '.$e->getMessage());
+            }
         }
 
         if ($autoConfirm) {

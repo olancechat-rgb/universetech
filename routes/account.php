@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\DashboardController;
+use App\Http\Controllers\Account\ImpersonationController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\ReturnController;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web', 'role:web,customer'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('account.dashboard');
+
+    // Phase 22A — end "Login as customer" impersonation (returns to the admin customer profile)
+    Route::post('/stop-impersonating', [ImpersonationController::class, 'stop'])->name('account.impersonation.stop');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('account.orders');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('account.orders.show');

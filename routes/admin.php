@@ -14,8 +14,17 @@ use App\Http\Controllers\Admin\Branch\StockController as BranchStockController;
 use App\Http\Controllers\Admin\Branch\StockRequestController as BranchStockRequestController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\Courier\ConsignmentController as CourierConsignmentController;
+use App\Http\Controllers\Admin\Courier\CourierController as CourierManageController;
+use App\Http\Controllers\Admin\Courier\LogController as CourierLogController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Messaging\MailLogController;
+use App\Http\Controllers\Admin\Messaging\MailSettingController;
+use App\Http\Controllers\Admin\Messaging\MailTemplateController;
+use App\Http\Controllers\Admin\Messaging\SmsGatewayController;
+use App\Http\Controllers\Admin\Messaging\SmsLogController;
+use App\Http\Controllers\Admin\Messaging\SmsTemplateController;
 use App\Http\Controllers\Admin\Hr\AttendanceController;
 use App\Http\Controllers\Admin\Hr\CommissionController;
 use App\Http\Controllers\Admin\Hr\DepartmentController;
@@ -41,6 +50,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
+use App\Http\Controllers\Admin\PaymentGatewayHubController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PopupController;
 use App\Http\Controllers\Admin\Pos\PosController;
@@ -108,10 +118,18 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::get('/transactions/{payment}/screenshot', [TransactionController::class, 'screenshot'])->whereNumber('payment')->name('admin.transactions.screenshot');
     });
 
+    // Phase 22A — Customer 360: add/edit, quick search, wallet, login as customer
     Route::middleware('admin.can:customers.manage')->group(function () {
         Route::get('/customers', [CustomerController::class, 'index'])->name('admin.customers');
+        Route::get('/customers/search', [CustomerController::class, 'search'])->name('admin.customers.search');
+        Route::get('/customers/create', [CustomerController::class, 'create'])->name('admin.customers.create');
+        Route::post('/customers', [CustomerController::class, 'store'])->name('admin.customers.store');
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('admin.customers.show');
+        Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->whereNumber('customer')->name('admin.customers.edit');
+        Route::post('/customers/{customer}', [CustomerController::class, 'update'])->whereNumber('customer')->name('admin.customers.update');
         Route::post('/customers/{customer}/toggle', [CustomerController::class, 'toggle'])->whereNumber('customer')->name('admin.customers.toggle');
+        Route::post('/customers/{customer}/wallet', [CustomerController::class, 'wallet'])->whereNumber('customer')->name('admin.customers.wallet');
+        Route::post('/customers/{customer}/login-as', [CustomerController::class, 'loginAs'])->whereNumber('customer')->name('admin.customers.login-as');
     });
 
     Route::middleware('admin.can:vendors.manage')->group(function () {
@@ -566,6 +584,64 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::post('/university/{knowledge}', [LiveChatUniversityController::class, 'update'])->whereNumber('knowledge')->name('university.update');
             Route::post('/university/{knowledge}/toggle', [LiveChatUniversityController::class, 'toggle'])->whereNumber('knowledge')->name('university.toggle');
             Route::delete('/university/{knowledge}', [LiveChatUniversityController::class, 'destroy'])->whereNumber('knowledge')->name('university.destroy');
+        });
+    });
+
+    // Phase 22D — Payment Gateway Management hub (overview of gateways + payment proofs awaiting verification)
+    Route::middleware('admin.can:payments.manage')->group(function () {
+        Route::get('/payment-gateway', [PaymentGatewayHubController::class, 'index'])->name('admin.payment-gateway.index');
+    });
+
+    // Phase 22B — Courier Management (Bangladesh couriers: Pathao, Steadfast, RedX APIs + manual couriers)
+    Route::prefix('couriers')->name('admin.couriers.')->group(function () {
+        Route::middleware('admin.can:courier.view,courier.manage')->group(function () {
+            Route::get('/', [CourierManageController::class, 'index'])->name('index');
+            Route::get('/consignments', [CourierConsignmentController::class, 'index'])->name('consignments');
+            Route::get('/consignments/{consignment}', [CourierConsignmentController::class, 'show'])->whereNumber('consignment')->name('consignments.show');
+            Route::get('/logs', [CourierLogController::class, 'index'])->name('logs');
+        });
+
+        Route::middleware('admin.can:courier.manage')->group(function () {
+            Route::post('/', [CourierManageController::class, 'store'])->name('store');
+            Route::post('/settings', [CourierManageController::class, 'settings'])->name('settings');
+            Route::get('/{courier}/edit', [CourierManageController::class, 'edit'])->whereNumber('courier')->name('edit');
+            Route::post('/{courier}', [CourierManageController::class, 'update'])->whereNumber('courier')->name('update');
+            Route::post('/{courier}/toggle', [CourierManageController::class, 'toggle'])->whereNumber('courier')->name('toggle');
+            Route::post('/{courier}/test', [CourierManageController::class, 'test'])->whereNumber('courier')->name('test');
+
+            Route::post('/consignments/sync-all', [CourierConsignmentController::class, 'syncAll'])->name('consignments.sync-all');
+            Route::post('/consignments/{consignment}/sync', [CourierConsignmentController::class, 'sync'])->whereNumber('consignment')->name('consignments.sync');
+            Route::post('/consignments/{consignment}/status', [CourierConsignmentController::class, 'status'])->whereNumber('consignment')->name('consignments.status');
+            Route::post('/consignments/{consignment}/cancel', [CourierConsignmentController::class, 'cancel'])->whereNumber('consignment')->name('consignments.cancel');
+        });
+    });
+
+    // Phase 22B — booking a courier parcel for an order (from the admin order page)
+    Route::middleware('admin.can:courier.manage')->group(function () {
+        Route::post('/orders/{order}/courier', [CourierConsignmentController::class, 'book'])->name('admin.orders.courier.book');
+    });
+
+    // Phase 22C — SMS & Mail Centre (SMS gateways, SMS/mail templates, SMTP settings, logs)
+    Route::prefix('messaging')->name('admin.messaging.')->group(function () {
+        Route::middleware('admin.can:messaging.view,messaging.manage')->group(function () {
+            Route::get('/sms', [SmsGatewayController::class, 'index'])->name('sms.index');
+            Route::get('/sms/templates', [SmsTemplateController::class, 'index'])->name('sms.templates');
+            Route::get('/sms/logs', [SmsLogController::class, 'index'])->name('sms.logs');
+            Route::get('/mail', [MailSettingController::class, 'index'])->name('mail.settings');
+            Route::get('/mail/templates', [MailTemplateController::class, 'index'])->name('mail.templates');
+            Route::get('/mail/logs', [MailLogController::class, 'index'])->name('mail.logs');
+        });
+
+        Route::middleware('admin.can:messaging.manage')->group(function () {
+            Route::post('/sms/{gateway}', [SmsGatewayController::class, 'update'])->whereNumber('gateway')->name('sms.update');
+            Route::post('/sms/{gateway}/toggle', [SmsGatewayController::class, 'toggle'])->whereNumber('gateway')->name('sms.toggle');
+            Route::post('/sms/{gateway}/default', [SmsGatewayController::class, 'makeDefault'])->whereNumber('gateway')->name('sms.default');
+            Route::post('/sms/{gateway}/test', [SmsGatewayController::class, 'test'])->whereNumber('gateway')->name('sms.test');
+            Route::post('/sms/templates/{template}', [SmsTemplateController::class, 'update'])->whereNumber('template')->name('sms.templates.update');
+
+            Route::post('/mail', [MailSettingController::class, 'update'])->name('mail.update');
+            Route::post('/mail/test', [MailSettingController::class, 'test'])->name('mail.test');
+            Route::post('/mail/templates/{template}', [MailTemplateController::class, 'update'])->whereNumber('template')->name('mail.templates.update');
         });
     });
 });

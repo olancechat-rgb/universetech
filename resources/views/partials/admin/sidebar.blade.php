@@ -22,6 +22,9 @@
         'hr' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a4 4 0 0 1 0 7"/></svg>',
         'staff' => '<svg class="ad-ico ic-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5a5.5 5.5 0 0 1 9 0"/></svg>',
         'livechat' => '<svg class="ad-ico ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.6A8.2 8.2 0 0 1 3.6 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
+        'payment' => '<svg class="ad-ico ic-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><path d="M6.5 15h4"/><path d="M16.5 15h1.5"/></svg>',
+        'courier' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>',
+        'messaging' => '<svg class="ad-ico ic-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.8 6.5 12 13l8.2-6.5"/></svg>',
         'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
         'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
         'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
@@ -54,6 +57,16 @@
     $canLiveChat = $u?->role?->hasPermission('livechat.view') || $u?->role?->hasPermission('livechat.manage');
     $liveChatActive = $r->routeIs('admin.livechat*');
     $liveChatAwaiting = $canLiveChat ? \App\Models\ChatConversation::where('status', 'open')->where('ai_active', false)->count() : 0;
+
+    // Phase 22 â€” Payment Gateway Management, Courier Management, SMS & Mail Centre
+    $canPayments = $u?->role?->hasPermission('payments.manage') || $u?->role?->hasPermission('settings.manage');
+    $paymentGwActive = $r->routeIs('admin.payment-gateway*') || $r->routeIs('admin.settings.payments*');
+    $canCourier = $u?->role?->hasPermission('courier.view') || $u?->role?->hasPermission('courier.manage');
+    $courierActive = $r->routeIs('admin.couriers*') && ! $r->routeIs('admin.couriers.logs');
+    $courierLogsActive = $r->routeIs('admin.couriers.logs');
+    $courierOpen = $canCourier ? \App\Models\CourierConsignment::query()->open()->count() : 0;
+    $canMessaging = $u?->role?->hasPermission('messaging.view') || $u?->role?->hasPermission('messaging.manage');
+    $messagingActive = $r->routeIs('admin.messaging*');
 @endphp
 <aside class="ad-sidebar">
   <div class="ad-side-title">Main Navigation Menu</div>
@@ -161,6 +174,22 @@
     </div>
   </div>
 
+  {{-- Courier Management (Phase 22B) â€” Pathao / Steadfast / RedX APIs + manual couriers, consignments, API logs --}}
+  @if ($canCourier)
+  <div class="ad-group {{ $courierActive || $courierLogsActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $courierActive || $courierLogsActive ? 'active' : '' }}" type="button">
+      {!! $ic['courier'] !!}
+      <span>Courier Management</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.couriers.index') }}" class="{{ $r->routeIs('admin.couriers.index') || $r->routeIs('admin.couriers.edit') ? 'active' : '' }}">Courier Setup</a>
+      <a href="{{ route('admin.couriers.consignments') }}" class="{{ $r->routeIs('admin.couriers.consignments*') ? 'active' : '' }}">Consignments @if ($courierOpen > 0)<span class="ad-badge">{{ $courierOpen }}</span>@endif</a>
+      <a href="{{ route('admin.couriers.logs') }}" class="{{ $r->routeIs('admin.couriers.logs') ? 'active' : '' }}">API Logs</a>
+    </div>
+  </div>
+  @endif
+
   {{-- Accounts (Phase 14) --}}
   <div class="ad-group {{ $accountsActive ? 'open active' : '' }}">
     <button class="ad-group-btn {{ $accountsActive ? 'active' : '' }}" type="button">
@@ -180,6 +209,29 @@
       <a href="{{ route('admin.accounts.reports.daybook') }}" class="{{ $r->routeIs('admin.accounts.reports.daybook*') ? 'active' : '' }}">Day Book</a>
     </div>
   </div>
+
+  {{-- Payment Gateway Management (Phase 22D) â€” gateway dashboard, configuration, payment proofs, transactions --}}
+  @if ($canPayments)
+  <div class="ad-group {{ $paymentGwActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $paymentGwActive ? 'active' : '' }}" type="button">
+      {!! $ic['payment'] !!}
+      <span>Payment Gateway Management</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      @if ($u?->role?->hasPermission('payments.manage'))
+        <a href="{{ route('admin.payment-gateway.index') }}" class="{{ $r->routeIs('admin.payment-gateway*') ? 'active' : '' }}">Gateway Dashboard</a>
+      @endif
+      @if ($u?->role?->hasPermission('settings.manage'))
+        <a href="{{ route('admin.settings.payments') }}" class="{{ $r->routeIs('admin.settings.payments*') ? 'active' : '' }}">Payment Gateway Configure</a>
+      @endif
+      @if ($u?->role?->hasPermission('payments.manage'))
+        <a href="{{ route('admin.transactions', ['status' => 'awaiting_verification']) }}" class="{{ $r->routeIs('admin.transactions*') && $r->query('status') === 'awaiting_verification' ? 'active' : '' }}">Payment Gateway Proof @if ($awaitingPayments > 0)<span class="ad-badge">{{ $awaitingPayments }}</span>@endif</a>
+        <a href="{{ route('admin.transactions') }}" class="{{ $r->routeIs('admin.transactions*') && $r->query('status') !== 'awaiting_verification' ? 'active' : '' }}">All Transactions</a>
+      @endif
+    </div>
+  </div>
+  @endif
 
   {{-- HR Department (Phase 15) --}}
   <div class="ad-group {{ $hrActive ? 'open active' : '' }}">
@@ -317,6 +369,25 @@
         <a href="{{ route('admin.livechat.university.index') }}" class="{{ $r->routeIs('admin.livechat.university*') ? 'active' : '' }}">Live Chat University</a>
         <a href="{{ route('admin.livechat.providers') }}" class="{{ $r->routeIs('admin.livechat.providers*') ? 'active' : '' }}">AI Providers</a>
       @endif
+    </div>
+  </div>
+  @endif
+
+  {{-- SMS & Mail Centre (Phase 22C) â€” SMS gateways/templates/logs, SMTP settings, mail templates/logs --}}
+  @if ($canMessaging)
+  <div class="ad-group {{ $messagingActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $messagingActive ? 'active' : '' }}" type="button">
+      {!! $ic['messaging'] !!}
+      <span>SMS &amp; Mail</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.messaging.sms.index') }}" class="{{ $r->routeIs('admin.messaging.sms.index') ? 'active' : '' }}">SMS Gateways</a>
+      <a href="{{ route('admin.messaging.sms.templates') }}" class="{{ $r->routeIs('admin.messaging.sms.templates') ? 'active' : '' }}">SMS Templates</a>
+      <a href="{{ route('admin.messaging.sms.logs') }}" class="{{ $r->routeIs('admin.messaging.sms.logs') ? 'active' : '' }}">SMS Logs</a>
+      <a href="{{ route('admin.messaging.mail.settings') }}" class="{{ $r->routeIs('admin.messaging.mail.settings') ? 'active' : '' }}">Mail Settings (SMTP)</a>
+      <a href="{{ route('admin.messaging.mail.templates') }}" class="{{ $r->routeIs('admin.messaging.mail.templates') ? 'active' : '' }}">Mail Templates</a>
+      <a href="{{ route('admin.messaging.mail.logs') }}" class="{{ $r->routeIs('admin.messaging.mail.logs') ? 'active' : '' }}">Mail Logs</a>
     </div>
   </div>
   @endif

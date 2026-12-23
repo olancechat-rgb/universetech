@@ -47,3 +47,11 @@ body.portal-shell.dash-body {
 /* account dashboard quick-link cards: same radius/border as .db-panel, navy hover */
 .portal-shell .db-quick { border-radius: 9px !important; transition: border-color .15s, box-shadow .15s; }
 .portal-shell .db-quick:hover { border-color: #1b3a57 !important; box-shadow: 0 2px 8px rgba(15, 25, 40, .08); }
+
+/* ---- Phase 22A — \"Login as customer\" impersonation bar (portal) ---- */
+.crm-imp-bar { margin-left: 252px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff3cd; border-bottom: 1px solid #f0d98a; color: #6b4e00; padding: 8px 22px; font-size: 13px; }
+.crm-imp-bar b { color: #5a4100; }
+.crm-imp-bar form { margin: 0; }
+.crm-imp-bar button { background: #173753; color: #fff; border: 0; border-radius: 7px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.crm-imp-bar button:hover { background: #102a42; }
+@media (max-width: 992px) { .crm-imp-bar { margin-left: 0; } }

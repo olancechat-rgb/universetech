@@ -1,0 +1,111 @@
+/* ============================================================
+   Universe Tech — Customer 360 (Phase 22A)
+   Customers list, quick search, add/edit form, customer profile + wallet
+   ============================================================ */
+
+.crm-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.crm-actions form { display: inline-flex; margin: 0; }
+.crm-sub { display: block; font-size: 12px; color: #6b7280; line-height: 1.45; }
+.crm-dim { opacity: .6; }
+.crm-danger { color: #c0392b !important; }
+.crm-ok { color: #1e8e3e !important; }
+.crm-login { color: #1c4f9c !important; border-color: #b9cbe6 !important; background: #f3f8ff !important; }
+.crm-login:hover { background: #e4efff !important; }
+
+/* ---------- avatar + customer cell ---------- */
+.crm-avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; background: linear-gradient(135deg, #17355c, #2f6db3); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+.crm-avatar.sm { width: 30px; height: 30px; font-size: 10.5px; }
+.crm-avatar.lg { width: 54px; height: 54px; font-size: 18px; }
+.crm-cust { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.crm-cust b { display: block; line-height: 1.25; }
+
+/* ---------- quick search ---------- */
+.crm-toolbar { display: flex; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #eef0f3; flex-wrap: wrap; align-items: center; }
+.crm-search-wrap { position: relative; flex: 1 1 280px; max-width: 430px; }
+.crm-search-wrap .input { width: 100%; padding-left: 34px; }
+.crm-search-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #8a919d; pointer-events: none; display: inline-flex; }
+.crm-search-results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; min-width: 320px; background: #fff; border: 1px solid #d9dee6; border-radius: 10px; box-shadow: 0 14px 34px rgba(15, 25, 40, .16); z-index: 60; overflow: hidden; max-height: 380px; overflow-y: auto; }
+.crm-search-results[hidden] { display: none; }
+.crm-res { display: flex; gap: 10px; align-items: center; padding: 9px 12px; text-decoration: none; color: #1f2937; border-bottom: 1px solid #f1f3f6; }
+.crm-res:last-child { border-bottom: 0; }
+.crm-res:hover, .crm-res.hl { background: #f1f6fc; }
+.crm-res .who { min-width: 0; flex: 1; }
+.crm-res b { display: block; font-size: 13px; line-height: 1.3; }
+.crm-res small { display: block; font-size: 11.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crm-res .meta { font-size: 11.5px; color: #55606e; white-space: nowrap; text-align: right; }
+.crm-res .pill { font-size: 10.5px; padding: 2px 8px; }
+.crm-empty { padding: 14px 12px; font-size: 12.5px; color: #6b7280; }
+.crm-empty b { color: #1f2937; }
+
+/* ---------- generated password panel ---------- */
+.crm-pwd { background: #f0faf3; border: 1px solid #b7e4c7; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.crm-pwd b { font-size: 14.5px; color: #14532d; }
+.crm-pwd p { margin: 5px 0 0; font-size: 13px; color: #2f5b41; }
+.crm-pwd-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 9px; }
+.crm-pwd-row span { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #4b7a5d; }
+.crm-pwd-row code { background: #fff; border: 1px solid #cfe9d8; border-radius: 6px; padding: 5px 10px; font-weight: 700; font-size: 14px; letter-spacing: .5px; color: #14532d; }
+
+/* ---------- profile grid (customer details) ---------- */
+.crm-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+.crm-stack { display: grid; gap: 16px; min-width: 0; }
+.crm-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 22px; }
+.crm-info .item { min-width: 0; }
+.crm-info .k { display: block; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #8a919d; }
+.crm-info .v { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; color: #1f2937; word-break: break-word; }
+.crm-info .v a { color: #1c4f9c; }
+.crm-note { margin-top: 14px; background: #fbf7ea; border: 1px solid #efe2b8; border-radius: 9px; padding: 10px 13px; font-size: 13px; color: #5b4a17; white-space: pre-line; }
+.crm-note b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #8a6d1f; margin-bottom: 3px; }
+.crm-impersonate { background: #eef4ff; border: 1px solid #c4d6f5; border-radius: 10px; padding: 11px 14px; font-size: 13px; color: #1c4f9c; margin-bottom: 14px; }
+.crm-impersonate b { font-weight: 800; }
+
+/* ---------- wallet ---------- */
+.crm-wallet-bal { background: linear-gradient(135deg, #16202e 0%, #23324a 60%, #2c405e 100%); color: #fff; border-radius: 11px; padding: 16px 18px; margin-bottom: 14px; }
+.crm-wallet-bal .lbl { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #9fb2c8; }
+.crm-wallet-bal .num { font-size: 30px; font-weight: 800; line-height: 1.15; margin: 3px 0 2px; }
+.crm-wallet-bal .num small { font-size: 14px; font-weight: 600; color: #9fb2c8; }
+.crm-wallet-bal .eq { font-size: 12.5px; color: #f9ab00; font-weight: 700; }
+.crm-wallet-bal .sub { margin-top: 4px; font-size: 12px; color: #c0cbd9; }
+.crm-wallet-form { display: grid; gap: 10px; }
+.crm-dir { display: flex; border: 1px solid #d5dbe3; border-radius: 8px; overflow: hidden; background: #fff; }
+.crm-dir label { flex: 1; margin: 0; cursor: pointer; position: relative; }
+.crm-dir input { position: absolute; opacity: 0; pointer-events: none; }
+.crm-dir span { display: block; text-align: center; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #3c4654; transition: background .12s ease, color .12s ease; }
+.crm-dir label + label span { border-left: 1px solid #d5dbe3; }
+.crm-dir input:checked + span.credit { background: #1e8e3e; color: #fff; }
+.crm-dir input:checked + span.debit { background: #c0392b; color: #fff; }
+.crm-dir input:focus-visible + span { outline: 2px solid #2f6db3; outline-offset: -2px; }
+.crm-wallet-row { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+.crm-field { display: grid; gap: 4px; min-width: 0; }
+.crm-field > span { font-size: 12px; font-weight: 700; color: #3c4654; }
+.crm-field .input, .crm-field .select, .crm-field textarea { width: 100%; }
+.crm-field textarea { min-height: 74px; resize: vertical; }
+.crm-hint { font-size: 12px; color: #6b7280; margin: 0; line-height: 1.5; }
+.crm-pts-pos { color: #1e8e3e; font-weight: 700; }
+.crm-pts-neg { color: #c0392b; font-weight: 700; }
+.crm-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.crm-quick button { border: 1px solid #d5dbe3; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #3c4654; cursor: pointer; }
+.crm-quick button:hover { border-color: #2f6db3; color: #17355c; }
+
+/* ---------- customer form ---------- */
+.crm-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; }
+.crm-form-grid .full { grid-column: 1 / -1; }
+.crm-form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.crm-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #2b3440; margin: 0; }
+.crm-check input { width: 16px; height: 16px; }
+.crm-radio-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding: 4px 0; }
+.crm-radio-row label { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 600; color: #2b3440; margin: 0; cursor: pointer; }
+.crm-section-title { font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #17355c; margin: 4px 0 0; }
+.crm-section-hint { font-size: 12px; color: #6b7280; margin: -6px 0 0; }
+.crm-divider { border: 0; border-top: 1px dashed #dde3ea; margin: 4px 0; grid-column: 1 / -1; }
+.crm-form-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; grid-column: 1 / -1; }
+
+/* ---------- empty states ---------- */
+.crm-empty-box { text-align: center; padding: 26px 16px; color: #69707c; font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .crm-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .crm-form-grid, .crm-form-grid.three, .crm-info { grid-template-columns: 1fr; }
+  .crm-wallet-row { grid-template-columns: 1fr; }
+}

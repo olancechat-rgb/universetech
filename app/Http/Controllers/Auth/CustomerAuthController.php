@@ -41,6 +41,8 @@ class CustomerAuthController extends Controller
             return back()->withErrors(['email' => 'Your account is suspended. Contact hotline 16793.']);
         }
 
+        $user->forceFill(['last_login_at' => now()])->save();
+
         auth('web')->login($user, $request->boolean('remember'));
 
         // Carry the guest cart into the account
@@ -74,10 +76,19 @@ class CustomerAuthController extends Controller
             'email_verified_at' => now(),
         ]);
 
+        $user->forceFill(['last_login_at' => now()])->save();
+
         auth('web')->login($user);
 
         // Carry the guest cart into the new account
         app(CartService::class)->mergeGuestCart($request, $user->id);
+
+        // Phase 22C — welcome SMS + email through the Mail & SMS centre.
+        try {
+            app(\App\Services\Messaging\NotificationService::class)->welcome($user);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Welcome notification failed: '.$e->getMessage());
+        }
 
         return redirect()->route('account.dashboard')
             ->with('success', 'Welcome to Universe Tech, '.$user->name.'! Your account is ready.');

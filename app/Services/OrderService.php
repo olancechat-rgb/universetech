@@ -33,7 +33,7 @@ class OrderService
      */
     public function place(Cart $cart, array $data): Order
     {
-        return DB::transaction(function () use ($cart, $data) {
+        $order = DB::transaction(function () use ($cart, $data) {
             $summary = $this->carts->summary($cart, $data['ship_city']);
             $items = $summary['items'];
 
@@ -213,5 +213,14 @@ class OrderService
 
             return $order;
         });
+
+        // Phase 22C — "order placed" SMS + email through the Mail & SMS centre (after commit).
+        try {
+            app(\App\Services\Messaging\NotificationService::class)->orderEvent($order, 'order_placed');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Order placed notification failed: '.$e->getMessage());
+        }
+
+        return $order;
     }
 }

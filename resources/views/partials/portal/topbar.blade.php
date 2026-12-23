@@ -6,6 +6,8 @@
     $shortName = $u ? \Illuminate\Support\Str::before($u->name, ' ') : ($isVendor ? 'Vendor' : 'Customer');
     $roleTag = $isVendor ? 'Vendor' : 'Account';
     $storeHost = parse_url(url('/'), PHP_URL_HOST) ?: 'universetech.com.bd';
+    // Phase 22A — admin "Login as customer" impersonation bar
+    $impersonating = ! $isVendor && session('impersonator_admin_id') && session('impersonator_customer_id');
 
     $ptMenus = $isVendor ? ($isVendorApproved ? [
         ['label' => 'Dashboard', 'url' => route('vendor.dashboard'), 'active' => $r->routeIs('vendor.dashboard')],
@@ -80,3 +82,12 @@
     </div>
   </div>
 </header>
+@if ($impersonating)
+  <div class="crm-imp-bar" role="status">
+    <span><b>Admin mode:</b> you are signed in as <b>{{ $u?->name }}</b> (customer #{{ $u?->id }}) in the storefront — the admin console on this device stays signed in.</span>
+    <form method="POST" action="{{ route('account.impersonation.stop') }}">
+      @csrf
+      <button type="submit">Return to Admin</button>
+    </form>
+  </div>
+@endif

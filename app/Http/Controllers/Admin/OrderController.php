@@ -47,10 +47,25 @@ class OrderController extends Controller
 
     public function show(Order $order, OrderStatusService $statuses): View
     {
+        $admin = auth('admin')->user();
+
+        $consignments = \App\Models\CourierConsignment::query()->where('order_id', $order->id)->with('courier')->latest('id')->get();
+        $canBookCourier = (bool) $admin?->role?->hasPermission('courier.manage');
+        $canBookNow = $canBookCourier
+            && $order->channel !== Order::CHANNEL_POS
+            && ! in_array($statuses->badge($order->status)['state_group'], ['completed', 'cancelled'], true)
+            && ! $consignments->contains(fn ($c) => $c->isOpen());
+
         return view('admin.order-details', [
             'order' => $order->load(['items.product.brand', 'user', 'payments', 'shipment', 'vendor', 'statusRecord']),
             'logs' => $order->statusLogs()->reorder()->oldest()->get(),
             'statuses' => $statuses->activeList(),
+            // Phase 22B — courier booking panel
+            'consignments' => $consignments,
+            'couriers' => \App\Models\Courier::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
+            'canBookCourier' => $canBookCourier,
+            'canBookNow' => $canBookNow,
+            'canViewCourier' => $canBookCourier || (bool) $admin?->role?->hasPermission('courier.view'),
         ]);
     }
 

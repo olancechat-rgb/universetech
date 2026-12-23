@@ -1,6 +1,10 @@
 @extends('layouts.admin')
 @section('title', 'Order '.$order->order_no.' — Universe Tech Admin')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/courier.css') }}">
+@endpush
+
 @section('content')
   <a class="back-link" href="{{ route('admin.orders') }}">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
@@ -234,6 +238,90 @@
             </ul>
           @else
             <p style="margin:0;font-size:13.5px;color:#69707c;">Not shipped yet.</p>
+          @endif
+
+          {{-- Phase 22B — courier consignments + book a parcel --}}
+          @if ($canViewCourier ?? false)
+            @if ($consignments->count())
+              <div class="cr-book">
+                <h3>Courier Consignments</h3>
+                @foreach ($consignments as $c)
+                  <div class="cr-cons">
+                    <div class="cr-cons-top">
+                      <b>{{ $c->courier_name }} · <span class="cr-code">{{ $c->trackingLabel() }}</span></b>
+                      <span class="pill {{ $c->statusTone() }}">{{ $c->statusLabel() }}</span>
+                    </div>
+                    <span class="cr-sub">
+                      Booked {{ \App\Support\Clock::display($c->booked_at ?? $c->created_at, 'd M Y, H:i') }}@if ($c->courier_status) · courier says “{{ $c->courier_status }}”@endif @if ($c->last_synced_at) · synced {{ \App\Support\Clock::display($c->last_synced_at, 'd M H:i') }}@endif
+                    </span>
+                    <div class="cr-actions">
+                      <a class="btn btn-ghost btn-sm" href="{{ route('admin.couriers.consignments.show', $c) }}">Open consignment</a>
+                      @if ($canBookCourier && $c->isOpen() && $c->courier?->isApi())
+                        <form method="post" action="{{ route('admin.couriers.consignments.sync', $c) }}">
+                          @csrf
+                          <button class="btn btn-ghost btn-sm" type="submit">⟳ Sync now</button>
+                        </form>
+                      @endif
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            @endif
+
+            @if ($canBookCourier && $canBookNow)
+              <div class="cr-book">
+                <h3>Book Courier</h3>
+                @if ($couriers->isEmpty())
+                  <p class="cr-hint" style="margin:0;">No active courier — <a href="{{ route('admin.couriers.index') }}">activate a courier</a> first.</p>
+                @else
+                  <form method="post" action="{{ route('admin.orders.courier.book', $order) }}" autocomplete="off">
+                    @csrf
+                    <div class="cr-book-row">
+                      <label class="full">Courier *
+                        <select class="select" name="courier_id" required>
+                          <option value="">— Choose courier —</option>
+                          @foreach ($couriers as $cr)
+                            <option value="{{ $cr->id }}" @selected((string) old('courier_id') === (string) $cr->id)>{{ $cr->name }} — {{ $cr->isApi() ? 'API · '.$cr->modeLabel() : 'manual' }}</option>
+                          @endforeach
+                        </select>
+                      </label>
+                      <label>Cash on delivery (৳)
+                        <input class="input" type="number" name="cod_amount" min="0" step="0.01" value="{{ old('cod_amount', $order->payment_status === 'paid' ? 0 : $order->total) }}">
+                      </label>
+                      <label>Weight (kg)
+                        <input class="input" type="number" name="weight" min="0.1" max="100" step="0.01" value="{{ old('weight', 0.5) }}">
+                      </label>
+                      <label class="full">Instruction / note (optional)
+                        <input class="input" type="text" name="note" maxlength="180" value="{{ old('note') }}" placeholder="e.g. Call before delivery">
+                      </label>
+                      <label class="full">Tracking / receipt number (manual couriers only)
+                        <input class="input" type="text" name="tracking_code" maxlength="80" value="{{ old('tracking_code') }}" placeholder="Leave blank for API couriers — they return the tracking number">
+                      </label>
+                    </div>
+                    <details style="margin-top:8px;">
+                      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#1c4f9c;">Delivery-area overrides for Pathao / RedX (optional)</summary>
+                      <div class="cr-book-row">
+                        <label>Area ID<input class="input" type="text" name="area_id" maxlength="20" value="{{ old('area_id') }}" placeholder="RedX area id"></label>
+                        <label>Area name<input class="input" type="text" name="area_name" maxlength="80" value="{{ old('area_name') }}" placeholder="e.g. Dhanmondi"></label>
+                        <label>City ID<input class="input" type="text" name="city_id" maxlength="20" value="{{ old('city_id') }}" placeholder="Pathao city id"></label>
+                        <label>Zone ID<input class="input" type="text" name="zone_id" maxlength="20" value="{{ old('zone_id') }}" placeholder="Pathao zone id"></label>
+                      </div>
+                      <p class="cr-hint" style="margin-top:4px;">Leave blank to use the defaults saved in the courier's configuration.</p>
+                    </details>
+                    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                      <input type="hidden" name="mark_shipped" value="0">
+                      <label class="cr-check"><input type="checkbox" name="mark_shipped" value="1" @checked(old('mark_shipped', '1') === '1')> Move the order to Shipped when booked</label>
+                    </div>
+                    <div style="margin-top:10px;">
+                      <button class="btn btn-orange btn-sm" type="submit">Book parcel</button>
+                    </div>
+                    <p class="cr-hint" style="margin-top:6px;">API couriers (Pathao, Steadfast, RedX) are called immediately and their tracking number is stored here and on the order's Shipment record. A failed API call is shown above and logged under Courier Management → API Logs.</p>
+                  </form>
+                @endif
+              </div>
+            @elseif ($canBookCourier && ! $canBookNow && $order->channel !== \App\Models\Order::CHANNEL_POS && ! $consignments->contains(fn ($c) => $c->isOpen()))
+              <p class="cr-hint" style="margin-top:12px;">This order is closed ({{ $order->status }}) — a courier parcel cannot be booked for it.</p>
+            @endif
           @endif
         </div>
       </section>

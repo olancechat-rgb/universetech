@@ -90,18 +90,36 @@ class OtpService
 
     private function deliver(User $user, string $channel, string $code): void
     {
+        $vars = ['name' => $user->name, 'code' => $code, 'minutes' => self::TTL_MINUTES];
+
         if ($channel === OtpCode::CHANNEL_EMAIL) {
-            Mail::raw(
-                "Your Universe Tech verification code is {$code}. It expires in ".self::TTL_MINUTES.' minutes.',
-                function ($message) use ($user) {
-                    $message->to($user->email)->subject('Universe Tech — Login Verification Code');
-                }
-            );
+            // Phase 22C — the OTP email goes through the Mail Centre (editable template + mail logs).
+            $result = app(\App\Services\Messaging\MailService::class)->sendTemplate('otp_code', $user->email, $vars, $user->name);
+            if ($result === null) {
+                // template paused or removed → plain fallback so login still works
+                Mail::raw(
+                    "Your Universe Tech verification code is {$code}. It expires in ".self::TTL_MINUTES.' minutes.',
+                    function ($message) use ($user) {
+                        $message->to($user->email)->subject('Universe Tech — Login Verification Code');
+                    }
+                );
+            }
 
             return;
         }
 
-        // No SMS gateway yet — log it so ops can see the attempt in production.
-        Log::warning("OTP sms delivery requested for {$user->email} but no SMS gateway is configured.");
+        // Phase 22C — SMS OTP through the active SMS gateway (SMS & Mail → SMS Gateways).
+        if (! $user->phone) {
+            Log::warning("OTP sms delivery requested for {$user->email} but no mobile number is on file.");
+
+            return;
+        }
+
+        $result = app(\App\Services\Messaging\SmsService::class)->sendTemplate('otp_code', $user->phone, $vars, $user->id);
+        if ($result === null) {
+            Log::warning("OTP sms template is paused or missing — cannot send the login code to {$user->phone}.");
+        } elseif (! $result['ok']) {
+            Log::warning('OTP sms delivery failed: '.$result['message']);
+        }
     }
 }

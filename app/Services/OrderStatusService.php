@@ -256,6 +256,15 @@ class OrderStatusService
             $this->notifyCustomer($order, $status, $note);
         }
 
+        // Phase 22C — status change SMS + email (templates keyed order_{status}; missing templates are skipped).
+        if ($status['notify_customer']) {
+            try {
+                app(\App\Services\Messaging\NotificationService::class)->orderStatusEvent($order, $status['key'], $note);
+            } catch (\Throwable $e) {
+                Log::warning('Order status messaging failed: '.$e->getMessage());
+            }
+        }
+
         return true;
     }
 

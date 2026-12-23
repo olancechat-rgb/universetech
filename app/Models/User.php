@@ -15,7 +15,8 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'phone', 'password', 'role_id', 'is_active', 'reward_points',
+        'name', 'email', 'phone', 'alt_phone', 'gender', 'date_of_birth', 'admin_note', 'last_login_at',
+        'password', 'role_id', 'is_active', 'reward_points', 'email_verified_at',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
@@ -28,6 +29,8 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'reward_points' => 'integer',
             'two_factor_confirmed_at' => 'datetime',
+            'date_of_birth' => 'date',
+            'last_login_at' => 'datetime',
         ];
     }
 
@@ -79,6 +82,29 @@ class User extends Authenticatable
     public function isVendor(): bool
     {
         return $this->role?->key === 'vendor';
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->role?->key === 'customer';
+    }
+
+    /**
+     * Phase 22C — password reset goes through the Mail & SMS centre (editable template +
+     * logs + the SMTP configured under SMS & Mail → Mail Settings).
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        try {
+            app(\App\Services\Messaging\NotificationService::class)->sendEvent('password_reset', [
+                'name' => $this->name,
+                'email' => $this->email,
+                'reset_link' => route('password.reset', ['token' => $token, 'email' => $this->email]),
+                'minutes' => (int) config('auth.passwords.users.expire', 60),
+            ], $this);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Password reset notification failed: '.$e->getMessage());
+        }
     }
 
     public function initials(): string
