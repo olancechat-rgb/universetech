@@ -27,7 +27,7 @@ class OffersController extends Controller
         return view('public.offers', [
             'deals' => $deals,
             'featured' => $featured,
-            'stripBanners' => Banner::query()->where('position', 'strip')->where('is_active', true)->orderBy('sort_order')->get(),
+            'stripBanners' => Banner::query()->visible()->where('position', Banner::POSITION_STRIP)->ordered()->get(),
             'title' => 'Latest Offers',
         ]);
     }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\Accounts\ExpenseController;
 use App\Http\Controllers\Admin\Accounts\ReportController as AccountReportController;
 use App\Http\Controllers\Admin\Accounts\VoucherController;
 use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\Admin\AppearanceController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\Branch\BranchController;
 use App\Http\Controllers\Admin\Branch\DashboardController as BranchDashboardController;
@@ -224,7 +225,26 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::post('/banners', [BannerController::class, 'store'])->name('admin.banners.store');
         Route::post('/banners/{banner}', [BannerController::class, 'update'])->name('admin.banners.update');
         Route::post('/banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
+        Route::post('/banners/{banner}/move/{dir}', [BannerController::class, 'move'])->whereIn('dir', ['up', 'down'])->name('admin.banners.move');
         Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('admin.banners.destroy');
+    });
+
+    // Phase 23 — Header & Footer Management (branding, top bar, announcement strip, footer, social, payment logos, favicon & SEO)
+    Route::prefix('appearance')->name('admin.appearance.')->group(function () {
+        Route::middleware('admin.can:appearance.view,appearance.manage')->group(function () {
+            Route::get('/header', [AppearanceController::class, 'header'])->name('header');
+            Route::get('/topbar', [AppearanceController::class, 'topbar'])->name('topbar');
+            Route::get('/footer', [AppearanceController::class, 'footer'])->name('footer');
+            Route::get('/social', [AppearanceController::class, 'social'])->name('social');
+            Route::get('/seo', [AppearanceController::class, 'seo'])->name('seo');
+        });
+        Route::middleware('admin.can:appearance.manage')->group(function () {
+            Route::post('/header', [AppearanceController::class, 'updateHeader'])->name('header.update');
+            Route::post('/topbar', [AppearanceController::class, 'updateTopbar'])->name('topbar.update');
+            Route::post('/footer', [AppearanceController::class, 'updateFooter'])->name('footer.update');
+            Route::post('/social', [AppearanceController::class, 'updateSocial'])->name('social.update');
+            Route::post('/seo', [AppearanceController::class, 'updateSeo'])->name('seo.update');
+        });
     });
 
     Route::middleware('admin.can:popups.manage')->group(function () {

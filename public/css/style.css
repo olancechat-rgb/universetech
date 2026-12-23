@@ -658,3 +658,28 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; min-width
 .ut-sg-cat span:nth-child(2) { font-weight: 700; }
 .ut-sg-empty { color: var(--muted); cursor: default; }
 .ut-sg-empty:hover { background: #fff; }
+
+/* ============================================================
+   Phase 23 — editable hero banners (Admin → Banners) + branding
+   ============================================================ */
+.hero-slide.hero-slide-img { padding: 0; display: block; position: relative; background: #16202e; }
+.hero-slide.hero-slide-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-slide.hero-slide-img .hero-cover-link,
+.hero-cover-link { position: absolute; inset: 0; z-index: 2; }
+.hero-slide.hero-no-art .hero-copy { max-width: 78%; }
+.hero-card::after {
+  content: ""; position: absolute; right: -30px; bottom: -40px; width: 150px; height: 150px;
+  border-radius: 50%; background: rgba(255,255,255,.10); pointer-events: none;
+}
+.hero-card.hero-card-img { background-size: cover; background-position: center; padding: 0; min-height: 150px; }
+.hero-card.hero-card-img::after { display: none; }
+
+/* custom logo uploads keep their aspect ratio; bundled logo.svg stays 46px square */
+.logo img { width: auto; height: 46px; max-width: 200px; object-fit: contain; }
+.f-logo img { width: auto; height: 42px; max-width: 180px; object-fit: contain; }
+.logo-tag { display: block; font-size: 10.5px; font-weight: 500; color: rgba(255,255,255,.62); letter-spacing: .2px; margin-top: 2px; line-height: 1.25; }
+
+/* payment badges: uploaded logo or neutral text badge */
+.pay-badge.pay-img { background: #fff; padding: 3px 8px; }
+.pay-badge.pay-img img { max-height: 22px; max-width: 78px; width: auto; height: auto; display: block; object-fit: contain; }
+.pay-plain { background: #eef0f3; color: #16202e; }

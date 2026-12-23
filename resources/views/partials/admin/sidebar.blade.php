@@ -25,6 +25,7 @@
         'payment' => '<svg class="ad-ico ic-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><path d="M6.5 15h4"/><path d="M16.5 15h1.5"/></svg>',
         'courier' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>',
         'messaging' => '<svg class="ad-ico ic-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.8 6.5 12 13l8.2-6.5"/></svg>',
+        'appearance' => '<svg class="ad-ico ic-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6 6.5h2M10 6.5h2"/><path d="M3 17h18"/><path d="M6 19.5h3M11 19.5h3"/></svg>',
         'products' => '<svg class="ad-ico ic-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
         'reviews' => '<svg class="ad-ico ic-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
         'vendors' => '<svg class="ad-ico ic-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>',
@@ -52,6 +53,8 @@
     $reviewsActive = $r->routeIs('admin.reviews*');
     $vendorsActive = $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*');
     $contentActive = $r->routeIs('admin.pages*') || $r->routeIs('admin.posts*') || $r->routeIs('admin.banners*') || $r->routeIs('admin.popups*');
+    $canAppearance = $u?->role?->hasPermission('appearance.view') || $u?->role?->hasPermission('appearance.manage');
+    $appearanceActive = $r->routeIs('admin.appearance*');
     $supportActive = $r->routeIs('admin.inbox*') || $r->routeIs('admin.tickets*');
     $staffActive = $r->routeIs('admin.staff*') || $r->routeIs('admin.roles*');
     $canLiveChat = $u?->role?->hasPermission('livechat.view') || $u?->role?->hasPermission('livechat.manage');
@@ -318,6 +321,24 @@
       <a href="{{ route('admin.popups') }}" class="{{ $r->routeIs('admin.popups*') ? 'active' : '' }}">Popups</a>
     </div>
   </div>
+
+  {{-- Header & Footer (Phase 23) — logo, top bar, announcement strip, footer, social, payment logos, favicon & SEO --}}
+  @if ($canAppearance)
+  <div class="ad-group {{ $appearanceActive ? 'open active' : '' }}">
+    <button class="ad-group-btn {{ $appearanceActive ? 'active' : '' }}" type="button">
+      {!! $ic['appearance'] !!}
+      <span>Header &amp; Footer</span>
+      <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
+    </button>
+    <div class="ad-sub">
+      <a href="{{ route('admin.appearance.header') }}" class="{{ $r->routeIs('admin.appearance.header') ? 'active' : '' }}">Header &amp; Logo</a>
+      <a href="{{ route('admin.appearance.topbar') }}" class="{{ $r->routeIs('admin.appearance.topbar') ? 'active' : '' }}">Top Bar &amp; Notice</a>
+      <a href="{{ route('admin.appearance.footer') }}" class="{{ $r->routeIs('admin.appearance.footer') ? 'active' : '' }}">Footer &amp; Links</a>
+      <a href="{{ route('admin.appearance.social') }}" class="{{ $r->routeIs('admin.appearance.social') ? 'active' : '' }}">Social &amp; Payments</a>
+      <a href="{{ route('admin.appearance.seo') }}" class="{{ $r->routeIs('admin.appearance.seo') ? 'active' : '' }}">SEO &amp; Favicon</a>
+    </div>
+  </div>
+  @endif
 
   {{-- Support & Inbox --}}
   <div class="ad-group {{ $supportActive ? 'open active' : '' }}">

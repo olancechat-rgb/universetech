@@ -36,11 +36,13 @@ class Setting extends Model
             Cache::forget('settings.all');
             \App\Support\Money::flush();
             \App\Support\Clock::flush();
+            \App\Support\SiteAppearance::flush();
         });
         static::deleted(function () {
             Cache::forget('settings.all');
             \App\Support\Money::flush();
             \App\Support\Clock::flush();
+            \App\Support\SiteAppearance::flush();
         });
     }
 }

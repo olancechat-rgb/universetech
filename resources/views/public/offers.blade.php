@@ -39,7 +39,7 @@
     @if ($stripBanners->isNotEmpty())
       <div class="offer-strip">
         @foreach ($stripBanners as $banner)
-          <a class="strip-card" href="{{ url($banner->link) }}">
+          <a class="strip-card" href="{{ \App\Support\SiteAppearance::href($banner->link) }}">
             <span class="ico">🔥</span>
             <span><b>{{ $banner->title }}</b><span>{{ $banner->subtitle }}</span></span>
           </a>

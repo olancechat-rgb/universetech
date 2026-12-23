@@ -1,107 +1,102 @@
 @extends('layouts.public')
 
-@section('title', 'Universe Tech — Computers, Laptops & Gadgets in Bangladesh')
+@section('title', \App\Support\SiteAppearance::get('seo_meta_title'))
 
 @section('content')
   <!-- ============ HERO: one big slider + two stacked promo cards ============ -->
+  <!-- ============ HERO BANNERS — editable in Admin → Banners (Phase 23) ============ -->
   <section class="hero container" aria-label="Promotions">
     <div class="hero-main">
       <div class="hero-slider">
 
-        <!-- Slide 1 — winter festival (Bangla campaign) -->
-        <div class="hero-slide slide-winter active">
-          <div class="hero-copy">
-            <span class="hero-tag">শীত উৎসব ২০২৬</span>
-            <h2 class="hero-title">শীতের এই উৎসবে<br>মেগা ছাড় শুরু!</h2>
-            <p class="hero-sub">সর্বোচ্চ {{ \App\Support\Money::symbol() }}২৫,০০০ মূল্যছাড় · ৬৪ জেলায় ফ্রি ডেলিভারি · লাকি কুপনে ১২টি মেগা পুরস্কার</p>
-            <a class="hero-cta" href="{{ url('offers') }}">অফার দেখুন</a>
+        @forelse ($slides as $i => $slide)
+          @if ($slide->isImage())
+            <div class="hero-slide hero-slide-img {{ $i === 0 ? 'active' : '' }}">
+              <img src="{{ $slide->imageUrl() }}" alt="{{ $slide->imageAlt() }}" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+              @if (filled($slide->link))
+                <a class="hero-cover-link" href="{{ \App\Support\SiteAppearance::href($slide->link) }}" aria-label="{{ $slide->imageAlt() }}"></a>
+              @endif
+            </div>
+          @else
+            <div class="hero-slide {{ $slide->artKey() ? '' : 'hero-no-art' }} {{ $i === 0 ? 'active' : '' }}" style="background: {{ $slide->toneGradient() }};">
+              <div class="hero-copy">
+                @if (filled($slide->badge))
+                  <span class="hero-tag">{{ $slide->badge }}</span>
+                @endif
+                <h2 class="hero-title">{!! nl2br(e($slide->title)) !!}</h2>
+                @if (filled($slide->subtitle))
+                  <p class="hero-sub">{{ $slide->subtitle }}</p>
+                @endif
+                @if (filled($slide->cta_label))
+                  <a class="hero-cta" href="{{ \App\Support\SiteAppearance::href($slide->link) }}">{{ $slide->cta_label }}</a>
+                @endif
+              </div>
+              @if ($slide->artKey())
+                <div class="hero-art">
+                  @include('partials.public.banner-art', ['art' => $slide->artKey()])
+                </div>
+              @endif
+            </div>
+          @endif
+        @empty
+          <div class="hero-slide active" style="background: {{ \App\Models\Banner::TONES['tech']['css'] }};">
+            <div class="hero-copy">
+              <span class="hero-tag">Universe Tech</span>
+              <h2 class="hero-title">No slides yet</h2>
+              <p class="hero-sub">Add your first slider slide from Admin → Banners — upload a full image or generate a text banner.</p>
+              <a class="hero-cta" href="{{ url('offers') }}">See latest offers</a>
+            </div>
           </div>
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 200 170" width="100%">
-              <circle cx="100" cy="85" r="72" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="4 6"/>
-              <ellipse cx="100" cy="85" rx="88" ry="30" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3" transform="rotate(-18 100 85)"/>
-              <circle cx="158" cy="42" r="7" fill="#f9ab00"/>
-              <circle cx="100" cy="85" r="34" fill="rgba(255,255,255,.16)"/>
-              <text x="100" y="80" font-family="Segoe UI,Arial" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">MEGA</text>
-              <text x="100" y="99" font-family="Segoe UI,Arial" font-size="15" font-weight="800" fill="#f9ab00" text-anchor="middle">SALE</text>
-              <g fill="#fff" opacity=".85">
-                <circle cx="38" cy="30" r="3"/><circle cx="170" cy="120" r="2.5"/><circle cx="26" cy="120" r="2.5"/><circle cx="150" cy="14" r="2.5"/>
-              </g>
-            </svg>
-          </div>
-        </div>
+        @endforelse
 
-        <!-- Slide 2 — tech week -->
-        <div class="hero-slide slide-tech">
-          <div class="hero-copy">
-            <span class="hero-tag">টেক উইক</span>
-            <h2 class="hero-title">নতুন বছরে<br>নতুন গ্যাজেট</h2>
-            <p class="hero-sub">০% সুদে ১২ মাসের EMI · পুরনো ডিভাইস এক্সচেঞ্জে বোনাস · ৬৪ জেলায় ফ্রি ডেলিভারি</p>
-            <a class="hero-cta" href="{{ route('public.category.show', 'laptop') }}">এখনই কিনুন</a>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 200 170" width="100%">
-              <rect x="55" y="45" width="90" height="58" rx="6" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.6)" stroke-width="3"/>
-              <rect x="66" y="56" width="68" height="36" rx="3" fill="rgba(255,255,255,.35)"/>
-              <path d="M42 110 h116 l12 16 h-140 z" fill="rgba(255,255,255,.25)"/>
-              <rect x="140" y="118" width="34" height="24" rx="4" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/>
-              <circle cx="160" cy="26" r="6" fill="#f9ab00"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Slide 3 — gaming fest -->
-        <div class="hero-slide slide-gaming">
-          <div class="hero-copy">
-            <span class="hero-tag">গেমিং ফেস্ট</span>
-            <h2 class="hero-title">গেমিং গিয়ারে<br>২০% পর্যন্ত ছাড়</h2>
-            <p class="hero-sub">গেমিং ল্যাপটপ, কিবোর্ড, মাউজ ও হেডসেটে চলছে বিশেষ দাম</p>
-            <a class="hero-cta" href="{{ route('public.category.show', 'gaming') }}">গেমিং কালেকশন</a>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 200 170" width="100%">
-              <path d="M62 62 h76 a16 16 0 0 1 16 16 v34 a16 16 0 0 1 -16 16 h-18 l-8 -12 h-24 l-8 12 h-18 a16 16 0 0 1 -16 -16 v-34 a16 16 0 0 1 16 -16 z" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.65)" stroke-width="3"/>
-              <circle cx="70" cy="92" r="7" fill="#fff" opacity=".8"/>
-              <circle cx="130" cy="92" r="7" fill="#fff" opacity=".8"/>
-              <rect x="90" y="86" width="20" height="12" rx="5" fill="#fff" opacity=".8"/>
-              <circle cx="170" cy="30" r="6" fill="#fdeadd"/>
-            </svg>
-          </div>
-        </div>
-
-        <button class="hs-arrow hs-prev" aria-label="Previous slide">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <button class="hs-arrow hs-next" aria-label="Next slide">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-        <div class="hs-dots"></div>
+        @if ($slides->count() > 1)
+          <button class="hs-arrow hs-prev" aria-label="Previous slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="hs-arrow hs-next" aria-label="Next slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div class="hs-dots"></div>
+        @endif
       </div>
     </div>
 
     <div class="hero-side">
-      <a class="hero-card hc-emi" href="{{ url('offers') }}">
-        <span class="hc-kicker">EMI Offer</span>
-        <span class="hc-title">০% সুদে ১২ মাস</span>
-        <span class="hc-sub">নির্বাচিত ল্যাপটপ ও ডেস্কটপে সহজ কিস্তিতে</span>
-        <span class="hc-link">বিস্তারিত দেখুন →</span>
-      </a>
-      <a class="hero-card hc-service" href="{{ url('servicing') }}">
-        <span class="hc-kicker">সার্ভিস সেন্টার</span>
-        <span class="hc-title">রিপেয়ারে ১৫% ছাড়</span>
-        <span class="hc-sub">অনলাইনে বুকিং করুন, দ্রুত ডেলিভারি পান</span>
-        <span class="hc-link">বুকিং করুন →</span>
-      </a>
+      @forelse ($sideCards as $card)
+        @if ($card->isImage())
+          <a class="hero-card hero-card-img" href="{{ \App\Support\SiteAppearance::href($card->link) }}" aria-label="{{ $card->imageAlt() }}" style="background-image: url('{{ $card->imageUrl() }}');"></a>
+        @else
+          <a class="hero-card" href="{{ \App\Support\SiteAppearance::href($card->link) }}" style="background: {{ $card->toneGradient() }};">
+            @if (filled($card->badge))<span class="hc-kicker">{{ $card->badge }}</span>@endif
+            <span class="hc-title">{!! nl2br(e($card->title)) !!}</span>
+            @if (filled($card->subtitle))<span class="hc-sub">{{ $card->subtitle }}</span>@endif
+            @if (filled($card->cta_label))<span class="hc-link">{{ $card->cta_label }}</span>@endif
+          </a>
+        @endif
+      @empty
+        <a class="hero-card" href="{{ url('offers') }}" style="background: {{ \App\Models\Banner::TONES['royal']['css'] }};">
+          <span class="hc-kicker">Offers</span>
+          <span class="hc-title">Latest deals</span>
+          <span class="hc-sub">Add side cards from Admin → Banners</span>
+          <span class="hc-link">See offers →</span>
+        </a>
+      @endforelse
     </div>
   </section>
 
-  <!-- ============ ANNOUNCEMENT STRIP ============ -->
-  <div class="notice-strip container">
-    <div class="notice-inner">
-      <svg class="notice-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
-      <span>{{ \App\Support\Clock::display(now(), 'l, d F') }}: All Universe Tech hubs are open today — Dhanmondi, Agrabad and Zindabazar. Hotline 16793 — 9:00 AM to 9:00 PM.</span>
+  <!-- ============ ANNOUNCEMENT STRIP — editable in Admin → Header & Footer → Top Bar & Notice ============ -->
+  @php
+    $noticeText = \App\Support\SiteAppearance::text('notice_text');
+    $noticeLink = trim(\App\Support\SiteAppearance::get('notice_link'));
+  @endphp
+  @if (\App\Support\SiteAppearance::bool('notice_enabled') && trim($noticeText) !== '')
+    <div class="notice-strip container">
+      <div class="notice-inner">
+        <svg class="notice-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
+        <span>@if (\App\Support\SiteAppearance::bool('notice_show_date')){{ \App\Support\Clock::display(now(), 'l, d F') }}: @endif @if ($noticeLink !== '')<a href="{{ \App\Support\SiteAppearance::href($noticeLink) }}" style="color:inherit;font-weight:600;text-decoration:underline;">{!! nl2br(e($noticeText)) !!}</a>@else{!! nl2br(e($noticeText)) !!}@endif</span>
+      </div>
     </div>
-  </div>
+  @endif
 
   <!-- ============ SERVICE SHORTCUT CARDS ============ -->
   <section class="services container" aria-label="Services">
