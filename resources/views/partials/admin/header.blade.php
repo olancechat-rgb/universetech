@@ -44,7 +44,7 @@
             'label' => 'Vendors',
             'active' => $r->routeIs('admin.merchants*') || $r->routeIs('admin.payouts*'),
             'drop' => [
-                ['Vendors / Hubs', route('admin.merchants'), $r->routeIs('admin.merchants*')],
+                ['Merchants / Vendors', route('admin.merchants'), $r->routeIs('admin.merchants*')],
                 ['Payout Requests', route('admin.payouts'), $r->routeIs('admin.payouts*')],
             ],
         ],

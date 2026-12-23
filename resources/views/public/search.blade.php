@@ -48,7 +48,7 @@
         <button class="btn" type="submit">Search</button>
       </form>
       @if ($cat)
-        <div class="search-cat-note">Limited to category: <b>{{ $cat }}</b> · <a href="{{ url('search', ['q' => $q]) }}" style="color:var(--blue);font-weight:600;">search all categories</a></div>
+        <div class="search-cat-note">Limited to category: <b>{{ $cat }}</b> · <a href="{{ route('public.search', ['q' => $q]) }}" style="color:var(--blue);font-weight:600;">search all categories</a></div>
       @endif
       <p class="search-hint">Type at least 2 characters. Try “RTX 4060”, “VivoBook”, “monitor 144Hz”.</p>
     </div>
@@ -61,7 +61,7 @@
     @elseif ($products->isEmpty())
       <div class="empty">
         <p style="font-size:16px;font-weight:700;color:var(--text);">No products matched “{{ $q }}”</p>
-        <p>Check the spelling, try a shorter term, or <a href="{{ url('search', ['q' => mb_substr($q, 0, 6)]) }}" style="color:var(--blue);font-weight:600;">search a shorter term</a>.</p>
+        <p>Check the spelling, try a shorter term, or <a href="{{ route('public.search', ['q' => mb_substr($q, 0, 6)]) }}" style="color:var(--blue);font-weight:600;">search a shorter term</a>.</p>
       </div>
     @else
       <div id="productGrid" class="pgrid">

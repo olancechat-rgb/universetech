@@ -27,7 +27,7 @@ class CartController extends Controller
         $hubOptions = collect();
         if ($summary && $summary['items']->isNotEmpty()) {
             $hubOptions = Vendor::query()
-                ->where('status', Vendor::STATUS_APPROVED)
+                ->approved()
                 ->orderBy('shop_name')
                 ->get(['id', 'shop_name', 'city'])
                 ->mapWithKeys(fn ($v) => [$v->id => $v->shop_name.' — '.$v->city]);

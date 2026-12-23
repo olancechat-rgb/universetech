@@ -292,11 +292,11 @@
   <div class="ad-group {{ $vendorsActive ? 'open active' : '' }}">
     <button class="ad-group-btn {{ $vendorsActive ? 'active' : '' }}" type="button">
       {!! $ic['vendors'] !!}
-      <span>Vendors &amp; Delivery</span>
+      <span>Merchants &amp; Delivery</span>
       <svg class="ad-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>
     </button>
     <div class="ad-sub">
-      <a href="{{ route('admin.merchants') }}" class="{{ $r->routeIs('admin.merchants*') ? 'active' : '' }}">Vendors / Hubs @if ($pendingVendors > 0)<span class="ad-badge">{{ $pendingVendors }}</span>@endif</a>
+      <a href="{{ route('admin.merchants') }}" class="{{ $r->routeIs('admin.merchants*') ? 'active' : '' }}">Merchants / Vendors @if ($pendingVendors > 0)<span class="ad-badge">{{ $pendingVendors }}</span>@endif</a>
       <a href="{{ route('admin.payouts') }}" class="{{ $r->routeIs('admin.payouts*') ? 'active' : '' }}">Payout Requests @if ($pendingPayouts > 0)<span class="ad-badge">{{ $pendingPayouts }}</span>@endif</a>
     </div>
   </div>

@@ -40,9 +40,17 @@ class VendorAuthController extends Controller
         }
 
         if (! $user->is_active) {
+            $vendor = $user->vendor;
+            if ($vendor && $vendor->isBlocked()) {
+                $reason = trim((string) $vendor->blocked_reason);
+
+                return back()->withErrors(['email' => 'Your merchant account has been blocked.'.($reason !== '' ? ' Reason: '.$reason : ' Contact support for help.')]);
+            }
+
             return back()->withErrors(['email' => 'Your account is suspended. Contact support.']);
         }
 
+        $user->forceFill(['last_login_at' => now()])->save();
         auth('vendor')->login($user, $request->boolean('remember'));
 
         return redirect()->intended(route('vendor.dashboard'));

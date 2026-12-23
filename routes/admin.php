@@ -133,13 +133,23 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
         Route::post('/customers/{customer}/login-as', [CustomerController::class, 'loginAs'])->whereNumber('customer')->name('admin.customers.login-as');
     });
 
+    // Phase 24 — Merchant 360: add / edit / block / login-as / wallet, full profile
     Route::middleware('admin.can:vendors.manage')->group(function () {
         Route::get('/merchants', [MerchantController::class, 'index'])->name('admin.merchants');
-        Route::get('/merchants/{merchant}', [MerchantController::class, 'show'])->name('admin.merchants.show');
-        Route::get('/merchants/{merchant}/documents/{document}', [MerchantController::class, 'document'])->whereNumber('document')->name('admin.merchants.document');
-        Route::post('/merchants/{merchant}/approve', [MerchantController::class, 'approve'])->name('admin.merchants.approve');
-        Route::post('/merchants/{merchant}/reject', [MerchantController::class, 'reject'])->name('admin.merchants.reject');
-        Route::post('/merchants/{merchant}/suspend', [MerchantController::class, 'toggleSuspend'])->name('admin.merchants.suspend');
+        Route::get('/merchants/create', [MerchantController::class, 'create'])->name('admin.merchants.create');
+        Route::post('/merchants', [MerchantController::class, 'store'])->name('admin.merchants.store');
+        Route::get('/merchants/{merchant}', [MerchantController::class, 'show'])->whereNumber('merchant')->name('admin.merchants.show');
+        Route::get('/merchants/{merchant}/edit', [MerchantController::class, 'edit'])->whereNumber('merchant')->name('admin.merchants.edit');
+        Route::post('/merchants/{merchant}', [MerchantController::class, 'update'])->whereNumber('merchant')->name('admin.merchants.update');
+        Route::get('/merchants/{merchant}/documents/{document}', [MerchantController::class, 'document'])->whereNumber('merchant')->whereNumber('document')->name('admin.merchants.document');
+        Route::post('/merchants/{merchant}/approve', [MerchantController::class, 'approve'])->whereNumber('merchant')->name('admin.merchants.approve');
+        Route::post('/merchants/{merchant}/reject', [MerchantController::class, 'reject'])->whereNumber('merchant')->name('admin.merchants.reject');
+        Route::post('/merchants/{merchant}/suspend', [MerchantController::class, 'toggleSuspend'])->whereNumber('merchant')->name('admin.merchants.suspend');
+        Route::post('/merchants/{merchant}/block', [MerchantController::class, 'block'])->whereNumber('merchant')->name('admin.merchants.block');
+        Route::post('/merchants/{merchant}/unblock', [MerchantController::class, 'unblock'])->whereNumber('merchant')->name('admin.merchants.unblock');
+        Route::post('/merchants/{merchant}/login-as', [MerchantController::class, 'loginAs'])->whereNumber('merchant')->name('admin.merchants.login-as');
+        Route::post('/merchants/{merchant}/wallet', [MerchantController::class, 'wallet'])->whereNumber('merchant')->name('admin.merchants.wallet');
+        Route::post('/merchants/{merchant}/reset-password', [MerchantController::class, 'resetPassword'])->whereNumber('merchant')->name('admin.merchants.reset-password');
     });
 
     Route::middleware('admin.can:reviews.moderate')->group(function () {

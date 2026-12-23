@@ -13,19 +13,27 @@
     </div>
   </div>
 
+  @if ($vendor)
+    <div class="crm-impersonate" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <span><b>Filtered by hub:</b> {{ $vendor->shop_name }} — showing only this merchant's orders.</span>
+      <a class="btn btn-ghost btn-sm" href="{{ route('admin.orders') }}">Clear filter ×</a>
+    </div>
+  @endif
+
   <section class="db-panel">
     <div class="db-tabs">
-      <a class="{{ $status === null ? 'active' : '' }}" href="{{ route('admin.orders') }}">All <span class="badge-count">{{ $counts->sum() }}</span></a>
+      <a class="{{ $status === null ? 'active' : '' }}" href="{{ route('admin.orders', array_filter(['vendor' => $vendor?->id])) }}">All <span class="badge-count">{{ $counts->sum() }}</span></a>
       @foreach ($statuses as $st)
-        <a class="{{ $status === $st['key'] ? 'active' : '' }}" href="{{ route('admin.orders', ['status' => $st['key']]) }}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $st['color'] }};margin-right:5px;vertical-align:middle;"></span>{{ $st['name'] }} @if (($counts[$st['key']] ?? 0) > 0)<span class="badge-count">{{ $counts[$st['key']] }}</span>@endif</a>
+        <a class="{{ $status === $st['key'] ? 'active' : '' }}" href="{{ route('admin.orders', array_filter(['status' => $st['key'], 'vendor' => $vendor?->id])) }}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $st['color'] }};margin-right:5px;vertical-align:middle;"></span>{{ $st['name'] }} @if (($counts[$st['key']] ?? 0) > 0)<span class="badge-count">{{ $counts[$st['key']] }}</span>@endif</a>
       @endforeach
     </div>
 
     <form class="filter-row" method="get" action="{{ route('admin.orders') }}">
       @if ($status)<input type="hidden" name="status" value="{{ $status }}">@endif
+      @if ($vendor)<input type="hidden" name="vendor" value="{{ $vendor->id }}">@endif
       <input class="input" type="search" name="q" value="{{ $search }}" placeholder="Search order no, customer name or phone…">
       <button class="btn btn-sm" type="submit">Search</button>
-      @if ($search || $status)
+      @if ($search || $status || $vendor)
         <a class="btn btn-ghost btn-sm" href="{{ route('admin.orders') }}">Reset</a>
       @endif
     </form>

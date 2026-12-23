@@ -85,6 +85,7 @@ class CartService
         $stocks = $product->vendorStocks()
             ->join('vendors', 'vendors.id', '=', 'product_vendor_stock.vendor_id')
             ->where('vendors.status', Vendor::STATUS_APPROVED)
+            ->whereNull('vendors.blocked_at')
             ->where('quantity', '>', 0)
             ->orderByDesc('quantity')
             ->get(['product_vendor_stock.*', 'vendors.shop_name']);
@@ -194,6 +195,7 @@ class CartService
         $stock = $item->product->vendorStocks()
             ->join('vendors', 'vendors.id', '=', 'product_vendor_stock.vendor_id')
             ->where('vendors.status', Vendor::STATUS_APPROVED)
+            ->whereNull('vendors.blocked_at')
             ->where('vendor_id', $vendorId)
             ->where('quantity', '>', 0)
             ->first(['product_vendor_stock.*']);

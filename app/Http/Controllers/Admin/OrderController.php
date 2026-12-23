@@ -34,12 +34,21 @@ class OrderController extends Controller
             });
         }
 
+        // Phase 24 — deep link from Merchant 360: ?vendor=ID shows only that hub's orders
+        $vendor = null;
+        $vendorId = (int) $request->query('vendor');
+        if ($vendorId > 0 && ($v = \App\Models\Vendor::query()->find($vendorId))) {
+            $vendor = $v;
+            $query->where('vendor_id', $v->id);
+        }
+
         $counts = Order::query()->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
 
         return view('admin.orders', [
             'orders' => $query->paginate(15)->withQueryString(),
             'status' => $status,
             'search' => $search,
+            'vendor' => $vendor,
             'counts' => $counts,
             'statuses' => $statuses->activeList(),
         ]);

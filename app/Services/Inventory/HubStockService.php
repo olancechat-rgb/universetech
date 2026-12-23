@@ -56,7 +56,7 @@ class HubStockService
             'manager_id' => $vendor->user_id,
             'vendor_id' => $vendor->id,
             'is_default' => false,
-            'is_active' => $vendor->status === Vendor::STATUS_APPROVED,
+            'is_active' => $vendor->status === Vendor::STATUS_APPROVED && ! $vendor->isBlocked(),
             'note' => 'Vendor hub — stock unified into the warehouse ledger (Phase 19).',
         ]);
     }

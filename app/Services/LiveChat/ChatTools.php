@@ -71,7 +71,7 @@ class ChatTools
             })
             ->withSum(['vendorStocks as stock_total' => function ($q) {
                 $q->where('is_active', true)->where('quantity', '>', 0)
-                    ->whereHas('vendor', fn ($v) => $v->where('status', Vendor::STATUS_APPROVED));
+                    ->whereHas('vendor', fn ($v) => $v->where('status', Vendor::STATUS_APPROVED)->whereNull('blocked_at'));
             }], 'quantity')
             ->orderByDesc('is_featured')
             ->orderByDesc('view_count')
@@ -92,7 +92,7 @@ class ChatTools
                 })
                 ->withSum(['vendorStocks as stock_total' => function ($q) {
                     $q->where('is_active', true)->where('quantity', '>', 0)
-                        ->whereHas('vendor', fn ($v) => $v->where('status', Vendor::STATUS_APPROVED));
+                        ->whereHas('vendor', fn ($v) => $v->where('status', Vendor::STATUS_APPROVED)->whereNull('blocked_at'));
                 }], 'quantity')
                 ->orderByDesc('is_featured')
                 ->orderBy('id')
@@ -237,7 +237,7 @@ class ChatTools
             ->where('product_id', $product->id)
             ->whereNull('variant_id')
             ->where('is_active', true)
-            ->whereHas('vendor', fn ($v) => $v->where('status', Vendor::STATUS_APPROVED))
+            ->whereHas('vendor', fn ($v) => $v->where('status', Vendor::STATUS_APPROVED)->whereNull('blocked_at'))
             ->orderByDesc('quantity')
             ->get();
 

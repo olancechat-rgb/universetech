@@ -22,10 +22,11 @@ class ProductController extends Controller
 
         $product->forceFill(['view_count' => $product->view_count + 1])->saveQuietly();
 
-        // Hub-level stock from approved vendors only
+        // Hub-level stock from approved (and not blocked) vendors only
         $hubStock = $product->vendorStocks()
             ->join('vendors', 'vendors.id', '=', 'product_vendor_stock.vendor_id')
             ->where('vendors.status', Vendor::STATUS_APPROVED)
+            ->whereNull('vendors.blocked_at')
             ->where('quantity', '>', 0)
             ->orderByDesc('quantity')
             ->get(['product_vendor_stock.*', 'vendors.shop_name', 'vendors.city', 'vendors.area']);

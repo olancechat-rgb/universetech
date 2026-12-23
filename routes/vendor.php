@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\VendorAuthController;
 use App\Http\Controllers\Vendor\DashboardController;
+use App\Http\Controllers\Vendor\ImpersonationController;
 use App\Http\Controllers\Vendor\InventoryController;
 use App\Http\Controllers\Vendor\OrderController;
 use App\Http\Controllers\Vendor\PayoutController;
@@ -19,6 +20,9 @@ Route::post('/register', [VendorAuthController::class, 'register'])->middleware(
 Route::post('/logout', [VendorAuthController::class, 'logout'])->name('vendor.logout');
 
 Route::middleware(['auth:vendor', 'role:vendor,vendor'])->group(function () {
+    // Phase 24 — end "Login as merchant" impersonation (returns to the merchant profile in admin)
+    Route::post('/stop-impersonating', [ImpersonationController::class, 'stop'])->name('vendor.impersonation.stop');
+
     // Verification screen stays reachable for non-approved vendors
     Route::get('/verification', [VerificationController::class, 'index'])->name('vendor.verification');
     Route::post('/verification', [VerificationController::class, 'submit'])->name('vendor.verification.submit');
