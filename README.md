@@ -1,58 +1,114 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Universe Tech
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A complete e-commerce, merchant-hub, POS and business-operations platform for **Universe Tech** (Bangladesh), built with Laravel 13 and PHP 8.4.
 
-## About Laravel
+Live site: <https://universetech.com.bd>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What's inside
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Area | What it covers |
+| --- | --- |
+| **Storefront** (`/`) | Products, categories, brands, search, compare, reviews, wishlist, cart, coupons, checkout (COD + manual mobile banking + online gateways), order tracking |
+| **Customer account** (`/account`) | Orders, addresses, wishlist, reviews, wallet, returns/RMA, support requests |
+| **Merchant / vendor portal** (`/vendor`) | Merchant hubs (Dhanmondi, Agrabad, Zindabazar, …), hub inventory, orders, payouts, wallet, documents, settings |
+| **Admin panel** (`/admin`) | Dashboard widgets, catalog, orders, customers, merchants (Merchant 360), order status engine, banners, header/footer & SEO, pages, posts, popups, coupons |
+| **Payments** | Payment gateways (SSLCommerz, bKash, Nagad, Stripe, PayPal + manual methods), transactions, Mark-as-Paid, refunds, double-entry auto posting |
+| **POS** (`/admin/pos`) | Shift open/close, barcode/SKU search, multi-tender checkout, holds, 80 mm receipts, sales & returns |
+| **Inventory** | 6 warehouses incl. 4 vendor hubs, stock movements, transfers (warehouse ↔ warehouse / hub), adjustments, purchase orders, suppliers, low-stock alerts |
+| **Branch & hub network** | Branch dashboards, sales / P&L reports, expenses, inter-branch stock requests, admin notification centre |
+| **Supply chain** | Supplier 360, supplier bills, payments, ledger & ageing |
+| **HR & payroll** | Employees, departments, designations, attendance register & matrix, leave requests, salary components, payroll drafts, payslips, staff commission engine |
+| **Accounts** | Chart of accounts, journal/payment/receipt/contra vouchers, expenses, cash & bank book, ledger, trial balance, P&L, balance sheet, day book |
+| **Messaging & marketing** | Live chat + AI assistant, chat knowledge base, SMS & mail centre (templates, logs, SMTP/SMS gateways), couriers (Pathao, Steadfast, RedX) |
+| **Staff & roles** | Staff accounts, custom roles, grouped permission matrix, 2FA (email/SMS OTP + authenticator app) for admin login |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech stack
 
-## Learning Laravel
+- **PHP 8.4**, Laravel 13 (`^13.17`), MySQL / MariaDB (`utf8mb4`)
+- Server-rendered Blade views + vanilla JS (no Node build step required at runtime)
+- Database queues / cache / sessions (`database` driver) — no Redis required
+- Composer 2 for dependencies
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Required PHP extensions: `ctype, curl, dom, fileinfo, filter, gd, intl, mbstring, openssl, pdo_mysql, session, tokenizer, xml, zip`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local development
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+# create the database and point DB_DATABASE / DB_USERNAME / DB_PASSWORD in .env
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Local login details and demo data are seeded by `database/seeders`.
 
-## Contributing
+## Production deployment (Plesk)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The site is deployed from this GitHub repository:
 
-## Code of Conduct
+- **Domain**: `https://universetech.com.bd`
+- **App root**: `/var/www/vhosts/universetech.com.bd/httpdocs` (cloned from this repo)
+- **Document root**: `/var/www/vhosts/universetech.com.bd/httpdocs/public`
+- **PHP**: 8.4 (Plesk PHP-FPM), **Database**: MariaDB 10.11 (`admin_newapp`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### How to publish a change
 
-## Security Vulnerabilities
+1. Commit and push to GitHub (`main` branch):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```bash
+   git add -A
+   git commit -m "Describe the change"
+   git push origin main
+   ```
+
+2. On the server, run the deploy script (as `root` or the subscription user):
+
+   ```bash
+   bash /var/www/vhosts/universetech.com.bd/deploy.sh
+   ```
+
+   The script runs `git pull --ff-only origin main`, installs Composer dependencies when needed, runs `php artisan migrate --force`, rebuilds the Laravel caches and reloads PHP-FPM.
+
+### Server layout
+
+```
+/var/www/vhosts/universetech.com.bd/
+├── deploy.sh         # pull + migrate + cache (run after every push)
+├── httpdocs/         # the Laravel application (git clone of this repo)
+│   ├── .env          # production environment (not in git)
+│   └── public/       # document root (index.php, css, js, storage symlink → ../storage/app/public)
+└── logs/             # Plesk logs
+```
+
+Uploaded files (product images, banners, vendor documents) live in `httpdocs/storage/app/` on the server and are **not** tracked in git — back them up separately when moving servers.
+
+### Cron
+
+A Plesk cron task for the Laravel scheduler is recommended:
+
+```
+* * * * * /opt/plesk/php/8.4/bin/php /var/www/vhosts/universetech.com.bd/httpdocs/artisan schedule:run >> /dev/null 2>&1
+```
+
+## Repository layout
+
+```
+app/
+  Http/Controllers/{Admin,Account,Vendor,Public,Auth}/   route controllers by area
+  Models/                                                Eloquent models (93)
+  Services/                                              domain services (Inventory, Accounts, HR, Branch, Payments, …)
+  Notifications/                                         database notifications
+config/                                                  laravel + app config (accounts.php, hr.php, …)
+database/migrations/                                     schema (35 migrations)
+public/css/*.css                                         per-module styles (no build step)
+public/js/*.js                                           POS, inventory picker, admin widgets, money helpers
+resources/views/{admin,account,vendor,public,auth}/      Blade templates
+routes/{web,account,vendor,admin}.php                    route files
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Proprietary — © Universe Tech. All rights reserved.
