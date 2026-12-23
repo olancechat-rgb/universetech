@@ -96,10 +96,17 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         try {
+            // Admin and vendor accounts land on the sign-in screen of their own panel.
+            $panel = $this->isAdmin() ? 'admin' : ($this->isVendor() ? 'vendor' : null);
+            $params = ['token' => $token, 'email' => $this->email];
+            if ($panel !== null) {
+                $params['panel'] = $panel;
+            }
+
             app(\App\Services\Messaging\NotificationService::class)->sendEvent('password_reset', [
                 'name' => $this->name,
                 'email' => $this->email,
-                'reset_link' => route('password.reset', ['token' => $token, 'email' => $this->email]),
+                'reset_link' => route('password.reset', $params),
                 'minutes' => (int) config('auth.passwords.users.expire', 60),
             ], $this);
         } catch (\Throwable $e) {

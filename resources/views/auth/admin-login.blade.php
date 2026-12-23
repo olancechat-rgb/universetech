@@ -51,6 +51,12 @@
     .remember-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 18px; }
     .remember-row label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #5f656d; cursor: pointer; }
     .remember-row input { width: 15px; height: 15px; accent-color: #17191c; }
+    .remember-row a { font-size: 12.5px; font-weight: 600; color: #454b52; text-decoration: none; }
+    .remember-row a:hover { color: #f26522; }
+    .form-status {
+      background: #eef7ef; border: 1px solid #b7dcc0; color: #2c7a3f;
+      border-radius: 9px; padding: 10px 14px; font-size: 13px; margin: 0 0 16px;
+    }
     .btn-dark {
       width: 100%; border: 0; border-radius: 9px; cursor: pointer;
       background: #17191c; color: #ffffff;
@@ -91,6 +97,10 @@
         </ul>
       @endif
 
+      @if (session('status'))
+        <div class="form-status">{{ session('status') }}</div>
+      @endif
+
       <div class="auth-divider"><span>Sign in</span></div>
 
       <form method="post" action="{{ route('admin.login.attempt') }}">
@@ -105,6 +115,7 @@
         </div>
         <div class="remember-row">
           <label><input type="checkbox" name="remember" value="1"> Remember me on this device</label>
+          <a href="{{ route('password.request', ['panel' => 'admin']) }}">Forgot password?</a>
         </div>
         <button class="btn-dark" type="submit">Sign In</button>
       </form>

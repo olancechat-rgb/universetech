@@ -15,7 +15,7 @@ class MailTemplateController extends Controller
     public function index(): View
     {
         $templates = MailTemplate::query()
-            ->orderByRaw("FIELD(`key`, 'otp_code','welcome','password_reset','order_placed','order_confirmed','order_shipped','order_delivered','order_cancelled','order_returned','payment_received')")
+            ->orderByRaw("FIELD(`key`, 'otp_code','welcome','password_reset','order_placed','order_confirmed','order_shipped','order_delivered','order_cancelled','order_returned','payment_received','password_changed','vendor_welcome','vendor_approved','vendor_rejected')")
             ->orderBy('id')
             ->get();
 

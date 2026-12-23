@@ -71,21 +71,6 @@
     .send-row { display: flex; gap: 10px; margin-bottom: 16px; }
     .send-row .btn-ghost { flex: none; }
 
-    /* demo mode code box */
-    .demo-box {
-      display: flex; align-items: center; gap: 12px;
-      border: 1.5px dashed #f26522; border-radius: 10px;
-      background: #fff8f4; padding: 12px 16px; margin: 0 0 16px;
-    }
-    .demo-label { font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: #c9531b; margin-bottom: 3px; }
-    .demo-code { font-family: ui-monospace, monospace; font-size: 24px; font-weight: 700; letter-spacing: 5px; color: #17191c; }
-    .demo-copy {
-      margin-left: auto; flex: none; border: 0; border-radius: 8px; cursor: pointer;
-      background: #f26522; color: #fff; padding: 8px 14px; font-size: 12.5px; font-weight: 700; font-family: inherit;
-    }
-    .demo-copy:hover { background: #d5541a; }
-    .demo-note { font-size: 11.5px; color: #9aa0a6; margin: -10px 0 16px; }
-
     .form-errors {
       background: #fdeeee; border: 1px solid #e5b4b4; color: #a33a3a;
       border-radius: 9px; padding: 10px 14px; font-size: 13px; margin: 0 0 16px; list-style: none;
@@ -162,23 +147,12 @@
 
       {{-- EMAIL --}}
       <div class="method-panel active" data-panel="email">
-        <p class="panel-hint">We'll send a 6-digit code to <b>{{ $maskedEmail }}</b>. It expires in 10 minutes.</p>
-
-        @if ($demoOtp && $demoOtpChannel === 'email')
-          <div class="demo-box">
-            <div>
-              <div class="demo-label">Demo mode — email code</div>
-              <div class="demo-code js-copy-target">{{ $demoOtp }}</div>
-            </div>
-            <button type="button" class="demo-copy js-copy">Copy</button>
-          </div>
-          <p class="demo-note">Development only: the code is shown here instead of being emailed. Disable with OTP_DEMO_MODE=false.</p>
-        @endif
+        <p class="panel-hint">We'll email a 6-digit code to <b>{{ $maskedEmail }}</b>. It expires in 10 minutes.</p>
 
         <form method="post" action="{{ route('admin.two-factor.send') }}" class="send-row">
           @csrf
           <input type="hidden" name="channel" value="email">
-          <button class="btn-ghost" type="submit">{{ $demoOtp && $demoOtpChannel === 'email' ? 'Send a new code' : 'Send code to email' }}</button>
+          <button class="btn-ghost" type="submit">Send code to email</button>
         </form>
 
         <form method="post" action="{{ route('admin.two-factor.verify') }}">
@@ -195,21 +169,10 @@
         @if ($hasPhone)
           <p class="panel-hint">We'll text a 6-digit code to <b>{{ $maskedPhone }}</b>. It expires in 10 minutes.</p>
 
-          @if ($demoOtp && $demoOtpChannel === 'sms')
-            <div class="demo-box">
-              <div>
-                <div class="demo-label">Demo mode — SMS code</div>
-                <div class="demo-code js-copy-target">{{ $demoOtp }}</div>
-              </div>
-              <button type="button" class="demo-copy js-copy">Copy</button>
-            </div>
-            <p class="demo-note">Development only: the code is shown here instead of being texted. Disable with OTP_DEMO_MODE=false.</p>
-          @endif
-
           <form method="post" action="{{ route('admin.two-factor.send') }}" class="send-row">
             @csrf
             <input type="hidden" name="channel" value="sms">
-            <button class="btn-ghost" type="submit">{{ $demoOtp && $demoOtpChannel === 'sms' ? 'Send a new code' : 'Send code by SMS' }}</button>
+            <button class="btn-ghost" type="submit">Send code by SMS</button>
           </form>
 
           <form method="post" action="{{ route('admin.two-factor.verify') }}">
@@ -228,17 +191,6 @@
       <div class="method-panel" data-panel="totp">
         @if ($totpEnrolled)
           <p class="panel-hint">Open <b>Google Authenticator</b> (or any TOTP app) and enter the 6-digit code it shows for Universe Tech. A recovery code works too.</p>
-
-          @if ($demoMode && $demoTotp)
-            <div class="demo-box">
-              <div>
-                <div class="demo-label">Demo mode — current authenticator code</div>
-                <div class="demo-code js-copy-target">{{ $demoTotp }}</div>
-              </div>
-              <button type="button" class="demo-copy js-copy">Copy</button>
-            </div>
-            <p class="demo-note">Development only: the live TOTP code is shown here. It refreshes every 30 seconds. Disable with OTP_DEMO_MODE=false.</p>
-          @endif
         @else
           <p class="panel-hint">Google Authenticator isn't set up for this account yet. You can still sign in with the <b>email</b> code above — or connect the app below (optional, works offline).</p>
         @endif
@@ -266,15 +218,6 @@
               </div>
               <a class="otp-link" href="{{ $enrollmentOtpauth }}">{{ $enrollmentOtpauth }}</a>
               <p style="margin-top:14px;"><b>3.</b> Enter the 6-digit code the app shows now to connect it:</p>
-              @if ($demoMode && isset($demoEnrollTotp))
-                <div class="demo-box">
-                  <div>
-                    <div class="demo-label">Demo mode — current code for this key</div>
-                    <div class="demo-code js-copy-target">{{ $demoEnrollTotp }}</div>
-                  </div>
-                  <button type="button" class="demo-copy js-copy">Copy</button>
-                </div>
-              @endif
               <form method="post" action="{{ route('admin.two-factor.confirm') }}">
                 @csrf
                 <div class="code-field">
@@ -321,15 +264,6 @@
         sc.textContent = 'Copied';
       });
     }
-
-    // demo code copy
-    document.querySelectorAll('.js-copy').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var code = btn.closest('.demo-box').querySelector('.js-copy-target').textContent;
-        if (navigator.clipboard) { navigator.clipboard.writeText(code); }
-        btn.textContent = 'Copied';
-      });
-    });
   </script>
 </body>
 </html>

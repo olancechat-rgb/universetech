@@ -65,7 +65,7 @@ class MailSettingController extends Controller
             'mail_port' => (string) ((int) ($data['mail_port'] ?? 587)),
             'mail_encryption' => $data['mail_encryption'] ?? 'tls',
             'mail_username' => trim((string) ($data['mail_username'] ?? '')),
-            'mail_from_address' => trim((string) ($data['mail_from_address'] ?? '')) ?: 'support@universetech.com',
+            'mail_from_address' => trim((string) ($data['mail_from_address'] ?? '')) ?: 'support@universetech.com.bd',
             'mail_from_name' => trim((string) ($data['mail_from_name'] ?? '')) ?: 'Universe Tech',
         ]);
 

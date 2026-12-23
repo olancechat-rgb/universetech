@@ -41,14 +41,16 @@ class CustomerAuthController extends Controller
             return back()->withErrors(['email' => 'Your account is suspended. Contact hotline 16793.']);
         }
 
-        $user->forceFill(['last_login_at' => now()])->save();
-
-        auth('web')->login($user, $request->boolean('remember'));
-
-        // Carry the guest cart into the account
-        app(CartService::class)->mergeGuestCart($request, $user->id);
-
-        return redirect()->intended(route('account.dashboard'));
+        // Phase 26 — every sign-in is confirmed with a 6-digit code emailed to the
+        // account. The session only starts after the code is entered on the
+        // verification screen (LoginOtpController).
+        return app(LoginOtpController::class)->begin(
+            $request,
+            $user,
+            'web',
+            $request->boolean('remember'),
+            (string) session()->pull('url.intended', route('account.dashboard')),
+        );
     }
 
     public function showRegister(): View

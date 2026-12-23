@@ -6,10 +6,23 @@
 @endpush
 
 @section('content')
+  @php
+    $panelKey = $panel ?? 'customer';
+    $loginUrl = match ($panelKey) {
+        'admin' => route('admin.login'),
+        'vendor' => route('vendor.login'),
+        default => route('login'),
+    };
+    $loginLabel = match ($panelKey) {
+        'admin' => 'Admin Console',
+        'vendor' => 'Vendor Console',
+        default => 'Account',
+    };
+  @endphp
   <main class="container">
     <ol class="crumbs">
       <li><a href="{{ url('/') }}">Home</a></li>
-      <li><a href="{{ route('login') }}">Account</a></li>
+      <li><a href="{{ $loginUrl }}">{{ $loginLabel }}</a></li>
       <li class="current">Forgot Password</li>
     </ol>
 
@@ -48,7 +61,7 @@
           <button class="btn btn-orange btn-lg btn-block" type="submit">Send Reset Link</button>
         </form>
 
-        <p class="auth-foot">Remembered it? <a href="{{ route('login') }}" style="font-weight:700;">Back to sign in</a>.</p>
+        <p class="auth-foot">Remembered it? <a href="{{ $loginUrl }}" style="font-weight:700;">Back to sign in</a>.</p>
       </section>
     </div>
   </main>

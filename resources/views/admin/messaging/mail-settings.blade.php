@@ -69,7 +69,7 @@
               <small class="msg-hint">Stored encrypted at rest and never shown again. For Gmail use an <b>App password</b> (Google Account → Security → 2-Step Verification → App passwords), not your normal password.</small>
             </label>
             <label class="msg-field"><span>From address</span>
-              <input class="input" type="email" name="mail_from_address" maxlength="190" value="{{ old('mail_from_address', $values['mail_from_address']) }}" placeholder="support@universetech.com" @disabled(! $canManage)>
+              <input class="input" type="email" name="mail_from_address" maxlength="190" value="{{ old('mail_from_address', $values['mail_from_address']) }}" placeholder="support@universetech.com.bd" @disabled(! $canManage)>
             </label>
             <label class="msg-field"><span>From name</span>
               <input class="input" type="text" name="mail_from_name" maxlength="120" value="{{ old('mail_from_name', $values['mail_from_name']) }}" placeholder="Universe Tech" @disabled(! $canManage)>

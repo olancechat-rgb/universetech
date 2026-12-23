@@ -9,6 +9,7 @@ use App\Models\PaymentGateway;
 use App\Models\Setting;
 use App\Models\SmsTemplate;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Support\Money;
 use Illuminate\Support\Facades\Log;
 
@@ -148,5 +149,35 @@ class NotificationService
     public function welcome(User $user): void
     {
         $this->sendEvent('welcome', ['name' => $user->name], $user);
+    }
+
+    /** Send a vendor / hub-owner event to the owner's account email. */
+    public function vendorEvent(Vendor $vendor, string $templateKey, array $extra = []): void
+    {
+        try {
+            $vendor->loadMissing('user');
+            $user = $vendor->user;
+            if (! $user || ! $user->email) {
+                return;
+            }
+            $vars = array_merge([
+                'name' => $user->name,
+                'shop_name' => $vendor->shop_name,
+                'note' => '',
+            ], $extra);
+            $this->sendEvent($templateKey, $vars, $user, $user->phone, $user->email, $user->name);
+        } catch (\Throwable $e) {
+            Log::warning('Vendor notification failed ['.$templateKey.']: '.$e->getMessage());
+        }
+    }
+
+    /** Confirmation after the account owner chooses a new password. */
+    public function passwordChanged(User $user): void
+    {
+        try {
+            $this->sendEvent('password_changed', ['name' => $user->name, 'email' => $user->email], $user);
+        } catch (\Throwable $e) {
+            Log::warning('Password changed notification failed: '.$e->getMessage());
+        }
     }
 }

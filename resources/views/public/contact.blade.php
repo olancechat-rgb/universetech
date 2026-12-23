@@ -76,7 +76,7 @@
           <h3>হটলাইন</h3>
           <div class="line"><span class="k">Phone</span><b>16793</b></div>
           <div class="line"><span class="k">সময়</span>শনি–বৃহঃ, ৯:০০ AM – ৯:০০ PM</div>
-          <div class="line"><span class="k">Email</span>support@universetech.com</div>
+          <div class="line"><span class="k">Email</span>support@universetech.com.bd</div>
         </div>
         <div class="contact-card">
           <h3>Our Branches</h3>

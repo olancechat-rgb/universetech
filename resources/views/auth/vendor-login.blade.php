@@ -60,6 +60,7 @@
               <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
               <span>Remember me on this device</span>
             </label>
+            <a href="{{ route('password.request', ['panel' => 'vendor']) }}" style="font-size:13.5px;font-weight:600;">Forgot password?</a>
           </div>
 
           <button class="btn btn-orange btn-lg btn-block" type="submit">Sign In to Vendor Console</button>

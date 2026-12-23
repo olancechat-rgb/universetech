@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginOtpController;
 use App\Http\Controllers\Auth\VendorAuthController;
 use App\Http\Controllers\Vendor\DashboardController;
 use App\Http\Controllers\Vendor\ImpersonationController;
@@ -13,9 +14,17 @@ use App\Http\Controllers\Vendor\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [VendorAuthController::class, 'showLogin'])->name('vendor.login');
-Route::post('/login', [VendorAuthController::class, 'login'])->middleware('throttle:10,1')->name('vendor.login.attempt');
+Route::post('/login', [VendorAuthController::class, 'login'])->middleware('throttle:vendor-login')->name('vendor.login.attempt');
 Route::get('/register', [VendorAuthController::class, 'showRegister'])->name('vendor.register');
-Route::post('/register', [VendorAuthController::class, 'register'])->middleware('throttle:5,1')->name('vendor.register.store');
+Route::post('/register', [VendorAuthController::class, 'register'])->middleware('throttle:vendor-register')->name('vendor.register.store');
+
+/* Phase 26 — email OTP verification step for vendor sign-in (code is emailed, never shown) */
+Route::prefix('login/verify')->name('vendor.login.otp.')->group(function () {
+    Route::get('/', [LoginOtpController::class, 'show'])->defaults('guard', 'vendor')->name('show');
+    Route::post('/resend', [LoginOtpController::class, 'send'])->middleware('throttle:vendor-otp-send')->defaults('guard', 'vendor')->name('send');
+    Route::post('/', [LoginOtpController::class, 'verify'])->middleware('throttle:vendor-otp-verify')->defaults('guard', 'vendor')->name('verify');
+    Route::post('/cancel', [LoginOtpController::class, 'cancel'])->defaults('guard', 'vendor')->name('cancel');
+});
 
 Route::post('/logout', [VendorAuthController::class, 'logout'])->name('vendor.logout');
 

@@ -6,14 +6,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | OTP Demo Mode (login one-time codes)
+    | Login one-time codes (OTP)
     |--------------------------------------------------------------------------
     |
-    | While true, email/SMS login codes are NOT delivered — they are shown
-    | on the login screen in a copyable box so development and demos work
-    | without a mail/SMS setup. Set OTP_DEMO_MODE=false in production.
+    | Every login code is delivered for real over email (SMTP configured in
+    | Admin → SMS & Mail → Mail Settings) or SMS, and has to be read from
+    | there. Codes are never displayed on screen — there is no demo mode.
     */
-    'otp_demo_mode' => env('OTP_DEMO_MODE', true),
 
     /*
     |--------------------------------------------------------------------------

@@ -73,7 +73,7 @@
   <div class="ad-side-card">
     <b class="ad-card-title">Need Help?</b>
     <p>Hotline: <b>16793</b> (9 AM – 10 PM)</p>
-    <p>support@universetech.com</p>
+    <p>support@universetech.com.bd</p>
   </div>
 
   <div class="ad-side-card ad-side-search">

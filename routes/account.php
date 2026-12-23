@@ -22,10 +22,10 @@ Route::middleware(['auth:web', 'role:web,customer'])->group(function () {
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('account.orders.cancel');
 
     Route::get('/returns', [ReturnController::class, 'index'])->name('account.returns');
-    Route::post('/returns', [ReturnController::class, 'store'])->middleware('throttle:10,1')->name('account.returns.store');
+    Route::post('/returns', [ReturnController::class, 'store'])->middleware('throttle:return-request')->name('account.returns.store');
 
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('account.wishlist');
-    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:30,1')->name('account.wishlist.toggle');
+    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:wishlist-toggle')->name('account.wishlist.toggle');
 
     Route::get('/reviews', [ReviewController::class, 'index'])->name('account.reviews');
     Route::get('/wallet', [WalletController::class, 'index'])->name('account.wallet');

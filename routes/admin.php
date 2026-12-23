@@ -76,13 +76,13 @@ use App\Http\Controllers\Auth\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('admin.login.attempt');
+Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:admin-login')->name('admin.login.attempt');
 Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 Route::get('/two-factor', [TwoFactorController::class, 'show'])->name('admin.two-factor');
-Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('admin.two-factor.confirm');
-Route::post('/two-factor/send', [TwoFactorController::class, 'send'])->middleware('throttle:5,1')->name('admin.two-factor.send');
-Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->middleware('throttle:10,1')->name('admin.two-factor.verify');
+Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:admin-two-factor-confirm')->name('admin.two-factor.confirm');
+Route::post('/two-factor/send', [TwoFactorController::class, 'send'])->middleware('throttle:admin-otp-send')->name('admin.two-factor.send');
+Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->middleware('throttle:admin-otp-verify')->name('admin.two-factor.verify');
 Route::post('/two-factor/cancel', [TwoFactorController::class, 'cancel'])->name('admin.two-factor.cancel');
 
 Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {

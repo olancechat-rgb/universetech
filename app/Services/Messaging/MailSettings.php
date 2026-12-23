@@ -18,7 +18,7 @@ class MailSettings
         'mail_encryption' => 'tls',
         'mail_username' => '',
         'mail_password' => '',
-        'mail_from_address' => 'support@universetech.com',
+        'mail_from_address' => 'support@universetech.com.bd',
         'mail_from_name' => 'Universe Tech',
     ];
 

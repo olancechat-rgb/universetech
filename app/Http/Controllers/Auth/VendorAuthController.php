@@ -50,10 +50,16 @@ class VendorAuthController extends Controller
             return back()->withErrors(['email' => 'Your account is suspended. Contact support.']);
         }
 
-        $user->forceFill(['last_login_at' => now()])->save();
-        auth('vendor')->login($user, $request->boolean('remember'));
-
-        return redirect()->intended(route('vendor.dashboard'));
+        // Phase 26 — every sign-in is confirmed with a 6-digit code emailed to the
+        // account. The session only starts after the code is entered on the
+        // verification screen (LoginOtpController).
+        return app(LoginOtpController::class)->begin(
+            $request,
+            $user,
+            'vendor',
+            $request->boolean('remember'),
+            (string) session()->pull('url.intended', route('vendor.dashboard')),
+        );
     }
 
     public function showRegister(): View
@@ -82,7 +88,7 @@ class VendorAuthController extends Controller
 
         $vendorRole = Role::query()->where('key', 'vendor')->firstOrFail();
 
-        $user = DB::transaction(function () use ($data, $vendorRole) {
+        $result = DB::transaction(function () use ($data, $vendorRole) {
             $user = User::query()->create([
                 'name' => $data['owner_name'],
                 'email' => $data['email'],
@@ -92,7 +98,7 @@ class VendorAuthController extends Controller
                 'email_verified_at' => now(),
             ]);
 
-            Vendor::query()->create([
+            $vendor = Vendor::query()->create([
                 'user_id' => $user->id,
                 'shop_name' => $data['shop_name'],
                 'slug' => Str::slug($data['shop_name']).'-'.Str::lower(Str::random(4)),
@@ -110,10 +116,19 @@ class VendorAuthController extends Controller
                 'status' => Vendor::STATUS_PENDING,
             ]);
 
-            return $user;
+            return [$user, $vendor];
         });
 
+        [$user, $vendor] = $result;
+
         auth('vendor')->login($user);
+
+        // Phase 26 — application acknowledgement email through the Mail Centre.
+        try {
+            app(\App\Services\Messaging\NotificationService::class)->vendorEvent($vendor, 'vendor_welcome');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Vendor welcome notification failed: '.$e->getMessage());
+        }
 
         return redirect()->route('vendor.dashboard')
             ->with('success', 'Vendor application received! Our team reviews new hubs within 2 working days.');

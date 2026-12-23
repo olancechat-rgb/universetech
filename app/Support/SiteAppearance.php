@@ -71,11 +71,11 @@ class SiteAppearance
         'notice_text' => 'All Universe Tech hubs are open today — Dhanmondi, Agrabad and Zindabazar. Hotline {hotline} — 9:00 AM to 9:00 PM.',
         'notice_link' => '',
         // Footer
-        'footer_about' => 'Universe Tech is an original demo e-commerce template — your universe of computers, laptops, components and gadgets, with branches in Dhaka, Chattogram and Sylhet.',
+        'footer_about' => 'Universe Tech — your universe of computers, laptops, components and gadgets, with branches in Dhaka, Chattogram and Sylhet.',
         'footer_branches_title' => 'Our Branches',
         'footer_branches' => '[{"name":"Dhaka (Head Office)","address":"124/1 Block-D, Level 7, Bijoy Sarani, Dhaka 1215","phone":"01711-000111"},{"name":"Chattogram","address":"House 42, GEC Circle, Chattogram 4000","phone":"01711-000222"},{"name":"Sylhet","address":"Shop 15, Zindabazar Point, Sylhet 3100","phone":"01711-000333"}]',
         'footer_columns' => '[{"title":"Information","links":[{"label":"About Us","url":"about"},{"label":"Contact Us","url":"contact"},{"label":"Latest Offers","url":"offers"},{"label":"Blog","url":"blog"},{"label":"PC Builder","url":"pc-builder"},{"label":"Compare Products","url":"compare"},{"label":"Service Center","url":"servicing"}]},{"title":"Customer Service","links":[{"label":"FAQ","url":"faq"},{"label":"Terms & Conditions","url":"terms"},{"label":"Privacy Policy","url":"privacy"},{"label":"Return Policy","url":"return-policy"},{"label":"Raise a Complaint","url":"contact"}]},{"title":"My Account","links":[{"label":"Login","url":"login"},{"label":"Register","url":"register"},{"label":"Forgot Password","url":"forgot-password"},{"label":"Account Dashboard","url":"account"},{"label":"My Orders","url":"account/orders"},{"label":"Wishlist","url":"account/wishlist"},{"label":"Sell on Universe Tech","url":"vendor/register"}]}]',
-        'footer_copyright' => '© {year} {site}. Original demo template — all content and artwork are placeholders.',
+        'footer_copyright' => '© {year} {site}. All rights reserved.',
         'social_links' => '[{"network":"facebook","url":"#"},{"network":"x","url":"#"},{"network":"youtube","url":"#"},{"network":"linkedin","url":"#"}]',
         'payment_badges' => '[{"label":"bKash","tone":"bkash","image":null},{"label":"Nagad","tone":"nagad","image":null},{"label":"Rocket","tone":"rocket","image":null},{"label":"VISA","tone":"visa","image":null},{"label":"Mastercard","tone":"mc","image":null},{"label":"AMEX","tone":"amex","image":null}]',
         // Favicon

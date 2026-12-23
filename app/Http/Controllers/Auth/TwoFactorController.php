@@ -7,7 +7,6 @@ use App\Models\ActivityLog;
 use App\Models\OtpCode;
 use App\Models\User;
 use App\Services\Auth\OtpService;
-use App\Services\Auth\TotpService;
 use App\Services\Auth\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,13 +17,13 @@ class TwoFactorController extends Controller
     public function __construct(
         private readonly TwoFactorService $twoFactor,
         private readonly OtpService $otp,
-        private readonly TotpService $totp,
     ) {
     }
 
     /**
      * Step after password: the OTP gate.
      * Offers email OTP, mobile SMS OTP and Google Authenticator — any one works.
+     * Every code is delivered for real (email/SMS) and is never shown on screen.
      */
     public function show(Request $request): View
     {
@@ -36,18 +35,8 @@ class TwoFactorController extends Controller
         // keep a pending (unconfirmed) authenticator secret available without
         // regenerating it on every render
         $enrollmentSecret = null;
-        $demoEnrollTotp = null;
         if (! $this->twoFactor->isEnrolled($user)) {
             $enrollmentSecret = $this->twoFactor->secret($user) ?? $this->twoFactor->startSetup($user);
-            if ($this->otp->demoMode()) {
-                $demoEnrollTotp = $this->totp->code($enrollmentSecret);
-            }
-        }
-
-        // demo mode: surface the current authenticator code so it can be copied
-        $demoTotp = null;
-        if ($this->otp->demoMode() && $this->twoFactor->isEnrolled($user)) {
-            $demoTotp = $this->totp->code($this->twoFactor->secret($user));
         }
 
         return view('auth.two-factor-challenge', [
@@ -55,16 +44,11 @@ class TwoFactorController extends Controller
             'totpEnrolled' => $this->twoFactor->isEnrolled($user),
             'enrollmentSecret' => $enrollmentSecret,
             'enrollmentOtpauth' => $enrollmentSecret ? $this->twoFactor->otpauthUri($user, $enrollmentSecret) : null,
-            'demoMode' => $this->otp->demoMode(),
-            'demoTotp' => $demoTotp,
-            'demoEnrollTotp' => $demoEnrollTotp,
-            'demoOtp' => $request->session()->get('otp_demo_code'),
-            'demoOtpChannel' => $request->session()->get('otp_demo_channel'),
             'hasPhone' => (bool) $user->phone,
         ]);
     }
 
-    /** Send an email/SMS one-time code (or reveal it in demo mode). */
+    /** Send a fresh one-time code over email or SMS. */
     public function send(Request $request): RedirectResponse
     {
         $user = $this->pendingUser($request);
@@ -77,22 +61,15 @@ class TwoFactorController extends Controller
             return back()->withErrors(['otp' => 'Unknown verification channel.']);
         }
 
-        if ($channel === OtpCode::CHANNEL_SMS && ! $user->phone) {
-            return back()->withErrors(['otp' => 'No mobile number is on file for this account — use the email or authenticator option.']);
+        $result = $this->otp->issue($user, $channel);
+
+        ActivityLog::log('admin.otp.sent', $user->id, ['channel' => $channel, 'ok' => $result['ok']], $request->ip());
+
+        if (! $result['ok']) {
+            return back()->withErrors(['otp' => $result['message']]);
         }
 
-        $code = $this->otp->issue($user, $channel);
-
-        if ($code !== null) {
-            $request->session()->flash('otp_demo_code', $code);
-            $request->session()->flash('otp_demo_channel', $channel);
-        }
-
-        ActivityLog::log('admin.otp.sent', $user->id, ['channel' => $channel], $request->ip());
-
-        return back()->with('status', $channel === OtpCode::CHANNEL_EMAIL
-            ? 'A 6-digit code was sent to your email address.'
-            : 'A 6-digit code was sent to your mobile number.');
+        return back()->with('status', $result['message']);
     }
 
     /** First authenticator enrollment: verify the app code, hand out recovery codes. */
@@ -154,7 +131,7 @@ class TwoFactorController extends Controller
     /** Abort the pending login. */
     public function cancel(Request $request): RedirectResponse
     {
-        $request->session()->forget(['admin_2fa_user', 'admin_2fa_remember', 'admin_2fa_intended', 'otp_demo_code', 'otp_demo_channel']);
+        $request->session()->forget(['admin_2fa_user', 'admin_2fa_remember', 'admin_2fa_intended']);
 
         return redirect()->route('admin.login');
     }
@@ -177,7 +154,6 @@ class TwoFactorController extends Controller
     {
         auth('admin')->login($user, (bool) $request->session()->pull('admin_2fa_remember', false));
         $request->session()->forget('admin_2fa_user');
-        $request->session()->forget(['otp_demo_code', 'otp_demo_channel']);
         ActivityLog::log('admin.login.success', $user->id, [], $request->ip());
     }
 }

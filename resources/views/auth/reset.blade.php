@@ -6,10 +6,23 @@
 @endpush
 
 @section('content')
+  @php
+    $panelKey = $panel ?? 'customer';
+    $loginUrl = match ($panelKey) {
+        'admin' => route('admin.login'),
+        'vendor' => route('vendor.login'),
+        default => route('login'),
+    };
+    $loginLabel = match ($panelKey) {
+        'admin' => 'Admin Console',
+        'vendor' => 'Vendor Console',
+        default => 'Account',
+    };
+  @endphp
   <main class="container">
     <ol class="crumbs">
       <li><a href="{{ url('/') }}">Home</a></li>
-      <li><a href="{{ route('login') }}">Account</a></li>
+      <li><a href="{{ $loginUrl }}">{{ $loginLabel }}</a></li>
       <li class="current">Set New Password</li>
     </ol>
 
@@ -37,6 +50,7 @@
         <form class="form" action="{{ route('password.store') }}" method="POST">
           @csrf
           <input type="hidden" name="token" value="{{ $token }}">
+          <input type="hidden" name="panel" value="{{ $panelKey }}">
           <h1 class="auth-title">New Password</h1>
           <p class="auth-sub">Step 2 of 2 — the link is valid, choose a new password.</p>
 

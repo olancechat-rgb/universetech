@@ -4,34 +4,36 @@ namespace App\Services\Auth;
 
 use App\Models\OtpCode;
 use App\Models\User;
+use App\Services\Messaging\MailService;
+use App\Services\Messaging\SmsService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * One-time passcodes over email / SMS for the login OTP gate.
+ * One-time passcodes over email / SMS for the login verification gate.
  *
- * DEMO MODE (default while developing): the plain code is returned to the
- * caller so the login screen can show it in a copyable box instead of
- * actually delivering it. Set OTP_DEMO_MODE=false in production.
+ * The plain code NEVER leaves this class: it is delivered to the user's inbox
+ * (SMTP configured under Admin → SMS & Mail → Mail Settings) or mobile number
+ * and has to be read from there. Nothing is ever displayed on screen.
  */
 class OtpService
 {
     public const TTL_MINUTES = 10;
     public const MAX_ATTEMPTS = 5;
 
-    public function demoMode(): bool
-    {
-        return (bool) config('auth.otp_demo_mode');
-    }
-
     /**
-     * Issue a fresh 6-digit code. Returns the plain code ONLY in demo mode
-     * (null otherwise — the code travels only through the channel).
+     * Issue a fresh 6-digit code and send it over the chosen channel.
+     *
+     * @return array{ok: bool, message: string}
      */
-    public function issue(User $user, string $channel): ?string
+    public function issue(User $user, string $channel): array
     {
         if (! in_array($channel, [OtpCode::CHANNEL_EMAIL, OtpCode::CHANNEL_SMS], true)) {
-            return null;
+            return ['ok' => false, 'message' => 'Unknown verification channel.'];
+        }
+
+        if ($channel === OtpCode::CHANNEL_SMS && ! $user->phone) {
+            return ['ok' => false, 'message' => 'No mobile number is on file for this account — use the email option instead.'];
         }
 
         // invalidate previous pending codes of this channel
@@ -50,15 +52,9 @@ class OtpService
             'expires_at' => now()->addMinutes(self::TTL_MINUTES),
         ]);
 
-        if ($this->demoMode()) {
-            Log::info("OTP demo mode: {$channel} code for {$user->email} shown on screen.");
-
-            return $code;
-        }
-
-        $this->deliver($user, $channel, $code);
-
-        return null;
+        return $channel === OtpCode::CHANNEL_EMAIL
+            ? $this->deliverEmail($user, $code)
+            : $this->deliverSms($user, $code);
     }
 
     /** Check + consume a pending code (any channel) for this user. */
@@ -88,38 +84,66 @@ class OtpService
         return false;
     }
 
-    private function deliver(User $user, string $channel, string $code): void
+    /** @return array{ok: bool, message: string} */
+    private function deliverEmail(User $user, string $code): array
+    {
+        $to = trim((string) $user->email);
+        if ($to === '' || ! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return ['ok' => false, 'message' => 'This account has no valid email address on file — contact support.'];
+        }
+
+        $vars = ['name' => $user->name, 'code' => $code, 'minutes' => self::TTL_MINUTES];
+
+        try {
+            // Phase 22C — OTP email goes through the Mail Centre (editable template + SMTP + mail logs).
+            $mail = app(MailService::class);
+            $result = $mail->sendTemplate('otp_code', $to, $vars, $user->name);
+            if ($result === null) {
+                // template paused or removed → plain fallback so login still works
+                $mail->applyConfig();
+                Mail::raw(
+                    "Your Universe Tech verification code is {$code}. It expires in ".self::TTL_MINUTES.' minutes.',
+                    function ($message) use ($to) {
+                        $message->to($to)->subject('Universe Tech — Login Verification Code');
+                    }
+                );
+            } elseif (! ($result['ok'] ?? false)) {
+                Log::warning('OTP email delivery failed for '.$to.': '.($result['message'] ?? 'unknown error'));
+
+                return ['ok' => false, 'message' => 'We could not send the verification email right now. Please try again in a moment.'];
+            }
+        } catch (\Throwable $e) {
+            Log::warning('OTP email delivery error for '.$to.': '.$e->getMessage());
+
+            return ['ok' => false, 'message' => 'We could not send the verification email right now. Please try again in a moment.'];
+        }
+
+        return ['ok' => true, 'message' => 'A 6-digit code was sent to your email address.'];
+    }
+
+    /** @return array{ok: bool, message: string} */
+    private function deliverSms(User $user, string $code): array
     {
         $vars = ['name' => $user->name, 'code' => $code, 'minutes' => self::TTL_MINUTES];
 
-        if ($channel === OtpCode::CHANNEL_EMAIL) {
-            // Phase 22C — the OTP email goes through the Mail Centre (editable template + mail logs).
-            $result = app(\App\Services\Messaging\MailService::class)->sendTemplate('otp_code', $user->email, $vars, $user->name);
-            if ($result === null) {
-                // template paused or removed → plain fallback so login still works
-                Mail::raw(
-                    "Your Universe Tech verification code is {$code}. It expires in ".self::TTL_MINUTES.' minutes.',
-                    function ($message) use ($user) {
-                        $message->to($user->email)->subject('Universe Tech — Login Verification Code');
-                    }
-                );
-            }
-
-            return;
+        try {
+            $result = app(SmsService::class)->sendTemplate('otp_code', (string) $user->phone, $vars, $user->id);
+        } catch (\Throwable $e) {
+            Log::warning('OTP SMS delivery error: '.$e->getMessage());
+            $result = null;
         }
 
-        // Phase 22C — SMS OTP through the active SMS gateway (SMS & Mail → SMS Gateways).
-        if (! $user->phone) {
-            Log::warning("OTP sms delivery requested for {$user->email} but no mobile number is on file.");
-
-            return;
-        }
-
-        $result = app(\App\Services\Messaging\SmsService::class)->sendTemplate('otp_code', $user->phone, $vars, $user->id);
         if ($result === null) {
             Log::warning("OTP sms template is paused or missing — cannot send the login code to {$user->phone}.");
-        } elseif (! $result['ok']) {
-            Log::warning('OTP sms delivery failed: '.$result['message']);
+
+            return ['ok' => false, 'message' => 'SMS codes are not available right now — use the email option instead.'];
         }
+        if (! ($result['ok'] ?? false)) {
+            Log::warning('OTP sms delivery failed: '.($result['message'] ?? 'unknown error'));
+
+            return ['ok' => false, 'message' => 'We could not send the SMS code right now — use the email option instead.'];
+        }
+
+        return ['ok' => true, 'message' => 'A 6-digit code was sent to your mobile number.'];
     }
 }

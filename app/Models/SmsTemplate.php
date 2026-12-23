@@ -23,6 +23,10 @@ class SmsTemplate extends Model
         'order_cancelled' => ['label' => 'Order cancelled', 'vars' => ['name', 'order_no', 'note']],
         'order_returned' => ['label' => 'Order returned', 'vars' => ['name', 'order_no', 'note']],
         'payment_received' => ['label' => 'Payment received', 'vars' => ['name', 'order_no', 'amount', 'payment_method']],
+        'password_changed' => ['label' => 'Password changed', 'vars' => ['name', 'email', 'hotline']],
+        'vendor_welcome' => ['label' => 'Vendor application received', 'vars' => ['name', 'shop_name', 'hotline']],
+        'vendor_approved' => ['label' => 'Vendor approved', 'vars' => ['name', 'shop_name', 'hotline']],
+        'vendor_rejected' => ['label' => 'Vendor application rejected', 'vars' => ['name', 'shop_name', 'note', 'hotline']],
     ];
 
     protected $fillable = ['key', 'name', 'description', 'body', 'is_active'];

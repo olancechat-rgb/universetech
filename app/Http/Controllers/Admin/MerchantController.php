@@ -298,6 +298,8 @@ class MerchantController extends Controller
 
         $data = $this->validated($request, $merchant);
 
+        $previousStatus = $merchant->status;
+
         DB::transaction(function () use ($merchant, $owner, $data, $request) {
             $owner->fill([
                 'name' => $data['owner_name'],
@@ -355,6 +357,13 @@ class MerchantController extends Controller
             'status' => $merchant->status,
         ], $request->ip());
 
+        // Phase 26 — lifecycle email when the verification status changed in the form.
+        if ($merchant->status === Vendor::STATUS_APPROVED && $previousStatus !== Vendor::STATUS_APPROVED) {
+            $this->notifyVendor($merchant, 'vendor_approved');
+        } elseif ($merchant->status === Vendor::STATUS_REJECTED && $previousStatus !== Vendor::STATUS_REJECTED) {
+            $this->notifyVendor($merchant, 'vendor_rejected', ['note' => (string) ($merchant->rejection_reason ?? '')]);
+        }
+
         return redirect()->route('admin.merchants.show', $merchant)
             ->with('success', $merchant->shop_name.' updated.');
     }
@@ -377,6 +386,8 @@ class MerchantController extends Controller
         ActivityLog::log('merchants.approved', auth('admin')->id(), [
             'vendor_id' => $merchant->id, 'shop_name' => $merchant->shop_name,
         ], $request->ip());
+
+        $this->notifyVendor($merchant, 'vendor_approved');
 
         return back()->with('success', $merchant->shop_name.' approved — the hub can now stock products and fulfill orders.');
     }
@@ -402,7 +413,19 @@ class MerchantController extends Controller
             'vendor_id' => $merchant->id, 'reason' => $validated['reason'],
         ], $request->ip());
 
+        $this->notifyVendor($merchant, 'vendor_rejected', ['note' => $validated['reason']]);
+
         return back()->with('success', $merchant->shop_name.' rejected — the owner sees your reason and can resubmit.');
+    }
+
+    /** Phase 26 — vendor lifecycle email (approved / rejected) through the Mail Centre. */
+    private function notifyVendor(Vendor $merchant, string $templateKey, array $extra = []): void
+    {
+        try {
+            app(\App\Services\Messaging\NotificationService::class)->vendorEvent($merchant, $templateKey, $extra);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Vendor notification failed: '.$e->getMessage());
+        }
     }
 
     public function toggleSuspend(Request $request, Vendor $merchant): RedirectResponse

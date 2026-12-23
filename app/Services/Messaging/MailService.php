@@ -38,7 +38,7 @@ class MailService
             'mail.mailers.smtp.username' => MailSettings::get('mail_username') ?: null,
             'mail.mailers.smtp.password' => MailSettings::password() ?: null,
             'mail.mailers.smtp.timeout' => 20,
-            'mail.from.address' => MailSettings::get('mail_from_address', 'support@universetech.com'),
+            'mail.from.address' => MailSettings::get('mail_from_address', 'support@universetech.com.bd'),
             'mail.from.name' => MailSettings::get('mail_from_name', 'Universe Tech'),
         ]);
 

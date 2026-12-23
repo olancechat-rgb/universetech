@@ -184,7 +184,7 @@
             </button>
           @endforeach
         </div>
-        <div class="gal-note">Images are template placeholders — tap a thumbnail to preview another angle.</div>
+        <div class="gal-note">Illustrative images — tap a thumbnail to preview another angle.</div>
         @endif
       </div>
 

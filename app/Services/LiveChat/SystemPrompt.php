@@ -23,7 +23,7 @@ class SystemPrompt
         $siteName = Setting::get('site_name', 'Universe Tech');
         $tagline = Setting::get('site_tagline', 'Bangladesh tech mega-store');
         $hotline = Setting::get('hotline', '16793');
-        $email = Setting::get('support_email', 'support@universetech.com');
+        $email = Setting::get('support_email', 'support@universetech.com.bd');
         $aiName = LiveChatConfig::get('livechat_ai_name');
         $rounds = LiveChatConfig::int('livechat_tool_rounds', 0, 3);
         $allowOrder = LiveChatConfig::bool('livechat_allow_order_create');
