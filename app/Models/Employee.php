@@ -20,7 +20,7 @@ class Employee extends Model
 
     protected $fillable = [
         'employee_code', 'name', 'phone', 'email', 'nid', 'address',
-        'department_id', 'designation_id', 'joining_date', 'employment_type', 'basic_salary',
+        'department_id', 'designation_id', 'warehouse_id', 'is_sales_staff', 'joining_date', 'employment_type', 'basic_salary',
         'bank_name', 'bank_account', 'bkash_number', 'photo_path', 'user_id', 'status', 'note',
     ];
 
@@ -29,6 +29,8 @@ class Employee extends Model
         return [
             'joining_date' => 'date',
             'basic_salary' => 'decimal:2',
+            'warehouse_id' => 'integer',
+            'is_sales_staff' => 'boolean',
         ];
     }
 
@@ -47,6 +49,17 @@ class Employee extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Home branch (Phase 21) — used for the staff sales statement + commission rows. */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
+
+    public function commissionEntries(): HasMany
+    {
+        return $this->hasMany(CommissionEntry::class);
     }
 
     public function attendance(): HasMany
@@ -74,6 +87,17 @@ class Employee extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /** Sales staff (Phase 21) — can be picked as the "Sold by" of a POS sale and earn commission. */
+    public function scopeSalesStaff(Builder $query): Builder
+    {
+        return $query->where('is_sales_staff', true);
+    }
+
+    public function scopeActiveSalesStaff(Builder $query): Builder
+    {
+        return $query->where('is_sales_staff', true)->where('status', self::STATUS_ACTIVE);
     }
 
     /* ------------------------------------------------------------------ helpers */

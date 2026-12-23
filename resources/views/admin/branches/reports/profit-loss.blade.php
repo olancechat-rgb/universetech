@@ -14,7 +14,7 @@
   <div class="db-page-head">
     <div>
       <h1>Branch Profit &amp; Loss</h1>
-      <p>Branch P&amp;L = <b>Sales − Sales Return − COGS − Branch Expenses − Staff Commission = Branch Profit</b>. COGS is the cost snapshot taken when the sale happened (moving-average cost); staff commission is 0 until the commission engine (Phase 21).</p>
+      <p>Branch P&amp;L = <b>Sales − Sales Return − COGS − Branch Expenses − Staff Commission = Branch Profit</b>. COGS is the cost snapshot taken when the sale happened (moving-average cost); staff commission is the net staff-sales commission ledger of the branch for the period (earned POS rows minus return clawbacks).</p>
     </div>
     <div class="br-head-actions">
       <button class="btn btn-ghost btn-sm" type="button" onclick="window.print()">Print</button>
@@ -46,7 +46,7 @@
     <div class="br-fact"><span class="k">Net sales</span><span class="v">{{ $money($t['net_sales']) }}</span><span class="s">after {{ $money($t['returns']) }} sales return</span></div>
     <div class="br-fact"><span class="k">Gross profit</span><span class="v {{ $t['gross_profit'] >= 0 ? 'green' : 'red' }}">{{ $money($t['gross_profit']) }}</span><span class="s">net sales − COGS {{ $money($t['cogs']) }}</span></div>
     <div class="br-fact"><span class="k">Branch expenses</span><span class="v red">{{ $money($t['expenses']) }}</span><span class="s">{{ $expenses['vouchers'] }} branch-tagged vouchers</span></div>
-    <div class="br-fact"><span class="k">Staff commission</span><span class="v">{{ $money($t['commission']) }}</span><span class="s">commission engine — Phase 21</span></div>
+    <div class="br-fact"><span class="k">Staff commission</span><span class="v">{{ $money($t['commission']) }}</span><span class="s">net commission ledger of the period</span></div>
     <div class="br-fact"><span class="k">Branch profit</span><span class="v {{ $t['profit'] >= 0 ? 'green' : 'red' }}">{{ $money($t['profit']) }}</span><span class="s">margin {{ number_format($t['margin'], 1) }}% of net sales</span></div>
   </div>
 

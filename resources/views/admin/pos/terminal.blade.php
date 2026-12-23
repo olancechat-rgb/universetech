@@ -53,6 +53,23 @@
         </div>
       </div>
 
+      <div class="pos-disc pos-staff">
+        <span class="pos-section-label">Sold by (sales staff)</span>
+        <select class="select" id="posSoldBy">
+          <option value="">— No sales staff (no commission) —</option>
+          @foreach ($boot['staff'] as $st)
+            <option value="{{ $st['id'] }}" @selected((int) $boot['soldByDefault'] === (int) $st['id'])>{{ $st['name'] }}@if (! empty($st['code'])) · {{ $st['code'] }}@endif</option>
+          @endforeach
+        </select>
+        <div class="pos-disc-hint" id="posSoldByHint">
+          @if (count($boot['staff']))
+            Staff commission is calculated from this pick and pulled into the staff member’s payroll.
+          @else
+            No sales staff yet — tick “Sales staff” on an employee in HR → Employees to credit POS commission.
+          @endif
+        </div>
+      </div>
+
       <div class="pos-disc">
         <span class="pos-section-label">Discount</span>
         <div class="pos-disc-row">

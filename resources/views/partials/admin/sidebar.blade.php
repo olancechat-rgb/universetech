@@ -39,6 +39,7 @@
     $canSupplyChain = $u?->role?->hasPermission('supplychain.view') || $u?->role?->hasPermission('supplychain.manage');
     $branchActive = $r->routeIs('admin.branches*');
     $canBranch = $u?->role?->hasPermission('branch.view') || $u?->role?->hasPermission('branch.manage');
+    $canCommission = $u?->role?->hasPermission('commission.view') || $u?->role?->hasPermission('commission.manage');
     $canBranchRequests = $canBranch || $u?->role?->hasPermission('branch.request');
     $pendingStockRequests = $canBranchRequests ? \App\Models\StockRequest::query()->where('status', 'pending')->count() : 0;
     $posActive = $r->routeIs('admin.pos*');
@@ -196,6 +197,11 @@
       <a href="{{ route('admin.hr.leave-types') }}" class="{{ $r->routeIs('admin.hr.leave-types*') ? 'active' : '' }}">Leave Types</a>
       <a href="{{ route('admin.hr.salary-components') }}" class="{{ $r->routeIs('admin.hr.salary-components*') ? 'active' : '' }}">Salary Components</a>
       <a href="{{ route('admin.hr.payrolls') }}" class="{{ $r->routeIs('admin.hr.payrolls*') || $r->routeIs('admin.hr.payslips*') ? 'active' : '' }}">Payroll</a>
+      @if ($canCommission)
+        <a href="{{ route('admin.hr.commission.entries') }}" class="{{ $r->routeIs('admin.hr.commission.entries*') ? 'active' : '' }}">Commission Entries</a>
+        <a href="{{ route('admin.hr.commission.rules') }}" class="{{ $r->routeIs('admin.hr.commission.rules*') ? 'active' : '' }}">Commission Rules</a>
+        <a href="{{ route('admin.hr.commission.statement') }}" class="{{ $r->routeIs('admin.hr.commission.statement*') ? 'active' : '' }}">Staff Sales Statement</a>
+      @endif
     </div>
   </div>
 

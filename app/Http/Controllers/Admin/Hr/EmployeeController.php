@@ -9,6 +9,8 @@ use App\Models\Designation;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\SalaryComponent;
+use App\Models\User;
+use App\Models\Warehouse;
 use App\Support\Clock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -107,7 +109,7 @@ class EmployeeController extends Controller
 
     public function show(Employee $employee): View
     {
-        $employee->load(['department:id,name', 'designation:id,name', 'salaryComponents']);
+        $employee->load(['department:id,name', 'designation:id,name', 'salaryComponents', 'warehouse:id,name', 'user:id,name,email']);
 
         $month = Clock::now()->format('Y-m');
         $summary = app(\App\Services\Hr\AttendanceService::class)->monthSummary($employee, $month);
@@ -129,7 +131,7 @@ class EmployeeController extends Controller
 
     public function update(Request $request, Employee $employee): RedirectResponse
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, $employee);
 
         $employee->fill($this->fillableFields($data));
         $employee->status = $data['status'];
@@ -184,11 +186,13 @@ class EmployeeController extends Controller
             'employmentTypes' => config('hr.employment_types'),
             'statuses' => config('hr.statuses'),
             'nextCode' => $employee->exists ? $employee->employee_code : Employee::nextCode(),
+            'warehouses' => Warehouse::query()->orderBy('name')->get(['id', 'name', 'code', 'type']),
+            'adminUsers' => User::query()->whereHas('role', fn ($r) => $r->where('is_admin_role', true))->orderBy('name')->get(['id', 'name', 'email']),
         ];
     }
 
     /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Employee $employee = null): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -198,6 +202,9 @@ class EmployeeController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'designation_id' => ['nullable', 'integer', 'exists:designations,id'],
+            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
+            'is_sales_staff' => ['nullable', 'boolean'],
+            'user_id' => ['nullable', 'integer', 'exists:users,id', Rule::unique('employees', 'user_id')->ignore($employee?->id)],
             'joining_date' => ['required', 'date'],
             'employment_type' => ['required', Rule::in(array_keys((array) config('hr.employment_types', [])))],
             'basic_salary' => ['required', 'numeric', 'min:0', 'max:99999999'],
@@ -215,6 +222,7 @@ class EmployeeController extends Controller
             'joining_date.required' => 'Pick the joining date.',
             'basic_salary.required' => 'Enter the basic salary.',
             'photo.max' => 'Photo must be 2 MB or smaller.',
+            'user_id.unique' => 'That admin user is already linked to another employee.',
         ]);
     }
 
@@ -229,6 +237,9 @@ class EmployeeController extends Controller
             'address' => $data['address'] ?? null,
             'department_id' => $data['department_id'] ?? null,
             'designation_id' => $data['designation_id'] ?? null,
+            'warehouse_id' => $data['warehouse_id'] ?? null,
+            'is_sales_staff' => ! empty($data['is_sales_staff']),
+            'user_id' => $data['user_id'] ?? null,
             'employment_type' => $data['employment_type'],
             'basic_salary' => round((float) $data['basic_salary'], 2),
             'bank_name' => $data['bank_name'] ?? null,

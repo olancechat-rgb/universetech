@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\Hr\AttendanceController;
+use App\Http\Controllers\Admin\Hr\CommissionController;
 use App\Http\Controllers\Admin\Hr\DepartmentController;
 use App\Http\Controllers\Admin\Hr\EmployeeController;
 use App\Http\Controllers\Admin\Hr\LeaveController;
@@ -462,6 +463,22 @@ Route::middleware(['auth:admin', 'role:admin,admin'])->group(function () {
             Route::post('/payrolls/{payroll}/paid', [PayrollController::class, 'paid'])->whereNumber('payroll')->name('payrolls.paid');
             Route::post('/payrolls/{payroll}/voucher', [PayrollController::class, 'voucher'])->whereNumber('payroll')->name('payrolls.voucher');
             Route::post('/payrolls/{payroll}/destroy', [PayrollController::class, 'destroy'])->whereNumber('payroll')->name('payrolls.destroy');
+        });
+
+        // Phase 21 — Staff Sales & Commission (rules, entries ledger, statement)
+        Route::middleware('admin.can:commission.view,commission.manage')->group(function () {
+            Route::get('/commission/entries', [CommissionController::class, 'entries'])->name('commission.entries');
+            Route::get('/commission/rules', [CommissionController::class, 'rules'])->name('commission.rules');
+            Route::get('/commission/statement', [CommissionController::class, 'statement'])->name('commission.statement');
+        });
+
+        Route::middleware('admin.can:commission.manage')->group(function () {
+            Route::post('/commission/rules', [CommissionController::class, 'storeRule'])->name('commission.rules.store');
+            Route::post('/commission/rules/{commissionRule}', [CommissionController::class, 'updateRule'])->whereNumber('commissionRule')->name('commission.rules.update');
+            Route::post('/commission/rules/{commissionRule}/toggle', [CommissionController::class, 'toggleRule'])->whereNumber('commissionRule')->name('commission.rules.toggle');
+            Route::post('/commission/rules/{commissionRule}/destroy', [CommissionController::class, 'destroyRule'])->whereNumber('commissionRule')->name('commission.rules.destroy');
+            Route::post('/commission/entries/{entry}/approve', [CommissionController::class, 'approveEntry'])->whereNumber('entry')->name('commission.entries.approve');
+            Route::post('/commission/entries/approve-all', [CommissionController::class, 'approveAll'])->name('commission.entries.approve-all');
         });
     });
 

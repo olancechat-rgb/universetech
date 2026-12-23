@@ -34,6 +34,7 @@
     <div class="hr-tot"><span class="k">Deductions</span><span class="v">{{ \App\Support\Money::format($totals['deduction']) }}</span></div>
     <div class="hr-tot"><span class="k">Absent Deduction</span><span class="v red">{{ \App\Support\Money::format($totals['absent']) }}</span></div>
     <div class="hr-tot"><span class="k">Bonus + Overtime</span><span class="v">{{ \App\Support\Money::format($totals['bonus'] + $totals['overtime']) }}</span></div>
+    <div class="hr-tot"><span class="k">Commission</span><span class="v">{{ \App\Support\Money::format($totals['commission']) }}</span></div>
     <div class="hr-tot"><span class="k">Adjustment</span><span class="v">{{ \App\Support\Money::format($totals['adjustment']) }}</span></div>
     <div class="hr-tot"><span class="k">Gross</span><span class="v">{{ \App\Support\Money::format($totals['gross']) }}</span></div>
     <div class="hr-tot primary"><span class="k">Net Pay Total</span><span class="v">{{ \App\Support\Money::format($totals['net']) }}</span></div>
@@ -59,6 +60,7 @@
                 <th class="r">Absent Ded.</th>
                 <th class="r">Bonus</th>
                 <th class="r">Overtime</th>
+                <th class="r">Commission</th>
                 <th class="r">Adjustment</th>
                 <th class="r">Gross</th>
                 <th class="r">Net Pay</th>
@@ -69,7 +71,7 @@
             <tbody>
               @forelse ($payroll->items as $item)
                 @php $snap = $item->attendance_snapshot ?? []; @endphp
-                <tr data-row="{{ $item->id }}" data-base="{{ (float) $item->basic + (float) $item->total_allowance }}" data-absent="{{ (float) $item->absent_deduction }}" data-deduct="{{ (float) $item->total_deduction }}">
+                <tr data-row="{{ $item->id }}" data-base="{{ (float) $item->basic + (float) $item->total_allowance }}" data-absent="{{ (float) $item->absent_deduction }}" data-deduct="{{ (float) $item->total_deduction }}" data-commission="{{ (float) $item->commission }}">
                   <td>
                     <div class="hr-emp-cell">
                       <span class="hr-avatar sm">{{ $item->employee ? $item->employee->initials() : '?' }}</span>
@@ -88,6 +90,7 @@
                   </td>
                   <td class="r"><input class="input hr-pay-inp" type="number" step="0.01" min="0" name="rows[{{ $item->id }}][bonus]" value="{{ (float) $item->bonus }}" data-calc="bonus"></td>
                   <td class="r"><input class="input hr-pay-inp" type="number" step="0.01" min="0" name="rows[{{ $item->id }}][overtime]" value="{{ (float) $item->overtime }}" data-calc="overtime"></td>
+                  <td class="hr-pay-amt r" title="Unpaid commission entries locked into this payslip at finalize">{{ \App\Support\Money::format((float) $item->commission) }}</td>
                   <td class="r"><input class="input hr-pay-inp" type="number" step="0.01" name="rows[{{ $item->id }}][adjustment]" value="{{ (float) $item->adjustment }}" data-calc="adjustment"></td>
                   <td class="hr-pay-amt r"><b data-gross>{{ \App\Support\Money::format((float) $item->gross) }}</b></td>
                   <td class="hr-pay-amt r"><b data-net>{{ \App\Support\Money::format((float) $item->net_pay) }}</b></td>
@@ -95,14 +98,14 @@
                   <td><a class="btn btn-ghost btn-sm" href="{{ route('admin.hr.payslips.show', $item) }}" target="_blank" rel="noopener">Payslip</a></td>
                 </tr>
               @empty
-                <tr><td colspan="12" class="hr-empty">No payslip lines in this payroll.</td></tr>
+                <tr><td colspan="13" class="hr-empty">No payslip lines in this payroll.</td></tr>
               @endforelse
             </tbody>
           </table>
         </div>
         <div class="db-panel-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid #eef1f5;">
           <button class="btn btn-orange" type="submit">Save Draft</button>
-          <span class="hr-sub" style="display:inline;">Gross = basic + allowances + bonus + overtime · Net = gross − absent deduction − deductions + adjustment (a negative adjustment deducts, positive adds).</span>
+          <span class="hr-sub" style="display:inline;">Gross = basic + allowances + commission + bonus + overtime · Net = gross − absent deduction − deductions + adjustment (a negative adjustment deducts, positive adds). Commission = unpaid ledger rows up to month end — it refreshes from the ledger when you Recalculate or Finalize.</span>
         </div>
       </form>
 
@@ -160,6 +163,7 @@
               <th class="r">Absent Ded.</th>
               <th class="r">Bonus</th>
               <th class="r">Overtime</th>
+              <th class="r">Commission</th>
               <th class="r">Adjustment</th>
               <th class="r">Gross</th>
               <th class="r">Net Pay</th>
@@ -189,6 +193,7 @@
                 </td>
                 <td class="hr-pay-amt r">{{ \App\Support\Money::format((float) $item->bonus) }}</td>
                 <td class="hr-pay-amt r">{{ \App\Support\Money::format((float) $item->overtime) }}</td>
+                <td class="hr-pay-amt r">{{ \App\Support\Money::format((float) $item->commission) }}</td>
                 <td class="hr-pay-amt r">{{ \App\Support\Money::format((float) $item->adjustment) }}</td>
                 <td class="hr-pay-amt r">{{ \App\Support\Money::format((float) $item->gross) }}</td>
                 <td class="hr-pay-amt r"><b>{{ \App\Support\Money::format((float) $item->net_pay) }}</b></td>
@@ -218,7 +223,7 @@
                 </td>
               </tr>
             @empty
-              <tr><td colspan="12" class="hr-empty">No payslip lines in this payroll.</td></tr>
+              <tr><td colspan="13" class="hr-empty">No payslip lines in this payroll.</td></tr>
             @endforelse
           </tbody>
           <tfoot>
@@ -230,6 +235,7 @@
               <td class="r">{{ \App\Support\Money::format($totals['absent']) }}</td>
               <td class="r">{{ \App\Support\Money::format($totals['bonus']) }}</td>
               <td class="r">{{ \App\Support\Money::format($totals['overtime']) }}</td>
+              <td class="r">{{ \App\Support\Money::format($totals['commission']) }}</td>
               <td class="r">{{ \App\Support\Money::format($totals['adjustment']) }}</td>
               <td class="r">{{ \App\Support\Money::format($totals['gross']) }}</td>
               <td class="r">{{ \App\Support\Money::format($totals['net']) }}</td>
@@ -297,7 +303,8 @@
         var base = Number(tr.getAttribute('data-base') || 0);
         var absent = Number(tr.getAttribute('data-absent') || 0);
         var deduct = Number(tr.getAttribute('data-deduct') || 0);
-        var g = base + (vals.bonus || 0) + (vals.overtime || 0);
+        var comm = Number(tr.getAttribute('data-commission') || 0);
+        var g = base + comm + (vals.bonus || 0) + (vals.overtime || 0);
         var n = g - absent - deduct + (vals.adjustment || 0);
         grossEl.textContent = money(g);
         netEl.textContent = money(n);

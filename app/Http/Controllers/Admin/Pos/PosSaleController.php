@@ -103,7 +103,7 @@ class PosSaleController extends Controller
     {
         abort_unless($order->channel === Order::CHANNEL_POS, 404);
 
-        $order->load(['items', 'payments', 'warehouse', 'creator', 'posShift', 'statusLogs', 'statusRecord']);
+        $order->load(['items', 'payments', 'warehouse', 'creator', 'posShift', 'statusLogs', 'statusRecord', 'soldByEmployee', 'commissionEntries.product', 'commissionEntries.employee']);
 
         $returns = PosReturn::query()
             ->where('order_id', $order->id)

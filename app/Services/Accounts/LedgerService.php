@@ -458,7 +458,9 @@ class LedgerService
                 }
                 $cash = 0.0;
                 $bank = 0.0;
+                $commission = 0.0;
                 foreach ($items as $item) {
+                    $commission += (float) $item->commission; // Phase 21 — staff sales commission inside the payslip
                     $net = round((float) $item->net_pay, 2);
                     if ($net <= 0) {
                         continue;
@@ -471,12 +473,24 @@ class LedgerService
                 }
                 $cash = round($cash, 2);
                 $bank = round($bank, 2);
+                $commission = round($commission, 2);
                 $total = round($cash + $bank, 2);
                 if ($total <= 0) {
                     return null;
                 }
 
-                $lines = [$this->ln($this->accountFor('salary_expense'), $total, 0, 'Salary — '.Payroll::monthLabel((string) $payroll->month))];
+                $salaryAccount = $this->accountFor('salary_expense');
+                $monthLabel = Payroll::monthLabel((string) $payroll->month);
+                if ($commission > 0 && $commission < $total) {
+                    // Split the salary expense: salary (total − commission) + sales commission.
+                    $lines = [
+                        $this->ln($salaryAccount, round($total - $commission, 2), 0, 'Salary — '.$monthLabel),
+                        $this->ln($salaryAccount, $commission, 0, 'Sales commission — '.$monthLabel),
+                    ];
+                } else {
+                    $label = ($commission > 0 && $commission >= $total ? 'Sales commission — ' : 'Salary — ').$monthLabel;
+                    $lines = [$this->ln($salaryAccount, $total, 0, $label)];
+                }
                 if ($cash > 0) {
                     $lines[] = $this->ln($this->accountFor('cash'), 0, $cash, 'Salary paid in cash');
                 }

@@ -389,6 +389,7 @@
       discount_type: t.discount > 0 ? t.discType : null,
       discount_value: t.discount > 0 ? t.discValue : 0,
       note: $('posNote').value.trim() || null,
+      sold_by: ($('posSoldBy') && $('posSoldBy').value) ? parseInt($('posSoldBy').value, 10) : null,
       tenders: tenders
     };
 
@@ -464,6 +465,7 @@
     $('posDiscValue').value = '';
     $('posDiscType').value = 'fixed';
     $('posNote').value = '';
+    if ($('posSoldBy')) $('posSoldBy').value = boot.soldByDefault ? String(boot.soldByDefault) : '';
     $('posSearch').value = '';
     state.query = '';
     renderCart();
@@ -486,6 +488,7 @@
       },
       discount_type: $('posDiscValue').value !== '' && num($('posDiscValue').value) > 0 ? ($('posDiscType').value === 'percent' ? 'percent' : 'fixed') : null,
       discount_value: num($('posDiscValue').value),
+      sold_by: ($('posSoldBy') && $('posSoldBy').value) ? parseInt($('posSoldBy').value, 10) : null,
       note: $('posNote').value.trim()
     };
   }
@@ -569,6 +572,7 @@
     $('posDiscType').value = p.discount_type === 'percent' ? 'percent' : 'fixed';
     $('posDiscValue').value = (p.discount_type && num(p.discount_value) > 0) ? p.discount_value : '';
     $('posNote').value = p.note || '';
+    if ($('posSoldBy')) $('posSoldBy').value = p.sold_by ? String(p.sold_by) : (boot.soldByDefault ? String(boot.soldByDefault) : '');
     state.tenders = [];
 
     refreshCustMode();

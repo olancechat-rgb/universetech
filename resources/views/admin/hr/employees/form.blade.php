@@ -97,6 +97,29 @@
                   @endforeach
                 </select>
               </label>
+              <label>Branch / Warehouse
+                <select class="select" name="warehouse_id" style="margin-top:4px;">
+                  <option value="">— None —</option>
+                  @foreach ($warehouses as $wh)
+                    <option value="{{ $wh->id }}" @selected((int) old('warehouse_id', $employee->warehouse_id) === $wh->id)>{{ $wh->name }}@if ($wh->code) ({{ $wh->code }})@endif</option>
+                  @endforeach
+                </select>
+                <span class="hr-sub">Used on the staff sales statement and commission rows.</span>
+              </label>
+              <label>Linked admin user
+                <select class="select" name="user_id" style="margin-top:4px;">
+                  <option value="">— Not linked —</option>
+                  @foreach ($adminUsers as $u)
+                    <option value="{{ $u->id }}" @selected((int) old('user_id', $employee->user_id) === $u->id)>{{ $u->name }} — {{ $u->email }}</option>
+                  @endforeach
+                </select>
+                <span class="hr-sub">The POS “Sold by” defaults to the cashier's linked employee.</span>
+              </label>
+              <label class="hr-check" style="grid-column:span 3;padding:4px 0;">
+                <input type="hidden" name="is_sales_staff" value="0">
+                <input type="checkbox" name="is_sales_staff" value="1" @checked(old('is_sales_staff', $employee->is_sales_staff))>
+                <span><b>Sales staff</b> — can be picked as “Sold by” on POS sales and earns commission</span>
+              </label>
               <label>Joining date *
                 <input class="input" type="date" name="joining_date" required value="{{ old('joining_date', $employee->joining_date?->format('Y-m-d') ?? now()->format('Y-m-d')) }}" style="margin-top:4px;">
               </label>

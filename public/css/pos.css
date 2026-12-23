@@ -152,6 +152,7 @@
 .pos-disc { margin-top: 10px; display: grid; gap: 5px; }
 .pos-disc-row { display: grid; grid-template-columns: 1fr 120px; gap: 6px; }
 .pos-disc-row .input, .pos-disc-row .select { height: 36px; font-size: 13px; }
+.pos-staff .select { height: 36px; font-size: 13px; }
 .pos-disc-hint { font-size: 11px; color: #8a94a3; }
 .pos-note-field { display: grid; gap: 5px; margin-top: 10px; }
 .pos-note-field .input { height: 36px; font-size: 13px; }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Pos;
 
+use App\Models\Employee;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
@@ -14,11 +15,13 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
+use App\Services\Hr\CommissionService;
 use App\Services\Inventory\InventoryService;
 use App\Services\OrderStatusService;
 use App\Services\Payments\PaymentService;
 use App\Support\Clock;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -28,10 +31,12 @@ use Illuminate\Support\Str;
  *   closeShift()   count the drawer → expected = opening + cash sales − refunds, difference stored
  *   complete()     one DB transaction: lock & decrease warehouse stock (sale_pos ledger rows),
  *                  create the Order (channel=pos, vendor_id=null, delivered + paid) + items
- *                  (commission 0) + one paid payment row per tender + status log + shift totals
+ *                  (commission 0) + one paid payment row per tender + status log + shift totals;
+ *                  records the staff commission ledger rows for the "Sold by" employee (Phase 21)
  *   returnSale()   partial or full return: restock warehouse (return_in), refund the paid
  *                  payments through PaymentService, order → returned, pos_returns rows,
- *                  shift refunds_total += refund (POS refunds are paid out in cash)
+ *                  shift refunds_total += refund (POS refunds are paid out in cash);
+ *                  claws back the staff commission with negative ledger rows (Phase 21)
  *
  * Every stock change goes through InventoryService::apply() — never a direct write.
  */
@@ -48,6 +53,7 @@ class PosSaleService
         private readonly InventoryService $inventory,
         private readonly OrderStatusService $statuses,
         private readonly PaymentService $payments,
+        private readonly CommissionService $commission,
     ) {
     }
 
@@ -128,7 +134,7 @@ class PosSaleService
     /**
      * Complete a POS sale.
      *
-     * @param  array{items: array<int, array{product_id: int|string, quantity: int|string}>, customer_name?: ?string, customer_phone?: ?string, customer_email?: ?string, user_id?: ?int, discount_type?: ?string, discount_value?: float|int|string|null, note?: ?string, tenders?: array<int, array{method: string, amount: float|int|string, reference?: ?string}>}  $payload
+     * @param  array{items: array<int, array{product_id: int|string, quantity: int|string}>, customer_name?: ?string, customer_phone?: ?string, customer_email?: ?string, user_id?: ?int, discount_type?: ?string, discount_value?: float|int|string|null, note?: ?string, sold_by?: ?int, tenders?: array<int, array{method: string, amount: float|int|string, reference?: ?string}>}  $payload
      * @return array{order: Order, change: float, total: float, tendered: float}
      *
      * @throws PosException
@@ -216,7 +222,10 @@ class PosSaleService
         $negativeAllowed = (string) Setting::get('pos_allow_negative_stock', '0') === '1';
         $note = trim((string) ($payload['note'] ?? ''));
 
-        return DB::transaction(function () use ($shift, $cashier, $rows, $subtotal, $discount, $total, $tenders, $change, $cashTendered, $tendered, $primaryMethod, $customerName, $customerPhone, $customerEmail, $customerId, $negativeAllowed, $note): array {
+        // Phase 21 — "Sold by" sales staff member: explicit pick, else the cashier's linked sales employee.
+        $soldBy = $this->resolveSoldBy($payload['sold_by'] ?? null, $cashier);
+
+        return DB::transaction(function () use ($shift, $cashier, $rows, $subtotal, $discount, $total, $tenders, $change, $cashTendered, $tendered, $primaryMethod, $customerName, $customerPhone, $customerEmail, $customerId, $negativeAllowed, $note, $soldBy): array {
             $lock = PosShift::query()->whereKey($shift->id)->lockForUpdate()->first();
             if (! $lock || $lock->status !== PosShift::STATUS_OPEN) {
                 throw new PosException('This shift is closed — open a new shift to continue selling.');
@@ -257,6 +266,7 @@ class PosSaleService
                 'warehouse_id' => $warehouse->id,
                 'pos_shift_id' => $lock->id,
                 'created_by' => $cashier->id,
+                'sold_by_employee_id' => $soldBy?->id,
                 'status' => Order::STATUS_DELIVERED,
                 'payment_method' => $primaryMethod,
                 'payment_status' => Order::PAYMENT_PAID,
@@ -281,12 +291,13 @@ class PosSaleService
 
             // ---- Items + warehouse stock out (sale_pos ledger) ----
             $costTotal = 0.0;
+            $commissionLines = [];
             foreach ($rows as $r) {
                 $product = $r['product'];
                 $avgCost = $stockRows[$product->id]?->avg_cost;
                 $unitCost = $avgCost !== null ? round((float) $avgCost, 2) : null;
 
-                OrderItem::query()->create([
+                $item = OrderItem::query()->create([
                     'order_id' => $order->id,
                     'product_id' => $product->id,
                     'variant_id' => null,
@@ -303,6 +314,7 @@ class PosSaleService
                 ]);
 
                 $costTotal += $r['qty'] * (float) ($unitCost ?? 0);
+                $commissionLines[] = ['item' => $item, 'product' => $product, 'qty' => $r['qty'], 'line_total' => $r['line_total']];
 
                 $this->inventory->decrease($warehouse, $product->id, $r['qty'], 'sale_pos', [
                     'reference_type' => 'order',
@@ -315,6 +327,15 @@ class PosSaleService
 
             // COGS snapshot (Phase 19) — qty × moving-average cost at the time of the sale.
             $order->forceFill(['cost_amount' => round($costTotal, 2)])->save();
+
+            // Staff commission ledger (Phase 21) — positive rows for the Sold by employee. Never breaks the sale.
+            if ($soldBy) {
+                try {
+                    $this->commission->recordSale($order, $soldBy, $commissionLines);
+                } catch (\Throwable $e) {
+                    Log::warning('Commission recording failed for POS order '.$order->id.': '.$e->getMessage());
+                }
+            }
 
             // ---- One paid payment row per tender ----
             foreach ($tenders as $t) {
@@ -459,6 +480,17 @@ class PosSaleService
                 }
             }
 
+            // Staff commission clawback (Phase 21) — negative ledger rows for the returned lines. Never breaks the return.
+            try {
+                $this->commission->reverseReturn($return, $lock, $rows === [] ? [] : array_reduce($rows, function (array $carry, array $r): array {
+                    $carry[$r['item']->id] = ($carry[$r['item']->id] ?? 0) + (int) $r['qty'];
+
+                    return $carry;
+                }, []));
+            } catch (\Throwable $e) {
+                Log::warning('Commission reversal failed for POS return '.$return->id.': '.$e->getMessage());
+            }
+
             // Refund the collected payments through the PaymentService (single door for payment state).
             foreach (Payment::query()->where('order_id', $lock->id)->where('status', Payment::STATUS_PAID)->get() as $payment) {
                 $this->payments->refund($payment, $refund, 'POS return '.$return->return_no.($reason ? ' — '.$reason : ''), 'admin', $actorId);
@@ -504,6 +536,32 @@ class PosSaleService
     }
 
     /* ------------------------------------------------------------------ helpers */
+
+    /**
+     * Resolve the "Sold by" sales staff employee for a POS sale.
+     * Explicit id → must be an active sales-staff employee; empty → the cashier's linked employee (if any).
+     */
+    private function resolveSoldBy(mixed $soldBy, User $cashier): ?Employee
+    {
+        $id = (int) $soldBy;
+        if ($id > 0) {
+            $employee = Employee::query()->find($id);
+            if (! $employee || ! $employee->is_sales_staff) {
+                throw new PosException('Pick a valid sales staff member for "Sold by".');
+            }
+            if ($employee->status !== Employee::STATUS_ACTIVE) {
+                throw new PosException($employee->name.' is not an active employee — pick another sales staff member.');
+            }
+
+            return $employee;
+        }
+
+        return Employee::query()
+            ->where('user_id', $cashier->id)
+            ->where('is_sales_staff', true)
+            ->where('status', Employee::STATUS_ACTIVE)
+            ->first();
+    }
 
     /** Shift headline numbers for the shift detail page. */
     public function summary(PosShift $shift): array

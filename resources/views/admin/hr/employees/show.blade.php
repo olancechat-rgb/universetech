@@ -137,6 +137,9 @@
             <div class="item"><span class="k">Employment type</span><span class="v">{{ $employee->employmentTypeLabel() }}</span></div>
             <div class="item"><span class="k">Department</span><span class="v">{{ $employee->department?->name ?? '—' }}</span></div>
             <div class="item"><span class="k">Designation</span><span class="v">{{ $employee->designation?->name ?? '—' }}</span></div>
+            <div class="item"><span class="k">Branch / Warehouse</span><span class="v">{{ $employee->warehouse?->name ?? '—' }}</span></div>
+            <div class="item"><span class="k">Sales staff</span><span class="v">{{ $employee->is_sales_staff ? 'Yes — earns POS commission' : 'No' }}</span></div>
+            <div class="item"><span class="k">Linked admin user</span><span class="v">{{ $employee->user?->name ?? '—' }}</span></div>
             <div class="item"><span class="k">Bank</span><span class="v">{{ $employee->bank_name ?: '—' }}</span></div>
             <div class="item"><span class="k">Bank account</span><span class="v hr-mono">{{ $employee->bank_account ?: '—' }}</span></div>
             <div class="item"><span class="k">bKash</span><span class="v">{{ $employee->bkash_number ?: '—' }}</span></div>

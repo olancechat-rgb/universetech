@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Pos;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Category;
+use App\Models\Employee;
 use App\Models\Order;
 use App\Models\PosHold;
 use App\Models\PosShift;
@@ -77,6 +78,13 @@ class PosController extends Controller
 
         $boot = $this->productRows((int) $warehouse->id, null, '');
 
+        // Phase 21 — sales staff for the "Sold by" picker; default = the cashier's linked employee.
+        $staffRows = Employee::query()
+            ->activeSalesStaff()
+            ->orderBy('name')
+            ->get(['id', 'name', 'employee_code', 'warehouse_id', 'user_id']);
+        $defaultSoldBy = $staffRows->firstWhere('user_id', $user->id)?->id;
+
         return view('admin.pos.terminal', [
             'shift' => $shift,
             'warehouse' => $warehouse,
@@ -90,6 +98,12 @@ class PosController extends Controller
                     'cashier' => $user->name,
                 ],
                 'products' => $boot['rows'],
+                'staff' => $staffRows->map(fn (Employee $e) => [
+                    'id' => $e->id,
+                    'name' => $e->name,
+                    'code' => $e->employee_code,
+                ])->values(),
+                'soldByDefault' => $defaultSoldBy,
                 'discountMaxPercent' => (float) Setting::get('pos_discount_max_percent', '0'),
                 'allowNegative' => (string) Setting::get('pos_allow_negative_stock', '0') === '1',
                 'autoPrint' => (string) Setting::get('pos_auto_print', '0') === '1',
@@ -224,6 +238,7 @@ class PosController extends Controller
             'discount_type' => ['nullable', 'in:fixed,percent'],
             'discount_value' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'note' => ['nullable', 'string', 'max:500'],
+            'sold_by' => ['nullable', 'integer'],
             'tenders' => ['nullable', 'array'],
             'tenders.*.method' => ['required_with:tenders', 'in:cash,bkash,card,bank'],
             'tenders.*.amount' => ['required_with:tenders', 'numeric', 'min:0', 'max:99999999'],

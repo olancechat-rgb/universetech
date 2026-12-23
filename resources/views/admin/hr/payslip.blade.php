@@ -126,6 +126,7 @@
           <tr><td>Allowances</td><td class="r">{{ \App\Support\Money::format((float) $item->total_allowance) }}</td></tr>
           <tr><td>Bonus</td><td class="r">{{ \App\Support\Money::format((float) $item->bonus) }}</td></tr>
           <tr><td>Overtime</td><td class="r">{{ \App\Support\Money::format((float) $item->overtime) }}</td></tr>
+          <tr><td>Sales commission</td><td class="r">{{ \App\Support\Money::format((float) $item->commission) }}</td></tr>
           @if ($adj > 0)
             <tr><td>Adjustment (addition)</td><td class="r">{{ \App\Support\Money::format($adj) }}</td></tr>
           @endif
@@ -193,7 +194,7 @@
     @if ($item->note)
       <p class="ps-note"><b>Note:</b> {{ $item->note }}</p>
     @endif
-    <p class="ps-note">Absent deduction = (basic ÷ working days) × (absent days + ½ per half day + unpaid leave days). Net pay = gross − absent deduction − salary deductions + adjustment.</p>
+    <p class="ps-note">Absent deduction = (basic ÷ working days) × (absent days + ½ per half day + unpaid leave days). Sales commission = unpaid staff commission ledger entries up to the payroll month end. Net pay = gross − absent deduction − salary deductions + adjustment.</p>
 
     <div class="ps-sign">
       <div>Employee signature</div>

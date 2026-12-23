@@ -16,7 +16,7 @@ use Illuminate\View\View;
  * Admin → Branch & Hub Network → Branch Sales + Branch Profit & Loss (Phase 19).
  *
  * Branch P&L:  Sales − Sales Return − COGS − Branch Expenses − Staff Commission = Branch Profit
- * (Staff Commission stays 0 until the commission engine lands in Phase 21.)
+ * (Staff Commission = net commission ledger rows of the branch for the period — Phase 21.)
  */
 class ReportController extends Controller
 {

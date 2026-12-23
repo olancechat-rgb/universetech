@@ -4,18 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One employee's payslip line inside a payroll run (Phase 15).
  *
- *   gross   = basic + total_allowance + bonus + overtime
+ *   gross   = basic + total_allowance + bonus + overtime + commission
  *   net_pay = gross − absent_deduction − total_deduction + adjustment
  */
 class PayrollItem extends Model
 {
     protected $fillable = [
         'payroll_id', 'employee_id', 'basic', 'total_allowance', 'total_deduction', 'absent_deduction',
-        'bonus', 'overtime', 'adjustment', 'gross', 'net_pay', 'attendance_snapshot',
+        'bonus', 'overtime', 'commission', 'adjustment', 'gross', 'net_pay', 'attendance_snapshot',
         'paid_at', 'payment_method', 'note',
     ];
 
@@ -28,6 +29,7 @@ class PayrollItem extends Model
             'absent_deduction' => 'decimal:2',
             'bonus' => 'decimal:2',
             'overtime' => 'decimal:2',
+            'commission' => 'decimal:2',
             'adjustment' => 'decimal:2',
             'gross' => 'decimal:2',
             'net_pay' => 'decimal:2',
@@ -44,6 +46,12 @@ class PayrollItem extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    /** Commission ledger rows locked into this payslip at payroll finalize (Phase 21). */
+    public function commissionEntries(): HasMany
+    {
+        return $this->hasMany(CommissionEntry::class, 'employee_id', 'employee_id');
     }
 
     public function isPaid(): bool
@@ -73,6 +81,6 @@ class PayrollItem extends Model
     /** Total additions on top of basic + allowances. */
     public function extras(): float
     {
-        return round((float) $this->bonus + (float) $this->overtime, 2);
+        return round((float) $this->bonus + (float) $this->overtime + (float) $this->commission, 2);
     }
 }

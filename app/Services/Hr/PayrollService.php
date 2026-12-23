@@ -8,6 +8,7 @@ use App\Models\PayrollItem;
 use App\Models\SalaryComponent;
 use App\Models\Voucher;
 use App\Services\Accounts\LedgerService;
+use App\Support\Clock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -22,8 +23,12 @@ use Illuminate\Support\Str;
  *   markPaid()         mark all / one employee paid (payment method) → payroll becomes paid when everyone is paid
  *   postVoucher()      optional Accounts voucher: Dr Salary Expense, Cr Cash / Bank  (key payroll:{id})
  *
- *   gross   = basic + total_allowance + bonus + overtime
+ *   gross   = basic + total_allowance + bonus + overtime + commission
  *   net_pay = gross − absent_deduction − total_deduction + adjustment
+ *
+ *   commission (Phase 21) = unpaid staff commission ledger rows up to the month end
+ *                           (earned + approved + reversed clawbacks, payroll_id NULL);
+ *                           locked (payroll_id stamped) at finalize, settled (status paid) at markPaid.
  *
  *   absent_deduction = (basic ÷ working_days) × (absent days + ½ per half_day + unpaid leave days)
  *   working_days     = days in month − weekend rows − holiday rows (from attendance)
@@ -33,6 +38,7 @@ class PayrollService
     public function __construct(
         private readonly AttendanceService $attendance,
         private readonly LedgerService $ledger,
+        private readonly CommissionService $commission,
     ) {
     }
 
@@ -115,6 +121,11 @@ class PayrollService
             'per_day' => round($perDay, 2),
         ];
 
+        // Phase 21 — staff sales commission: every unpaid ledger row up to the month end.
+        $bounds = Payroll::monthBounds($month);
+        $monthEnd = $bounds ? $bounds[1]->format('Y-m-d') : Clock::now()->endOfMonth()->format('Y-m-d');
+        $commission = $this->commission->pendingForPayroll($employee->id, $monthEnd);
+
         return [
             'basic' => $basic,
             'total_allowance' => $allowance,
@@ -122,9 +133,10 @@ class PayrollService
             'absent_deduction' => $absentDeduction,
             'bonus' => 0.0,
             'overtime' => 0.0,
+            'commission' => $commission,
             'adjustment' => 0.0,
-            'gross' => round($basic + $allowance, 2),
-            'net_pay' => round($basic + $allowance - $absentDeduction - $deduction, 2),
+            'gross' => round($basic + $allowance + $commission, 2),
+            'net_pay' => round($basic + $allowance + $commission - $absentDeduction - $deduction, 2),
             'attendance_snapshot' => $snapshot,
         ];
     }
@@ -138,6 +150,9 @@ class PayrollService
         $payroll->loadMissing('items.employee.salaryComponents');
 
         DB::transaction(function () use ($payroll): void {
+            // Any commission rows linked by an earlier finalize are released first.
+            $this->commission->releasePayroll($payroll);
+
             foreach ($payroll->items as $item) {
                 $employee = $item->employee;
                 if (! $employee) {
@@ -198,12 +213,31 @@ class PayrollService
             throw new HrException('This payroll has no payslip lines to finalize.');
         }
 
-        $payroll->update([
-            'status' => Payroll::STATUS_FINALIZED,
-            'processed_at' => now(),
-        ]);
+        $bounds = Payroll::monthBounds((string) $payroll->month);
+        $monthEnd = $bounds ? $bounds[1]->format('Y-m-d') : Clock::now()->endOfMonth()->format('Y-m-d');
 
-        return $payroll;
+        DB::transaction(function () use ($payroll, $monthEnd): void {
+            $lock = Payroll::query()->whereKey($payroll->id)->lockForUpdate()->firstOrFail();
+            if (! $lock->isDraft()) {
+                throw new HrException('Only a draft payroll can be finalized — this one is '.strtolower($lock->statusLabel()).'.');
+            }
+
+            // Phase 21 — refresh each line's commission from the ledger, then lock the rows.
+            $lock->load('items.employee');
+            foreach ($lock->items as $item) {
+                $item->commission = $this->commission->pendingForPayroll((int) $item->employee_id, $monthEnd);
+                $this->applyTotals($item);
+                $item->save();
+            }
+            $this->commission->linkForPayroll($lock, $monthEnd);
+
+            $lock->update([
+                'status' => Payroll::STATUS_FINALIZED,
+                'processed_at' => now(),
+            ]);
+        });
+
+        return $payroll->refresh();
     }
 
     /**
@@ -231,6 +265,7 @@ class PayrollService
                     throw new HrException('This employee is already marked paid.');
                 }
                 $item->update(['paid_at' => now(), 'payment_method' => $method]);
+                $this->commission->settleItem($lock, $item);
             } else {
                 $unpaid = $lock->items()->whereNull('paid_at')->get();
                 if ($unpaid->isEmpty()) {
@@ -238,6 +273,7 @@ class PayrollService
                 }
                 foreach ($unpaid as $item) {
                     $item->update(['paid_at' => now(), 'payment_method' => $method]);
+                    $this->commission->settleItem($lock, $item);
                 }
             }
 
@@ -278,6 +314,8 @@ class PayrollService
         if (! $payroll->isDraft()) {
             throw new HrException('Only a draft payroll can be deleted — this one is '.strtolower($payroll->statusLabel()).'.');
         }
+        // Release any commission rows linked to this draft before removing it.
+        $this->commission->releasePayroll($payroll);
         $payroll->delete();
     }
 
@@ -295,16 +333,17 @@ class PayrollService
             'absent' => round((float) $items->sum('absent_deduction'), 2),
             'bonus' => round((float) $items->sum('bonus'), 2),
             'overtime' => round((float) $items->sum('overtime'), 2),
+            'commission' => round((float) $items->sum('commission'), 2),
             'adjustment' => round((float) $items->sum('adjustment'), 2),
             'gross' => round((float) $items->sum('gross'), 2),
             'net' => round((float) $items->sum('net_pay'), 2),
         ];
     }
 
-    /** gross = basic + allowance + bonus + overtime; net = gross − absent − deduction + adjustment */
+    /** gross = basic + allowance + bonus + overtime + commission; net = gross − absent − deduction + adjustment */
     private function applyTotals(PayrollItem $item): void
     {
-        $gross = round((float) $item->basic + (float) $item->total_allowance + (float) $item->bonus + (float) $item->overtime, 2);
+        $gross = round((float) $item->basic + (float) $item->total_allowance + (float) $item->bonus + (float) $item->overtime + (float) $item->commission, 2);
         $item->gross = $gross;
         $item->net_pay = round($gross - (float) $item->absent_deduction - (float) $item->total_deduction + (float) $item->adjustment, 2);
     }

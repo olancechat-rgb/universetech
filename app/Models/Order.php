@@ -42,7 +42,7 @@ class Order extends Model
         'customer_name', 'customer_phone', 'customer_email',
         'ship_division', 'ship_city', 'ship_area', 'ship_address', 'ship_landmark', 'note',
         'placed_at', 'placed_by', 'ip_address',
-        'channel', 'warehouse_id', 'pos_shift_id', 'created_by',
+        'channel', 'warehouse_id', 'pos_shift_id', 'created_by', 'sold_by_employee_id',
     ];
 
     protected function casts(): array
@@ -110,6 +110,17 @@ class Order extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Sales staff credited with a POS sale (Phase 21 commission engine). */
+    public function soldByEmployee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'sold_by_employee_id');
+    }
+
+    public function commissionEntries(): HasMany
+    {
+        return $this->hasMany(CommissionEntry::class);
     }
 
     public function posReturns(): HasMany

@@ -27,7 +27,8 @@ use Illuminate\Support\Facades\Schema;
  *   Expenses              → expense-account lines of vouchers tagged branch_id (void reversals cancel out).
  *                           The COGS account is left out — auto order_sale vouchers debit COGS (vendor share),
  *                           while COGS here is the cost snapshot above (never double-counted).
- *   Staff Commission      → 0 until the commission engine lands (Phase 21)
+ *   Staff Commission      → net staff sales commission ledger rows of the branch for the period (Phase 21):
+ *                           earned POS rows minus the clawback rows of POS returns, by entry_date
  *   Branch Profit         → Net Sales − COGS − Branch Expenses − Staff Commission
  */
 class BranchReportService
@@ -152,13 +153,22 @@ class BranchReportService
             }
         }
 
+        // Staff sales commission (Phase 21) — net ledger rows of the branch for the period
+        // (earned rows minus POS-return clawback rows), attributed by entry_date (local day).
+        foreach (DB::table('commission_entries')->whereIn('warehouse_id', $ids)->whereBetween('entry_date', [$from, $to])
+            ->selectRaw('warehouse_id, COALESCE(SUM(commission_amount), 0) as amt')->groupBy('warehouse_id')->get() as $r) {
+            if (isset($rows[$r->warehouse_id])) {
+                $rows[$r->warehouse_id]['commission'] = round((float) $r->amt, 2);
+            }
+        }
+
         $totals = $this->blankMetrics();
         foreach ($rows as &$m) {
             $m['total_sales'] = round($m['pos_sales'] + $m['online_sales'], 2);
             $m['net_sales'] = round($m['total_sales'] - $m['returns'], 2);
             $m['cogs'] = round($m['cogs'], 2);
             $m['gross_profit'] = round($m['net_sales'] - $m['cogs'], 2);
-            $m['commission'] = 0.0; // Phase 21 — staff commission engine
+            $m['commission'] = round($m['commission'], 2); // Phase 21 — staff sales commission engine
             $m['profit'] = round($m['gross_profit'] - $m['expenses'] - $m['commission'], 2);
             $m['margin'] = $m['net_sales'] > 0.004 ? round($m['profit'] / $m['net_sales'] * 100, 1) : 0.0;
 

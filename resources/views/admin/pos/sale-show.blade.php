@@ -21,6 +21,7 @@
         {{ \App\Support\Clock::display($order->placed_at ?? $order->created_at, 'd F Y, h:i A') }}
         · cashier <b>{{ $order->creator?->name ?? '—' }}</b>
         · warehouse <b>{{ $order->warehouse?->name ?? '—' }}</b>
+        @if ($order->soldByEmployee) · sold by <b>{{ $order->soldByEmployee->name }}</b>@endif
         @if ($order->posShift) · shift <a href="{{ route('admin.pos.shifts.show', $order->posShift->id) }}">{{ $order->posShift->shift_no }}</a>@endif
       </p>
     </div>
@@ -117,12 +118,43 @@
           <li><span class="k">Phone</span><span class="v">{{ (string) $order->customer_phone !== '' ? $order->customer_phone : '—' }}</span></li>
           <li><span class="k">Email</span><span class="v">{{ $order->customer_email ?: '—' }}</span></li>
           <li><span class="k">Linked account</span><span class="v">{{ $order->user_id ? '#'.$order->user_id : 'Walk-in (no account)' }}</span></li>
+          <li><span class="k">Sold by</span><span class="v">{{ $order->soldByEmployee?->name ?? '—' }}@if ($order->soldByEmployee) <span class="pos-sub">{{ $order->soldByEmployee->employee_code }}</span>@endif</span></li>
           <li><span class="k">Note</span><span class="v">{{ $order->note ?: '—' }}</span></li>
           <li><span class="k">Sale type</span><span class="v">Store Pickup · Counter Sale</span></li>
         </ul>
       </div>
     </section>
   </div>
+
+  @if ($order->commissionEntries->isNotEmpty())
+    <section class="db-panel">
+      <div class="db-panel-head">
+        <h2>Staff Commission</h2>
+        <span class="pill muted">{{ $order->commissionEntries->count() }} {{ \Illuminate\Support\Str::plural('entry', $order->commissionEntries->count()) }}</span>
+      </div>
+      <div class="db-table-wrap">
+        <table class="db-table">
+          <thead>
+            <tr><th>Date</th><th>Staff</th><th>Product</th><th class="num">Qty</th><th class="num">Sale value</th><th>Rule</th><th class="num">Commission</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @foreach ($order->commissionEntries->sortBy('id') as $ce)
+              <tr>
+                <td style="white-space:nowrap;">{{ $ce->entry_date?->format('d M Y') }}</td>
+                <td>{{ $ce->employee?->name ?? '—' }}</td>
+                <td>{{ $ce->product?->name ?? 'Product #'.$ce->product_id }}</td>
+                <td class="num">{{ $ce->qty > 0 ? '+' : '' }}{{ $ce->qty }}</td>
+                <td class="num">{{ \App\Support\Money::format($ce->sale_amount) }}</td>
+                <td>{{ $ce->rateLabel() }}@if ($ce->rule)<div class="pos-sub">{{ $ce->rule->name }}</div>@endif</td>
+                <td class="num"><b>{{ \App\Support\Money::format($ce->commission_amount) }}</b></td>
+                <td><span class="pill {{ $ce->pillClass() }}">{{ $ce->statusLabel() }}</span></td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </section>
+  @endif
 
   <section class="db-panel">
     <div class="db-panel-head">
