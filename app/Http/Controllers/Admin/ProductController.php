@@ -7,6 +7,9 @@ use App\Models\Attribute;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Warehouse;
+use App\Models\WarehouseStock;
+use App\Services\Inventory\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,7 +20,7 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $query = Product::query()->with(['brand', 'category', 'coverImage'])
-            ->withSum(['vendorStocks as network_stock' => fn ($q) => $q->where('is_active', true)], 'quantity');
+            ->withSum(['warehouseStocks as network_stock' => fn ($q) => $q->whereNull('variant_id')->whereHas('warehouse', fn ($w) => $w->where('is_active', true))], 'quantity');
 
         $search = trim((string) $request->query('q'));
         if ($search !== '') {
@@ -41,35 +44,78 @@ class ProductController extends Controller
 
     public function create(): View
     {
+        $warehouses = Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get();
+
         return view('admin.product-form', [
             'product' => new Product(['warranty_months' => 12, 'is_active' => true]),
             'brands' => Brand::query()->orderBy('name')->get(),
             'categories' => Category::query()->whereNull('parent_id')->orderBy('name')->get(),
             'attributes' => Attribute::query()->active()->with('values')->orderBy('position')->get(),
+            'warehouses' => $warehouses,
+            'defaultWarehouseId' => ($warehouses->firstWhere('is_default', true) ?? $warehouses->first())?->id,
         ]);
     }
 
     public function edit(Product $product): View
     {
+        $stockRows = WarehouseStock::query()->with('warehouse')
+            ->where('product_id', $product->id)->whereNull('variant_id')->get()
+            ->sortBy(fn (WarehouseStock $row) => sprintf('%d-%05d', $row->warehouse?->is_default ? 0 : 1, (int) $row->warehouse_id))
+            ->values();
+
         return view('admin.product-form', [
             'product' => $product->load('attributeValues', 'images'),
             'brands' => Brand::query()->orderBy('name')->get(),
             'categories' => Category::query()->whereNull('parent_id')->orderBy('name')->get(),
             'attributes' => Attribute::query()->active()->with('values')->orderBy('position')->get(),
             'assignedValueIds' => $product->attributeValues->pluck('id')->all(),
+            'stockRows' => $stockRows,
+            'stockTotal' => (int) $stockRows->sum('quantity'),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validated($request);
+        $opening = $request->validate([
+            'opening_stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'stock_warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
+            'opening_unit_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+        ]);
         $validated['slug'] = $this->uniqueSlug($validated['name']);
 
         $product = Product::query()->create($validated);
         $this->syncAttributes($product, $request);
 
+        // Optional opening stock typed on the Add Product form → an "Opening" stock adjustment.
+        $stockNote = '';
+        $qty = (int) ($opening['opening_stock'] ?? 0);
+        if ($qty > 0) {
+            $warehouse = Warehouse::query()->where('is_active', true)->find((int) ($opening['stock_warehouse_id'] ?? 0))
+                ?? Warehouse::defaultWarehouse();
+            if ($warehouse) {
+                try {
+                    app(InventoryService::class)->createAdjustment(
+                        $warehouse,
+                        'opening',
+                        'Opening stock — '.Str::limit($product->name, 100, ''),
+                        'Added while creating the product from the Add Product form.',
+                        [[
+                            'product_id' => $product->id,
+                            'quantity_change' => $qty,
+                            'unit_cost' => $opening['opening_unit_cost'] ?? null,
+                        ]],
+                        (int) auth('admin')->id()
+                    );
+                    $stockNote = ' with '.$qty.' opening stock at '.$warehouse->name;
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Opening stock failed for product '.$product->id.': '.$e->getMessage());
+                }
+            }
+        }
+
         return redirect()->route('admin.products.edit', $product)
-            ->with('success', $product->name.' created — now stock it at hubs from their vendor consoles.');
+            ->with('success', $product->name.' created'.$stockNote.($stockNote === '' ? ' — add stock from Inventory → Stock Adjustments whenever you are ready.' : '.'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse

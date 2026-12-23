@@ -167,7 +167,7 @@
     var stock = parseInt(p.stock, 10) || 0;
     var row = findCart(p.id);
     if (!boot.allowNegative && stock <= 0) {
-      toast('“' + p.name + '” is out of stock at this warehouse.', 'error');
+      toast('“' + p.name + '” is out of stock.', 'error');
       return;
     }
     if (row) {

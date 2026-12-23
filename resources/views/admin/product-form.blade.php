@@ -20,7 +20,7 @@
   <div class="db-page-head">
     <div>
       <h1>{{ $product->exists ? 'Edit Product' : 'New Product' }}</h1>
-      <p>@if ($product->exists){{ $product->name }} · network stock {{ (int) ($product->network_stock ?? 0) }} pcs — stock is managed by hubs @else Add a product to the central catalog @endif</p>
+      <p>@if ($product->exists){{ $product->name }} · total stock {{ (int) ($stockTotal ?? 0) }} pcs across all warehouses @else Add a product to the central catalog @endif</p>
     </div>
     @if ($product->exists)<a class="btn btn-ghost btn-sm" href="{{ route('public.product.show', $product->slug) }}" target="_blank">View on site ↗</a>@endif
   </div>
@@ -50,22 +50,31 @@
 
         @if ($product->exists)
           <section class="db-panel">
-            <div class="db-panel-head"><h2>Hub Stock (read-only)</h2></div>
+            <div class="db-panel-head"><h2>Stock by warehouse (read-only)</h2></div>
             <div class="db-table-wrap">
               <table class="db-table">
-                <thead><tr><th>Hub</th><th class="num">Qty</th><th>Unit cost</th></tr></thead>
+                <thead><tr><th>Warehouse</th><th class="num">Qty</th><th class="num">Avg cost</th></tr></thead>
                 <tbody>
-                  @forelse ($product->vendorStocks()->with('vendor')->get() as $row)
+                  @forelse (($stockRows ?? collect()) as $row)
                     <tr>
-                      <td>{{ $row->vendor?->shop_name }}</td>
-                      <td class="num"><b>{{ $row->quantity }}</b></td>
-                      <td class="num">{{ \App\Support\ProductCard::money($row->unit_cost ?? 0) }}</td>
+                      <td>{{ $row->warehouse?->name }} @if ($row->warehouse?->type === 'hub')<span class="pill info">Hub</span>@endif</td>
+                      <td class="num"><b>{{ (int) $row->quantity }}</b></td>
+                      <td class="num">{{ \App\Support\ProductCard::money($row->avg_cost ?? 0) }}</td>
                     </tr>
                   @empty
-                    <tr><td colspan="3" style="text-align:center;padding:18px;color:#69707c;">No hub stocks this product yet.</td></tr>
+                    <tr><td colspan="3" style="text-align:center;padding:18px;color:#69707c;">No stock yet for this product.</td></tr>
                   @endforelse
                 </tbody>
+                @if (($stockRows ?? collect())->isNotEmpty())
+                  <tfoot><tr><th>Total</th><th class="num">{{ (int) ($stockTotal ?? 0) }}</th><th></th></tr></tfoot>
+                @endif
               </table>
+            </div>
+            <div class="db-panel-body" style="padding-top:12px;font-size:12.5px;color:#69707c;">
+              Stock is added through Inventory —
+              <a href="{{ route('admin.inventory.adjustments.create', ['warehouse' => ($defaultStockWh ?? \App\Models\Warehouse::defaultWarehouse()?->id), 'product' => $product->id]) }}">Stock Adjustment</a>
+              or <a href="{{ route('admin.inventory.transfers.create', ['from' => ($defaultStockWh ?? \App\Models\Warehouse::defaultWarehouse()?->id), 'product' => $product->id]) }}">Stock Transfer</a>.
+              POS sells this stock from any warehouse.
             </div>
           </section>
         @endif
@@ -109,6 +118,24 @@
             <button class="btn btn-orange" type="submit">{{ $product->exists ? 'Save Changes' : 'Create Product' }}</button>
           </div>
         </section>
+
+        @unless ($product->exists)
+          <section class="db-panel">
+            <div class="db-panel-head"><h2>Opening Stock (optional)</h2></div>
+            <div class="db-panel-body form-grid">
+              <label class="full">Warehouse
+                <select class="select" name="stock_warehouse_id" style="margin-top:4px;">
+                  @foreach (($warehouses ?? []) as $wh)
+                    <option value="{{ $wh->id }}" {{ (int) old('stock_warehouse_id', $defaultWarehouseId ?? 0) === (int) $wh->id ? 'selected' : '' }}>{{ $wh->name }}{{ $wh->type === 'hub' ? ' (hub)' : '' }}{{ $wh->is_default ? ' — default' : '' }}</option>
+                  @endforeach
+                </select>
+              </label>
+              <label>Quantity<input class="input" type="number" name="opening_stock" min="0" max="1000000" step="1" value="{{ old('opening_stock') }}" placeholder="0" style="margin-top:4px;"></label>
+              <label>Unit cost ({{ \App\Support\Money::symbol() }})<input class="input" type="number" name="opening_unit_cost" min="0" step="0.01" value="{{ old('opening_unit_cost') }}" placeholder="optional" style="margin-top:4px;"></label>
+              <p class="full" style="margin:0;font-size:12px;color:#8a919d;">Starting stock for this new product — saved as an “Opening” stock adjustment so it shows in POS and on the storefront right away. Leave quantity 0 to add stock later.</p>
+            </div>
+          </section>
+        @endunless
 
         @if ($attributes->isNotEmpty())
           <section class="db-panel">

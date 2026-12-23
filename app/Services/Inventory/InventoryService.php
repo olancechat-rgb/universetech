@@ -148,6 +148,73 @@ class InventoryService
         return ['warehouse' => $warehouse, 'hub' => $hub, 'total' => $warehouse + $hub];
     }
 
+    /* ------------------------------------------------------------------ POS stock availability */
+
+    /**
+     * POS sellable stock — total quantity per product across every active warehouse
+     * (company warehouses + vendor hubs). Keyed by product id.
+     *
+     * @param  array<int, int|string>  $productIds
+     * @return array<int, int>
+     */
+    public function posStockTotals(array $productIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $productIds)));
+        if ($ids === []) {
+            return [];
+        }
+
+        return WarehouseStock::query()
+            ->join('warehouses', 'warehouses.id', '=', 'warehouse_stock.warehouse_id')
+            ->where('warehouses.is_active', true)
+            ->whereNull('warehouse_stock.variant_id')
+            ->whereIn('warehouse_stock.product_id', $ids)
+            ->groupBy('warehouse_stock.product_id')
+            ->selectRaw('warehouse_stock.product_id as pid, SUM(warehouse_stock.quantity) as qty')
+            ->pluck('qty', 'pid')
+            ->map(fn ($qty) => (int) $qty)
+            ->all();
+    }
+
+    /**
+     * Where a POS sale draws stock from, in order: the shift warehouse first, then other active
+     * company warehouses, then active vendor hubs (fullest hub first). Only rows with stock > 0.
+     *
+     * @return array<int, array{warehouse: Warehouse, quantity: int, avg_cost: ?float}>
+     */
+    public function posStockSources(int $productId, int $primaryWarehouseId): array
+    {
+        $rows = WarehouseStock::query()
+            ->with('warehouse')
+            ->where('product_id', $productId)
+            ->whereNull('variant_id')
+            ->where('quantity', '>', 0)
+            ->whereHas('warehouse', fn ($w) => $w->where('is_active', true))
+            ->get()
+            ->filter(fn (WarehouseStock $row) => $row->warehouse !== null);
+
+        $rank = function (WarehouseStock $row) use ($primaryWarehouseId): array {
+            $warehouse = $row->warehouse;
+            if ((int) $warehouse->id === $primaryWarehouseId) {
+                return [0, 0, (int) $warehouse->id];
+            }
+            if ($warehouse->type !== 'hub') {
+                return [1, 0, (int) $warehouse->id];
+            }
+
+            return [2, -(int) $row->quantity, (int) $warehouse->id];
+        };
+
+        return $rows->sort(fn (WarehouseStock $a, WarehouseStock $b) => $rank($a) <=> $rank($b))
+            ->map(fn (WarehouseStock $row) => [
+                'warehouse' => $row->warehouse,
+                'quantity' => (int) $row->quantity,
+                'avg_cost' => $row->avg_cost !== null ? (float) $row->avg_cost : null,
+            ])
+            ->values()
+            ->all();
+    }
+
     /* ------------------------------------------------------------------ purchase orders */
 
     /**

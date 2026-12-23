@@ -3,6 +3,7 @@
 namespace App\Services\Pos;
 
 use App\Models\Employee;
+use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
@@ -235,26 +236,13 @@ class PosSaleService
                 throw new PosException('The shift warehouse no longer exists.');
             }
 
-            // Stock pre-check before any write (clear, product-named message) + cost snapshot rows
-            // (avg_cost at the moment of the sale — Phase 19 COGS snapshot).
-            $stockRows = [];
+            // Stock plan before any write (clear, product-named message) + cost snapshot rows
+            // (weighted average cost of the sources drawn — Phase 19 COGS snapshot).
+            // POS sells from the whole network: the shift warehouse first, then other company
+            // warehouses, then vendor hubs (InventoryService::posStockSources()).
+            $plans = [];
             foreach ($rows as $r) {
-                $ws = WarehouseStock::query()
-                    ->where('warehouse_id', $warehouse->id)
-                    ->where('product_id', $r['product']->id)
-                    ->whereNull('variant_id')
-                    ->first(['id', 'quantity', 'avg_cost']);
-                $stockRows[$r['product']->id] = $ws;
-
-                if (! $negativeAllowed) {
-                    $stock = (int) ($ws->quantity ?? 0);
-                    if ($stock < $r['qty']) {
-                        throw new PosException(sprintf(
-                            'Not enough stock of %s at %s — available %d, needed %d.',
-                            Str::limit($r['product']->name, 60), $warehouse->name, $stock, $r['qty']
-                        ));
-                    }
-                }
+                $plans[$r['product']->id] = $this->stockPlan($r['product'], (int) $r['qty'], $warehouse, $negativeAllowed);
             }
 
             // ---- Order ----
@@ -294,8 +282,8 @@ class PosSaleService
             $commissionLines = [];
             foreach ($rows as $r) {
                 $product = $r['product'];
-                $avgCost = $stockRows[$product->id]?->avg_cost;
-                $unitCost = $avgCost !== null ? round((float) $avgCost, 2) : null;
+                $plan = $plans[$product->id];
+                $unitCost = $plan['unit_cost'];
 
                 $item = OrderItem::query()->create([
                     'order_id' => $order->id,
@@ -316,13 +304,17 @@ class PosSaleService
                 $costTotal += $r['qty'] * (float) ($unitCost ?? 0);
                 $commissionLines[] = ['item' => $item, 'product' => $product, 'qty' => $r['qty'], 'line_total' => $r['line_total']];
 
-                $this->inventory->decrease($warehouse, $product->id, $r['qty'], 'sale_pos', [
-                    'reference_type' => 'order',
-                    'reference_id' => $order->id,
-                    'note' => 'POS sale '.$order->order_no.' — shift '.$lock->shift_no,
-                    'user_id' => $cashier->id,
-                    'allow_negative' => $negativeAllowed,
-                ]);
+                // Stock out — one ledger row per source warehouse (a hub row mirrors into the
+                // vendor stock + vendor_stock_movements automatically inside apply()).
+                foreach ($plan['takes'] as $take) {
+                    $this->inventory->decrease($take['warehouse'], $product->id, $take['qty'], 'sale_pos', [
+                        'reference_type' => 'order',
+                        'reference_id' => $order->id,
+                        'note' => 'POS sale '.$order->order_no.' — shift '.$lock->shift_no,
+                        'user_id' => $cashier->id,
+                        'allow_negative' => $negativeAllowed,
+                    ]);
+                }
             }
 
             // COGS snapshot (Phase 19) — qty × moving-average cost at the time of the sale.
@@ -447,6 +439,25 @@ class PosSaleService
             $shift = PosShift::query()->where('user_id', $actorId)->where('status', PosShift::STATUS_OPEN)->lockForUpdate()->first();
             $warehouse = $lock->warehouse_id ? Warehouse::query()->find($lock->warehouse_id) : null;
 
+            // Warehouses the sale actually drew from — a POS sale can pull stock from hubs too.
+            $takenByProduct = InventoryMovement::query()
+                ->where('type', 'sale_pos')
+                ->where('reference_type', 'order')
+                ->where('reference_id', $lock->id)
+                ->whereIn('product_id', array_map(fn (array $r) => (int) $r['item']->product_id, $rows))
+                ->orderBy('id')
+                ->get(['warehouse_id', 'product_id', 'quantity_change'])
+                ->groupBy('product_id');
+
+            // Stock already put back by earlier returns on this sale, per "product|warehouse".
+            $restocked = InventoryMovement::query()
+                ->where('type', 'return_in')
+                ->where('reference_type', 'pos_return')
+                ->whereIn('reference_id', PosReturn::query()->where('order_id', $lock->id)->select('id'))
+                ->get(['warehouse_id', 'product_id', 'quantity_change'])
+                ->groupBy(fn ($m) => $m->product_id.'|'.$m->warehouse_id)
+                ->map(fn ($group) => (int) $group->sum('quantity_change'));
+
             $return = PosReturn::query()->create([
                 'return_no' => $this->nextNumber('PR', PosReturn::class, 'return_no'),
                 'order_id' => $lock->id,
@@ -469,9 +480,32 @@ class PosSaleService
                     'refund_amount' => $r['refund'],
                 ]);
 
-                // Back into the warehouse the sale came from.
-                if ($warehouse) {
-                    $this->inventory->increase($warehouse, (int) $r['item']->product_id, $r['qty'], 'return_in', [
+                // Back into the warehouse(s) the sale came from (legacy rows: the order's warehouse).
+                $left = (int) $r['qty'];
+                $productId = (int) $r['item']->product_id;
+                foreach (($takenByProduct->get($productId) ?? collect()) as $move) {
+                    if ($left <= 0) {
+                        break;
+                    }
+                    $cap = abs((int) $move->quantity_change) - (int) ($restocked[$productId.'|'.$move->warehouse_id] ?? 0);
+                    if ($cap <= 0) {
+                        continue;
+                    }
+                    $sourceWarehouse = Warehouse::query()->find($move->warehouse_id);
+                    if (! $sourceWarehouse) {
+                        continue;
+                    }
+                    $putBack = min($left, $cap);
+                    $this->inventory->increase($sourceWarehouse, $productId, $putBack, 'return_in', [
+                        'reference_type' => 'pos_return',
+                        'reference_id' => $return->id,
+                        'note' => 'POS return '.$return->return_no.' — order '.$lock->order_no,
+                        'user_id' => $actorId,
+                    ]);
+                    $left -= $putBack;
+                }
+                if ($left > 0 && $warehouse) {
+                    $this->inventory->increase($warehouse, $productId, $left, 'return_in', [
                         'reference_type' => 'pos_return',
                         'reference_id' => $return->id,
                         'note' => 'POS return '.$return->return_no.' — order '.$lock->order_no,
@@ -536,6 +570,65 @@ class PosSaleService
     }
 
     /* ------------------------------------------------------------------ helpers */
+
+    /**
+     * Work out which warehouses a POS sale line is drawn from + its weighted-average unit cost.
+     * Normal mode: shift warehouse → other company warehouses → vendor hubs (never negative).
+     * Negative-allowed mode: everything comes off the shift warehouse (may go negative), as before.
+     *
+     * @return array{takes: array<int, array{warehouse: Warehouse, qty: int}>, unit_cost: ?float}
+     *
+     * @throws PosException when the network does not hold enough stock
+     */
+    private function stockPlan(Product $product, int $qty, Warehouse $shiftWarehouse, bool $negativeAllowed): array
+    {
+        if ($negativeAllowed) {
+            $row = WarehouseStock::query()
+                ->where('warehouse_id', $shiftWarehouse->id)
+                ->where('product_id', $product->id)
+                ->whereNull('variant_id')
+                ->first(['avg_cost']);
+
+            return [
+                'takes' => [['warehouse' => $shiftWarehouse, 'qty' => $qty]],
+                'unit_cost' => $row && $row->avg_cost !== null ? round((float) $row->avg_cost, 2) : null,
+            ];
+        }
+
+        $sources = $this->inventory->posStockSources((int) $product->id, (int) $shiftWarehouse->id);
+        $available = array_sum(array_column($sources, 'quantity'));
+        if ($available < $qty) {
+            throw new PosException(sprintf(
+                'Not enough stock of %s — available %d, needed %d.',
+                Str::limit($product->name, 60), max(0, $available), $qty
+            ));
+        }
+
+        $takes = [];
+        $remaining = $qty;
+        $costSum = 0.0;
+        $costQty = 0;
+        foreach ($sources as $source) {
+            if ($remaining <= 0) {
+                break;
+            }
+            $take = min($remaining, (int) $source['quantity']);
+            if ($take <= 0) {
+                continue;
+            }
+            $takes[] = ['warehouse' => $source['warehouse'], 'qty' => $take];
+            if ($source['avg_cost'] !== null) {
+                $costSum += $take * (float) $source['avg_cost'];
+                $costQty += $take;
+            }
+            $remaining -= $take;
+        }
+
+        return [
+            'takes' => $takes,
+            'unit_cost' => $costQty > 0 ? round($costSum / $costQty, 2) : null,
+        ];
+    }
 
     /**
      * Resolve the "Sold by" sales staff employee for a POS sale.

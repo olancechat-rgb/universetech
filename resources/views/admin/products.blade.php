@@ -5,7 +5,7 @@
   <div class="db-page-head">
     <div>
       <h1>Products</h1>
-      <p>Central catalog — prices and info controlled here, stock lives with hubs</p>
+      <p>Central catalog — prices and info controlled here, total stock counts every warehouse &amp; hub</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="btn btn-sm" href="{{ route('admin.categories') }}">Categories</a>
@@ -24,7 +24,7 @@
 
     <div class="db-table-wrap">
       <table class="db-table">
-        <thead><tr><th>Product</th><th>Category</th><th>Brand</th><th class="num">Price</th><th class="num">Network stock</th><th>Flags</th><th></th></tr></thead>
+        <thead><tr><th>Product</th><th>Category</th><th>Brand</th><th class="num">Price</th><th class="num">Total stock</th><th>Flags</th><th></th></tr></thead>
         <tbody>
           @forelse ($products as $product)
             <tr>

@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Models\WarehouseStock;
 use App\Services\Inventory\InventoryException;
+use App\Services\Inventory\InventoryService;
 use App\Services\Pos\PosException;
 use App\Services\Pos\PosSaleService;
 use App\Support\Clock;
@@ -366,7 +367,9 @@ class PosController extends Controller
     /* ------------------------------------------------------------------ catalogue rows */
 
     /**
-     * Products for the POS grid / search: active products with stock at the shift warehouse.
+     * Products for the POS grid / search: active products with their sellable stock —
+     * the total across every active warehouse (the shift warehouse first, then other
+     * company warehouses, then vendor hubs — the same order PosSaleService draws stock).
      * Exact barcode (scanner) or SKU (UT-00036 / 36) match is listed first and flagged in exact_id.
      *
      * @return array{rows: array<int, array<string, mixed>>, exact_id: ?int}
@@ -413,14 +416,10 @@ class PosController extends Controller
             ->limit(300)
             ->get();
 
-        $stock = WarehouseStock::query()
-            ->where('warehouse_id', $warehouseId)
-            ->whereNull('variant_id')
-            ->whereIn('product_id', $products->pluck('id'))
-            ->pluck('quantity', 'product_id');
+        $stock = app(InventoryService::class)->posStockTotals($products->pluck('id')->all());
 
         $rows = $products->map(function (Product $p) use ($stock): array {
-            $qty = (int) ($stock[$p->id] ?? 0);
+            $qty = max(0, (int) ($stock[$p->id] ?? 0));
 
             return [
                 'id' => $p->id,
