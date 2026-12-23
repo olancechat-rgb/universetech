@@ -87,11 +87,15 @@ Uploaded files (product images, banners, vendor documents) live in `httpdocs/sto
 
 ### Cron
 
-A Plesk cron task for the Laravel scheduler is recommended:
+The Laravel scheduler runs every minute through a cron task for the subscription user:
 
 ```
-* * * * * /opt/plesk/php/8.4/bin/php /var/www/vhosts/universetech.com.bd/httpdocs/artisan schedule:run >> /dev/null 2>&1
+* * * * * /usr/sbin/runuser -u universetech.com.bd_0zcth1urvbj -- /bin/bash -c 'cd /var/www/vhosts/universetech.com.bd/httpdocs && /opt/plesk/php/8.4/bin/php artisan schedule:run >> /dev/null 2>&1'
 ```
+
+Outgoing mail is sent synchronously over SMTP (no queue worker needed).
+
+See [`DEPLOY.md`](DEPLOY.md) for the full server runbook (permissions, database backup, mail, SSL, admin access).
 
 ## Repository layout
 

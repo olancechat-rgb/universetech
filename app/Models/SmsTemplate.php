@@ -43,8 +43,15 @@ class SmsTemplate extends Model
     /** Render the body with {placeholder} → value (missing values become an empty string). */
     public function render(array $vars): string
     {
+        // global tokens available to every template (callers can override them)
+        $globals = [
+            'brand' => (string) (Setting::get('site_name') ?: config('app.name', 'Universe Tech')),
+            'hotline' => (string) (Setting::get('hotline') ?: ''),
+            'url' => url('/'),
+        ];
+
         $replace = [];
-        foreach ($vars as $key => $value) {
+        foreach ($vars + $globals as $key => $value) {
             $replace['{'.$key.'}'] = (string) ($value ?? '');
         }
 

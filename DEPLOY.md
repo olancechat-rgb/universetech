@@ -1,83 +1,186 @@
-# Universe Tech — Deployment Guide (Phase 8)
+# Universe Tech — Deployment Guide (Plesk + GitHub)
 
-Target pattern: shared cPanel + SSH (same style as previous projects). The app is
-plain PHP + MySQL — no queues, no cron jobs, no scheduled tasks required.
+Production site: **<https://universetech.com.bd>**
 
-## 1. What goes up
+The live site runs on a Plesk Obsidian server (AlmaLinux 10, PHP 8.4 FPM, MariaDB 10.11)
+and is deployed from this GitHub repository (`main` branch).
 
-| Item | How |
-|---|---|
-| Code (repo, incl. `public/css js assets`) | `git clone` / `git pull` on the server |
-| `vendor/` (gitignored!) | Upload once as zip and extract on the server (no composer on cPanel); re-upload after any `composer update` |
-| `.env` | Created ON the server from `.env.example` — never committed |
-| Assets | Already committed (`public/css`, `public/js`, `public/assets`) |
+## 1. How the deployment works
 
-## 2. Server setup (once)
+```
+Developer / GitHub  ──push──▶  github.com/olancechat-rgb/universetech (main)
+                                          │
+                                          ▼
+Plesk server  ──  bash /var/www/vhosts/universetech.com.bd/deploy.sh
+                  ├─ git pull --ff-only origin main
+                  ├─ composer install --no-dev --optimize-autoloader
+                  ├─ php artisan migrate --force
+                  ├─ php artisan storage:link   (first time only)
+                  └─ php artisan optimize       (config + events + routes + views cache)
+```
 
-1. cPanel → MySQL: create database + user (e.g. `user_laraveltech`), grant ALL.
-2. cPanel → Email: create mailbox e.g. `no-reply@<domain>` (for order/contact mail).
-3. Upload code so the app root sits at the domain's docroot, with this root
-   `.htaccess` (Laravel → public/):
+Every change goes through GitHub — the server only ever pulls from `main`.
+No files are edited directly on the server (except `.env`, uploads and `storage/`).
 
-   ```apache
-   <IfModule mod_rewrite.c>
-       RewriteEngine On
-       RewriteRule ^(.*)$ public/$1 [L]
-   </IfModule>
-   ```
+## 2. Publish a change (day-to-day workflow)
 
-4. `cd <app root>` and create `.env` from `.env.example`:
-   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domain>`
-   - DB credentials from step 1
-   - `MAIL_*` from step 2 (port 465, scheme smtp)
-   - `SESSION_ENCRYPT=true`
-   - `APP_KEY`: run `php artisan key:generate` on the server (or copy the local
-     key if the local dev DB is migrated to prod — see step 5).
-5. Import the local database once (seeded demo data included):
+**On GitHub (or your computer):**
 
-   ```powershell
-   # local
-   C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysqldump.exe -u root -h 127.0.0.1 laraveltech > laraveltech.sql
-   ```
+```bash
+git add -A
+git commit -m "Describe the change"
+git push origin main
+```
 
-   then import via cPanel phpMyAdmin. **Same APP_KEY must be used locally and on
-   the server** if you import the dump (encrypted 2FA secrets + session data
-   depend on it).
+**On the server (SSH as `root`):**
 
-6. PHP version: 8.4 (ea-php85 on cPanel). Extensions: pdo_mysql, mbstring,
-   openssl, tokenizer, xml, ctype, fileinfo (Laravel defaults).
+```bash
+bash /var/www/vhosts/universetech.com.bd/deploy.sh
+```
 
-## 3. Go-live checklist
+That's it — the script pulls, installs dependencies, migrates and rebuilds the caches.
+A copy of the script is versioned in the repo at [`deploy/deploy.sh`](../deploy/deploy.sh).
 
-- [ ] `https://<domain>/up` returns 200 (Laravel health route)
-- [ ] Home page renders; product/category/search pages work
-- [ ] Register → login → dashboard (customer)
-- [ ] Admin login `https://<domain>/admin/login` → **2FA enrollment screen
-      appears** — enroll with an authenticator app and SAVE the recovery codes
-      (break-glass: `php artisan security:two-factor <email> --off`)
-- [ ] Vendor login works for an approved hub
-- [ ] Place one COD test order end-to-end: cart → checkout → order number
-- [ ] Contact form → message lands in Admin → Messages
-- [ ] `.env` has `APP_DEBUG=false`; error pages show no stack traces
-- [ ] `robots.txt` reachable at `/robots.txt`
-- [ ] Caches: `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-      (run `php artisan optimize:clear` before and after any code pull)
+Useful checks after a deploy:
 
-## 4. After-deploy ops (optional but recommended)
+```bash
+cd /var/www/vhosts/universetech.com.bd/httpdocs
+/opt/plesk/php/8.4/bin/php artisan about          # env, debug, cached state
+tail -n 50 storage/logs/laravel-$(date +%F).log  # app log (daily files)
+```
 
-- cPanel cron: none required (no jobs/schedule). If mail sending matters,
-  verify with a password-reset email.
-- Backups: cPanel daily backup is enough to start; the DB is small.
-- When online payments (bKash/Nagad) get wired: Admin → Settings → payments
-  toggles + gateway credentials.
+## 3. Server layout
 
-## 5. Local → prod divergence notes
+| Path | Purpose |
+| --- | --- |
+| `/var/www/vhosts/universetech.com.bd/deploy.sh` | Deploy script (run as root, it switches to the subscription user) |
+| `/var/www/vhosts/universetech.com.bd/httpdocs` | Laravel application root (git clone of this repo) |
+| `…/httpdocs/public` | **Document root** (set in Plesk → Hosting Settings) |
+| `…/httpdocs/.env` | Production environment (not in git, `chmod 600`) |
+| `…/httpdocs/storage/app/public` | Public uploads (product images, banners) → `public/storage` symlink |
+| `…/httpdocs/storage/app/private` | Private files (vendor documents, payment screenshots) |
+| `…/httpdocs/storage/logs` | `laravel-YYYY-MM-DD.log` |
+| `/var/www/vhosts/universetech.com.bd/old.zip` | Old unrelated project archive kept as a backup (moved out of `httpdocs`) |
 
-- Local uses `php artisan serve` (port 8000); prod runs under Apache — the app
-  already works from a docroot via the root `.htaccess`.
-- `SESSION_DRIVER`/`CACHE_STORE`/`QUEUE_CONNECTION` are database-backed on both
-  ends (tables exist from the base Laravel migrations).
-- The 2FA setup screen shows the secret + `otpauth://` URI (manual key entry,
-  no QR image). Point the authenticator app at the same secret shown.
-- Filesystem: vendor documents are stored under `storage/app/private/vendor-docs`
-  (outside webroot, correct by default).
+Server facts: Plesk Obsidian 18.0.82, AlmaLinux 10.3, PHP 8.4.29 (`/opt/plesk/php/8.4/bin/php`),
+Composer 2.8 (`/usr/local/psa/var/modules/composer/composer.phar`), Git 2.52,
+MariaDB 10.11, `opcache` enabled with timestamp validation (code changes apply immediately).
+
+### Permissions (important)
+
+Apache/nginx need to traverse `httpdocs`; the subscription user owns the files:
+
+```bash
+chgrp psaserv /var/www/vhosts/universetech.com.bd /var/www/vhosts/universetech.com.bd/httpdocs
+chmod 710 /var/www/vhosts/universetech.com.bd
+chmod 750 /var/www/vhosts/universetech.com.bd/httpdocs
+```
+
+(`vhosts/<domain>` is `drwx--x--- owner:psaserv`, `httpdocs` is `drwxr-x--- owner:psaserv` —
+the same layout Plesk uses on the other vhosts. Without the `psaserv` group Apache returns 403.)
+
+## 4. Production environment (`.env`)
+
+```ini
+APP_NAME="Universe Tech"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://universetech.com.bd
+LOG_STACK=daily
+LOG_LEVEL=warning
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_DATABASE=admin_newapp
+DB_USERNAME=admin_newapp2
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+FILESYSTEM_DISK=local
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=mail.universetech.com.bd
+MAIL_PORT=465
+MAIL_USERNAME=admin@universetech.com.bd
+MAIL_FROM_ADDRESS="admin@universetech.com.bd"
+OTP_DEMO_MODE=false
+```
+
+Secrets (`APP_KEY`, `DB_PASSWORD`, `MAIL_PASSWORD`) live only in the server's `.env`.
+`OTP_DEMO_MODE=false` means login OTP codes are **emailed for real** (never shown on screen).
+
+Generate the key with `php artisan key:generate --force` as the subscription user
+(`runuser -u universetech.com.bd_0zcth1urvbj -- /opt/plesk/php/8.4/bin/php artisan key:generate --force`).
+
+## 5. Database
+
+* MariaDB database `admin_newapp`, user `admin_newapp2` (localhost + 127.0.0.1), `utf8mb4_unicode_ci`.
+* The live data was imported once from the local development database
+  (105 tables — products, settings, orders, accounts, permissions, …).
+* Schema changes ship as Laravel migrations; `deploy.sh` runs `php artisan migrate --force`.
+
+Backup / restore:
+
+```bash
+# backup
+mysqldump --single-transaction --routines --triggers admin_newapp | gzip > /root/backup-$(date +%F).sql.gz
+# restore
+gunzip -c /root/backup-YYYY-MM-DD.sql.gz | mysql --default-character-set=utf8mb4 admin_newapp
+```
+
+## 6. Mail (OTP, password reset, order emails)
+
+Real SMTP delivery is configured in **Admin → SMS & Mail → Mail Settings** (saved in the
+`settings` table, password encrypted with `APP_KEY`):
+
+| Setting | Value |
+| --- | --- |
+| Enable real SMTP | Yes |
+| Host / Port / Encryption | `mail.universetech.com.bd` / `465` / `SSL` |
+| Username | `admin@universetech.com.bd` |
+| From address | `admin@universetech.com.bd` |
+| From name | `Universe Tech` |
+
+The mailbox `admin@universetech.com.bd` was created in Plesk (mail service on the same server,
+SPF + DKIM + DMARC pass). Read it at <https://webmail.universetech.com.bd> (or any mail client
+using `mail.universetech.com.bd`, IMAP 993 / SMTP 465).
+
+Every outgoing message is logged in **Admin → SMS & Mail → Mail Logs**.
+
+## 7. SSL / HTTPS
+
+* Let's Encrypt certificate for `universetech.com.bd`, `www.universetech.com.bd`,
+  `mail.universetech.com.bd`, `webmail.universetech.com.bd` (auto-renewed by Plesk).
+* HTTP → HTTPS 301 redirect is on.
+* `www.universetech.com.bd` 301-redirects to `https://universetech.com.bd` (Plesk → Hosting Settings → SEO redirect "non-www").
+* Note: Plesk's "Plesk access via domain name" setting was disabled (`plesk bin settings --set access-domain-enabled=false`)
+  because it pointed `www.universetech.com.bd` at the Plesk panel instead of the website.
+  The panel stays reachable at <https://217.216.111.18:8443/>.
+
+## 8. Cron
+
+Laravel's scheduler runs every minute for the subscription user:
+
+```
+* * * * * /usr/sbin/runuser -u universetech.com.bd_0zcth1urvbj -- /bin/bash -c 'cd /var/www/vhosts/universetech.com.bd/httpdocs && /opt/plesk/php/8.4/bin/php artisan schedule:run >> /dev/null 2>&1'
+```
+
+Mail and notifications are sent synchronously (no queue worker is required).
+
+## 9. Admin panel access (production)
+
+* URL: <https://universetech.com.bd/admin/login>
+* Email: `admin@universetech.com.bd`
+* Step 2 is the login verification: choose **email code** (sent to the mailbox above) or
+  enrol an authenticator app (Google Authenticator / Authy) right on the verification screen
+  and save the recovery codes shown after confirmation.
+* Change the admin password in **Admin → Staff & Roles → Staff** (Reset password).
+
+## 10. What is *not* in git
+
+| Item | Where it lives | How to back up |
+| --- | --- | --- |
+| `.env` | `httpdocs/.env` on the server | copy to a safe place (contains secrets) |
+| `vendor/` | installed by Composer | regenerated by `composer install` |
+| `public/storage` | symlink → `storage/app/public` | recreated by `php artisan storage:link` |
+| Uploaded files | `httpdocs/storage/app/` | `tar czf storage-$(date +%F).tar.gz storage/app` |
+| Database | MariaDB `admin_newapp` | `mysqldump` (see §5) |

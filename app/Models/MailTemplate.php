@@ -51,8 +51,15 @@ class MailTemplate extends Model
     /** @return array<string, string> */
     private function replacements(array $vars): array
     {
+        // global tokens available to every template (callers can override them)
+        $globals = [
+            'brand' => (string) (Setting::get('site_name') ?: config('app.name', 'Universe Tech')),
+            'hotline' => (string) (Setting::get('hotline') ?: ''),
+            'url' => url('/'),
+        ];
+
         $replace = [];
-        foreach ($vars as $key => $value) {
+        foreach ($vars + $globals as $key => $value) {
             $replace['{'.$key.'}'] = (string) ($value ?? '');
         }
 
